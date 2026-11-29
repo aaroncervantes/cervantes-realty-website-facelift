@@ -273,6 +273,8 @@ type Strings = {
   enterOwnRate: string;
   editTaxInsHoa: string;
   hoaMonthlyLabel: string;
+  taxRateAnnualLabel: string;
+  insuranceRateAnnualLabel: string;
   monthlyPaymentLabel: string;
   atRateTerm: string;
   principalInterest: string;
@@ -667,7 +669,7 @@ const STRINGS: Record<Lang, Strings> = {
     interestRate: "Interest rate (%)",
     loanTerm: "Loan term",
     yrSuffix: "yr",
-    addTaxIns: "Add estimated taxes (~1.1%) & insurance (~0.35%)",
+    addTaxIns: "Include property taxes & homeowners insurance",
     estMonthlyTotal: "Estimated monthly total",
     estMonthlyPI: "Estimated monthly P&I",
     perMonth: "/mo",
@@ -684,6 +686,8 @@ const STRINGS: Record<Lang, Strings> = {
     enterOwnRate: "Enter own",
     editTaxInsHoa: "Edit taxes, insurance & HOA",
     hoaMonthlyLabel: "HOA (monthly)",
+    taxRateAnnualLabel: "Tax rate (annual %)",
+    insuranceRateAnnualLabel: "Insurance rate (annual %)",
     monthlyPaymentLabel: "Monthly payment",
     atRateTerm: "at {rate}% · {term}-year fixed",
     principalInterest: "Principal & interest",
@@ -1140,7 +1144,7 @@ const STRINGS: Record<Lang, Strings> = {
     interestRate: "Tasa de interés (%)",
     loanTerm: "Plazo del préstamo",
     yrSuffix: "años",
-    addTaxIns: "Agregar impuestos est. (~1.1%) y seguro (~0.35%)",
+    addTaxIns: "Incluir impuestos prediales y seguro de vivienda",
     estMonthlyTotal: "Total mensual estimado",
     estMonthlyPI: "P&I mensual estimado",
     perMonth: "/mes",
@@ -1157,6 +1161,8 @@ const STRINGS: Record<Lang, Strings> = {
     enterOwnRate: "Ingresar propia",
     editTaxInsHoa: "Editar impuestos, seguro y HOA",
     hoaMonthlyLabel: "HOA (mensual)",
+    taxRateAnnualLabel: "Tasa de impuesto (anual %)",
+    insuranceRateAnnualLabel: "Tasa de seguro (anual %)",
     monthlyPaymentLabel: "Pago mensual",
     atRateTerm: "a {rate}% · fija a {term} años",
     principalInterest: "Capital e interés",
