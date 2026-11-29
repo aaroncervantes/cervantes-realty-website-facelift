@@ -1,15 +1,20 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, ShieldCheck } from "lucide-react";
 import { buyTypeform } from "@/lib/typeform";
 import {
   DEFAULT_DOWN_PERCENT,
+  DEFAULT_INSURANCE_RATE_PERCENT,
   DEFAULT_RATE,
+  DEFAULT_TAX_RATE_PERCENT,
   DEFAULT_TERM_YEARS,
   NEW_HOME_RATE,
   RATE_UPDATED_LABEL,
   calcMortgage,
   formatCurrency,
+  formatPercentDraft,
+  formatWholeNumber,
+  parseNumericDraft,
   parsePrice,
 } from "@/lib/mortgage";
 import { useLang, fill } from "@/lib/i18n";
@@ -40,11 +45,123 @@ const COLORS = {
   mip: "#5c5a55",
 } as const;
 
+const inputClass =
+  "w-full border-0 bg-transparent px-2.5 py-3 text-sm font-semibold outline-none tabular-nums";
+
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
     <span className="block text-[13px] font-semibold text-[#1a1a1a]">
       {children}
     </span>
+  );
+}
+
+/** Text draft that commits a whole-dollar amount on blur — no leading-zero fight. */
+function MoneyDraftInput({
+  value,
+  onCommit,
+  className = inputClass,
+  ariaLabel,
+}: {
+  value: number;
+  onCommit: (n: number) => void;
+  className?: string;
+  ariaLabel?: string;
+}) {
+  const focused = useRef(false);
+  const [draft, setDraft] = useState(() => formatWholeNumber(value));
+
+  useEffect(() => {
+    if (!focused.current) setDraft(formatWholeNumber(value));
+  }, [value]);
+
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      autoComplete="off"
+      aria-label={ariaLabel}
+      value={draft}
+      onFocus={() => {
+        focused.current = true;
+        setDraft(formatWholeNumber(value));
+      }}
+      onChange={(e) => {
+        const digits = e.target.value.replace(/[^0-9]/g, "");
+        setDraft(digits.replace(/^0+(?=\d)/, ""));
+      }}
+      onBlur={() => {
+        focused.current = false;
+        const n = parseNumericDraft(draft);
+        onCommit(n);
+        setDraft(formatWholeNumber(n));
+      }}
+      className={className}
+    />
+  );
+}
+
+/** Percent draft (optional decimals). Formats on blur. */
+function PercentDraftInput({
+  value,
+  onCommit,
+  max = 100,
+  decimals = 2,
+  className = inputClass,
+  ariaLabel,
+}: {
+  value: number;
+  onCommit: (n: number) => void;
+  max?: number;
+  decimals?: number;
+  className?: string;
+  ariaLabel?: string;
+}) {
+  const focused = useRef(false);
+  const [draft, setDraft] = useState(() =>
+    formatPercentDraft(value, decimals),
+  );
+
+  useEffect(() => {
+    if (!focused.current) setDraft(formatPercentDraft(value, decimals));
+  }, [value, decimals]);
+
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      aria-label={ariaLabel}
+      value={draft}
+      onFocus={() => {
+        focused.current = true;
+        setDraft(formatPercentDraft(value, decimals));
+      }}
+      onChange={(e) => {
+        let raw = e.target.value.replace(/[^0-9.]/g, "");
+        const firstDot = raw.indexOf(".");
+        if (firstDot !== -1) {
+          raw =
+            raw.slice(0, firstDot + 1) +
+            raw.slice(firstDot + 1).replace(/\./g, "");
+        }
+        if (raw.startsWith(".")) raw = `0${raw}`;
+        // Keep a single leading zero only before a decimal (0.35), else strip.
+        if (/^0\d/.test(raw) && !raw.startsWith("0.")) {
+          raw = raw.replace(/^0+/, "");
+        }
+        setDraft(raw);
+      }}
+      onBlur={() => {
+        focused.current = false;
+        const n = Math.min(max, Math.max(0, parseNumericDraft(draft)));
+        const rounded =
+          Math.round(n * Math.pow(10, decimals)) / Math.pow(10, decimals);
+        onCommit(rounded);
+        setDraft(formatPercentDraft(rounded, decimals));
+      }}
+      className={className}
+    />
   );
 }
 
@@ -132,6 +249,12 @@ export function MortgageCalculator({
   const [includeTaxIns, setIncludeTaxIns] = useState(
     isPage ? true : initialIncludeTaxIns,
   );
+  const [taxRatePercent, setTaxRatePercent] = useState(
+    DEFAULT_TAX_RATE_PERCENT,
+  );
+  const [insuranceRatePercent, setInsuranceRatePercent] = useState(
+    DEFAULT_INSURANCE_RATE_PERCENT,
+  );
   const [hoaMonthly, setHoaMonthly] = useState(hoaProp);
   // Collapsed by default so payment + CTA show on first paint (NW pattern)
   const [extrasOpen, setExtrasOpen] = useState(
@@ -149,8 +272,20 @@ export function MortgageCalculator({
         includeTaxIns,
         includeMip,
         hoaMonthly,
+        taxRateAnnual: taxRatePercent / 100,
+        insuranceRateAnnual: insuranceRatePercent / 100,
       }),
-    [price, downPayment, rate, termYears, includeTaxIns, includeMip, hoaMonthly],
+    [
+      price,
+      downPayment,
+      rate,
+      termYears,
+      includeTaxIns,
+      includeMip,
+      hoaMonthly,
+      taxRatePercent,
+      insuranceRatePercent,
+    ],
   );
 
   const showExtras = includeTaxIns || includeMip || hoaMonthly > 0;
@@ -180,7 +315,10 @@ export function MortgageCalculator({
   }, [termYears]);
 
   const setDownDollars = (dollars: number) => {
-    if (price <= 0) return;
+    if (price <= 0) {
+      setDownPercent(0);
+      return;
+    }
     const pct = Math.min(50, Math.max(0, (dollars / price) * 100));
     setDownPercent(Math.round(pct * 10) / 10);
   };
@@ -324,13 +462,10 @@ export function MortgageCalculator({
           <FieldLabel>{t.homePrice}</FieldLabel>
           <div className={`mt-1.5 ${inputShell}`}>
             <span className="pl-3.5 text-sm text-gray-400">$</span>
-            <input
-              type="number"
-              min={0}
-              step={1000}
-              value={Math.round(price)}
-              onChange={(e) => setPrice(Number(e.target.value) || 0)}
-              className="w-full border-0 bg-transparent px-2.5 py-3 text-sm font-semibold outline-none"
+            <MoneyDraftInput
+              value={price}
+              onCommit={setPrice}
+              ariaLabel={t.homePrice}
             />
           </div>
         </label>
@@ -340,28 +475,19 @@ export function MortgageCalculator({
           <div className="mt-1.5 grid grid-cols-[1fr_5.75rem] gap-2">
             <div className={inputShell}>
               <span className="pl-3.5 text-sm text-gray-400">$</span>
-              <input
-                type="number"
-                min={0}
-                step={1000}
-                value={Math.round(downPayment)}
-                onChange={(e) => setDownDollars(Number(e.target.value) || 0)}
-                className="w-full border-0 bg-transparent px-2.5 py-3 text-sm font-semibold outline-none"
+              <MoneyDraftInput
+                value={downPayment}
+                onCommit={setDownDollars}
+                ariaLabel={`${t.downPaymentLabel} $`}
               />
             </div>
             <div className={inputShell}>
-              <input
-                type="number"
-                min={0}
-                max={50}
-                step={0.5}
+              <PercentDraftInput
                 value={downPercent}
-                onChange={(e) =>
-                  setDownPercent(
-                    Math.min(50, Math.max(0, Number(e.target.value) || 0)),
-                  )
-                }
-                className="w-full border-0 bg-transparent px-2.5 py-3 text-sm font-semibold outline-none"
+                onCommit={(n) => setDownPercent(Math.min(50, n))}
+                max={50}
+                decimals={1}
+                ariaLabel={`${t.downPaymentLabel} %`}
               />
               <span className="pr-3 text-sm text-gray-400">%</span>
             </div>
@@ -439,18 +565,16 @@ export function MortgageCalculator({
                 {t.enterOwnRate}
               </p>
               <div className="mt-1 flex items-center gap-0.5">
-                <input
-                  type="number"
-                  min={0}
-                  max={20}
-                  step={0.05}
+                <PercentDraftInput
                   value={rate}
-                  onFocus={() => setRateMode("own")}
-                  onChange={(e) => {
+                  onCommit={(n) => {
                     setRateMode("own");
-                    setRate(Number(e.target.value) || 0);
+                    setRate(Math.min(20, n));
                   }}
+                  max={20}
+                  decimals={2}
                   className="w-full border-0 bg-transparent p-0 text-base font-bold tabular-nums outline-none"
+                  ariaLabel={t.enterOwnRate}
                 />
                 <span className="text-xs text-gray-400">%</span>
               </div>
@@ -502,17 +626,44 @@ export function MortgageCalculator({
               {t.addTaxIns}
             </span>
           </label>
+          {includeTaxIns && (
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <FieldLabel>{t.taxRateAnnualLabel}</FieldLabel>
+                <div className={`mt-1.5 ${inputShell}`}>
+                  <PercentDraftInput
+                    value={taxRatePercent}
+                    onCommit={setTaxRatePercent}
+                    max={20}
+                    decimals={2}
+                    ariaLabel={t.taxRateAnnualLabel}
+                  />
+                  <span className="pr-3 text-sm text-gray-400">%</span>
+                </div>
+              </label>
+              <label className="block">
+                <FieldLabel>{t.insuranceRateAnnualLabel}</FieldLabel>
+                <div className={`mt-1.5 ${inputShell}`}>
+                  <PercentDraftInput
+                    value={insuranceRatePercent}
+                    onCommit={setInsuranceRatePercent}
+                    max={20}
+                    decimals={2}
+                    ariaLabel={t.insuranceRateAnnualLabel}
+                  />
+                  <span className="pr-3 text-sm text-gray-400">%</span>
+                </div>
+              </label>
+            </div>
+          )}
           <label className="block">
             <FieldLabel>{t.hoaMonthlyLabel}</FieldLabel>
             <div className={`mt-1.5 ${inputShell}`}>
               <span className="pl-3.5 text-sm text-gray-400">$</span>
-              <input
-                type="number"
-                min={0}
-                step={25}
-                value={Math.round(hoaMonthly)}
-                onChange={(e) => setHoaMonthly(Number(e.target.value) || 0)}
-                className="w-full border-0 bg-transparent px-2.5 py-3 text-sm font-semibold outline-none"
+              <MoneyDraftInput
+                value={hoaMonthly}
+                onCommit={setHoaMonthly}
+                ariaLabel={t.hoaMonthlyLabel}
               />
             </div>
           </label>

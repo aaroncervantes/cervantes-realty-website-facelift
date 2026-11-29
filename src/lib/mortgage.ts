@@ -16,6 +16,9 @@ export const FHA_MIP_ANNUAL = 0.0055;
 export const NEW_HOME_HOA_ESTIMATE = 400;
 export const TAX_RATE_ANNUAL = 0.011;
 export const INSURANCE_RATE_ANNUAL = 0.0035;
+/** Display defaults for annual tax / insurance % fields (1.1 and 0.35). */
+export const DEFAULT_TAX_RATE_PERCENT = TAX_RATE_ANNUAL * 100;
+export const DEFAULT_INSURANCE_RATE_PERCENT = INSURANCE_RATE_ANNUAL * 100;
 export const RATE_UPDATED_LABEL = MORTGAGE_RATE_UPDATED;
 
 export function parsePrice(input: string | number | undefined | null): number {
@@ -23,6 +26,25 @@ export function parsePrice(input: string | number | undefined | null): number {
   if (!input) return 0;
   const n = Number(String(input).replace(/[^0-9.]/g, ""));
   return Number.isFinite(n) ? n : 0;
+}
+
+/** Parse a free-typed money/percent draft; strips junk and leading zeros. */
+export function parseNumericDraft(input: string): number {
+  const cleaned = String(input).replace(/[^0-9.]/g, "");
+  if (!cleaned || cleaned === ".") return 0;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function formatWholeNumber(n: number): string {
+  if (!Number.isFinite(n)) return "0";
+  return String(Math.round(Math.max(0, n)));
+}
+
+export function formatPercentDraft(n: number, decimals = 2): string {
+  if (!Number.isFinite(n)) return (0).toFixed(decimals);
+  const fixed = Math.max(0, n).toFixed(decimals);
+  return fixed.replace(/\.?0+$/, "") || "0";
 }
 
 export function formatCurrency(n: number, compact = false): string {
@@ -50,6 +72,10 @@ export interface MortgageInput {
   includeMip?: boolean;
   /** Fixed monthly HOA estimate layered into the total. */
   hoaMonthly?: number;
+  /** Override annual property-tax rate as a decimal (default TAX_RATE_ANNUAL). */
+  taxRateAnnual?: number;
+  /** Override annual insurance rate as a decimal (default INSURANCE_RATE_ANNUAL). */
+  insuranceRateAnnual?: number;
 }
 
 export interface MortgageResult {
@@ -73,6 +99,8 @@ export function calcMortgage({
   includeTaxIns = false,
   includeMip = false,
   hoaMonthly = 0,
+  taxRateAnnual = TAX_RATE_ANNUAL,
+  insuranceRateAnnual = INSURANCE_RATE_ANNUAL,
 }: MortgageInput): MortgageResult {
   const loanAmount = Math.max(0, price - Math.max(0, downPayment));
   const paymentCount = Math.max(1, Math.round(termYears * 12));
@@ -88,8 +116,10 @@ export function calcMortgage({
     monthlyPI = (loanAmount * monthlyRate * factor) / (factor - 1);
   }
 
-  const monthlyTax = includeTaxIns ? (price * TAX_RATE_ANNUAL) / 12 : 0;
-  const monthlyIns = includeTaxIns ? (price * INSURANCE_RATE_ANNUAL) / 12 : 0;
+  const taxRate = Math.max(0, taxRateAnnual);
+  const insRate = Math.max(0, insuranceRateAnnual);
+  const monthlyTax = includeTaxIns ? (price * taxRate) / 12 : 0;
+  const monthlyIns = includeTaxIns ? (price * insRate) / 12 : 0;
   const monthlyMip = includeMip ? (loanAmount * FHA_MIP_ANNUAL) / 12 : 0;
   const monthlyHoa = Math.max(0, hoaMonthly);
   const monthlyTotal =
