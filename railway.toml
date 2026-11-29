@@ -9,3 +9,5 @@ buildCommand = "npm run build"
 startCommand = "npx serve -s dist -l tcp://0.0.0.0:$PORT"
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 5
+
+# redeploy trigger 2026-11-29T23:58Z
