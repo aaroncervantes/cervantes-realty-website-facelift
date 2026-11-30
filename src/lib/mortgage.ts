@@ -15,8 +15,8 @@ export const FHA_MIP_ANNUAL = 0.0055;
 /** Inland townhome HOA ballpark so showcase totals land near ~$4k/mo. */
 export const NEW_HOME_HOA_ESTIMATE = 400;
 export const TAX_RATE_ANNUAL = 0.011;
-export const INSURANCE_RATE_ANNUAL = 0.0035;
-/** Display defaults for annual tax / insurance % fields (1.1 and 0.35). */
+export const INSURANCE_RATE_ANNUAL = 0.0064;
+/** Display defaults for annual tax / insurance % fields (1.1 and 0.64). */
 export const DEFAULT_TAX_RATE_PERCENT = TAX_RATE_ANNUAL * 100;
 export const DEFAULT_INSURANCE_RATE_PERCENT = INSURANCE_RATE_ANNUAL * 100;
 export const RATE_UPDATED_LABEL = MORTGAGE_RATE_UPDATED;
