@@ -146,7 +146,7 @@ function PercentDraftInput({
             raw.slice(firstDot + 1).replace(/\./g, "");
         }
         if (raw.startsWith(".")) raw = `0${raw}`;
-        // Keep a single leading zero only before a decimal (0.35), else strip.
+        // Keep a single leading zero only before a decimal (0.64), else strip.
         if (/^0\d/.test(raw) && !raw.startsWith("0.")) {
           raw = raw.replace(/^0+/, "");
         }
