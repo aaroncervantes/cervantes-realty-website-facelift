@@ -60,7 +60,7 @@ const Index = () => {
         const rect = section.getBoundingClientRect();
         const progress = Math.min(1, Math.max(0, -rect.top / (rect.height || 1)));
         // Soft parallax — a few percent only
-        media.style.transform = `translate3d(0, ${progress * 8}%, 0) scale(1.06)`;
+        media.style.transform = `translate3d(0, ${progress * 12}%, 0) scale(1.06)`;
       });
     };
 

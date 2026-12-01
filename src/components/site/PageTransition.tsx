@@ -1,44 +1,60 @@
-import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { useLocation, type Location } from "react-router-dom";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
+const FADE_OUT_MS = 220;
+
 /**
- * Short opacity crossfade between routes — no hard cut.
- * ~450ms ease-out; skipped when prefers-reduced-motion.
+ * Short opacity crossfade between routes.
+ * Pins Routes to `displayLocation` so the outgoing page stays painted
+ * during fade-out (Routes otherwise re-renders from live router context).
  */
-export function PageTransition({ children }: { children: React.ReactNode }) {
+export function PageTransition({
+  children,
+}: {
+  children: (location: Location) => ReactNode;
+}) {
   const location = useLocation();
   const reduced = usePrefersReducedMotion();
-  const [show, setShow] = useState(true);
+  const [displayLocation, setDisplayLocation] = useState(location);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    if (reduced) {
-      setShow(true);
+    if (location.pathname === displayLocation.pathname) {
+      setDisplayLocation(location);
       return;
     }
-    setShow(false);
-    let nested = 0;
-    const id = requestAnimationFrame(() => {
-      nested = requestAnimationFrame(() => setShow(true));
-    });
-    return () => {
-      cancelAnimationFrame(id);
-      cancelAnimationFrame(nested);
-    };
-  }, [location.pathname, reduced]);
+
+    if (reduced) {
+      setDisplayLocation(location);
+      setVisible(true);
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      return;
+    }
+
+    setVisible(false);
+    const swap = window.setTimeout(() => {
+      setDisplayLocation(location);
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => setVisible(true));
+      });
+    }, FADE_OUT_MS);
+
+    return () => clearTimeout(swap);
+  }, [location, displayLocation.pathname, reduced]);
 
   return (
     <div
-      key={location.pathname}
       className={
         reduced
           ? undefined
           : `transition-opacity duration-500 ease-out ${
-              show ? "opacity-100" : "opacity-0"
+              visible ? "opacity-100" : "opacity-0"
             }`
       }
     >
-      {children}
+      {children(displayLocation)}
     </div>
   );
 }

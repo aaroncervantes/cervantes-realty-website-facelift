@@ -51,55 +51,57 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <PageTransition>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/start" element={<Start />} />
-                <Route path="/homes" element={<Homes />} />
-                <Route path="/new-homes" element={<NewHomes />} />
-                <Route path="/new-homes/:slug" element={<NewHomeDetail />} />
-                <Route path="/compare" element={<Compare />} />
-                <Route path="/rent-vs-buy" element={<RentVsBuy />} />
-                <Route path="/calculator" element={<Calculator />} />
-                <Route path="/buy" element={<Buy />} />
-                <Route path="/sell" element={<Sell />} />
-                <Route path="/stories/:slug" element={<Story />} />
-                <Route path="/markets" element={<Markets />} />
-                <Route path="/markets/:slug" element={<MarketDetail />} />
-                <Route path="/service-areas" element={<ServiceAreasPage />} />
-                <Route
-                  path="/service-areas/:slug"
-                  element={<ServiceAreaCity />}
-                />
-                <Route path="/team" element={<Team />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/privacy" element={<Privacy />} />
-                <Route path="/support" element={<Support />} />
-                <Route path="/join" element={<Join />} />
-                <Route path="/terms" element={<Terms />} />
-                <Route path="/listing/:id" element={<ListingDetail />} />
-                <Route path="/listing/:id/brief" element={<PropertyBrief />} />
-                <Route path="/admin/login" element={<AdminLogin />} />
-                <Route path="/admin" element={<AdminLayout />}>
+              {(location) => (
+                <Routes location={location}>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/start" element={<Start />} />
+                  <Route path="/homes" element={<Homes />} />
+                  <Route path="/new-homes" element={<NewHomes />} />
+                  <Route path="/new-homes/:slug" element={<NewHomeDetail />} />
+                  <Route path="/compare" element={<Compare />} />
+                  <Route path="/rent-vs-buy" element={<RentVsBuy />} />
+                  <Route path="/calculator" element={<Calculator />} />
+                  <Route path="/buy" element={<Buy />} />
+                  <Route path="/sell" element={<Sell />} />
+                  <Route path="/stories/:slug" element={<Story />} />
+                  <Route path="/markets" element={<Markets />} />
+                  <Route path="/markets/:slug" element={<MarketDetail />} />
+                  <Route path="/service-areas" element={<ServiceAreasPage />} />
                   <Route
-                    index
-                    element={<Navigate to="/admin/listings" replace />}
+                    path="/service-areas/:slug"
+                    element={<ServiceAreaCity />}
                   />
-                  <Route path="listings" element={<AdminListings />} />
-                  <Route path="listings/new" element={<AdminListingNew />} />
-                  <Route
-                    path="listings/:id/edit"
-                    element={<AdminListingEdit />}
-                  />
-                  <Route path="showcase" element={<AdminShowcase />} />
-                  <Route path="showcase/new" element={<AdminShowcaseNew />} />
-                  <Route
-                    path="showcase/:id/edit"
-                    element={<AdminShowcaseEdit />}
-                  />
-                </Route>
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+                  <Route path="/team" element={<Team />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/support" element={<Support />} />
+                  <Route path="/join" element={<Join />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/listing/:id" element={<ListingDetail />} />
+                  <Route path="/listing/:id/brief" element={<PropertyBrief />} />
+                  <Route path="/admin/login" element={<AdminLogin />} />
+                  <Route path="/admin" element={<AdminLayout />}>
+                    <Route
+                      index
+                      element={<Navigate to="/admin/listings" replace />}
+                    />
+                    <Route path="listings" element={<AdminListings />} />
+                    <Route path="listings/new" element={<AdminListingNew />} />
+                    <Route
+                      path="listings/:id/edit"
+                      element={<AdminListingEdit />}
+                    />
+                    <Route path="showcase" element={<AdminShowcase />} />
+                    <Route path="showcase/new" element={<AdminShowcaseNew />} />
+                    <Route
+                      path="showcase/:id/edit"
+                      element={<AdminShowcaseEdit />}
+                    />
+                  </Route>
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              )}
             </PageTransition>
           </BrowserRouter>
         </TooltipProvider>

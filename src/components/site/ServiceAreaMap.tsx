@@ -543,8 +543,12 @@ export function ServiceAreaMap({
           });
 
           map.resize();
-          drawBoundaries();
+          // Canvas fades in via .ready CSS (~500ms). Start boundary draw
+          // after that so the animation is visible, not finished off-screen.
           setReady(true);
+          window.setTimeout(() => {
+            if (!cancelled) drawBoundaries();
+          }, reducedMotion ? 0 : 420);
         });
       } catch (err) {
         console.error("service-area map boot failed", err);
