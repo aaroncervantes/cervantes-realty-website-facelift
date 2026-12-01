@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { MortgageCalculator } from "@/components/site/MortgageCalculator";
 import { CollaborationMark } from "@/components/site/CollaborationMark";
 import { NewHomeGallery } from "@/components/site/NewHomeGallery";
+import { Reveal } from "@/components/site/Reveal";
 import { useShowcaseDetail } from "@/lib/showcaseHomes";
 import {
   formatCurrency,
@@ -110,23 +111,25 @@ const NewHomeDetail = () => {
                   {home.blurb}
                 </p>
 
-                <h2 className="font-serif text-2xl mb-5">
-                  {t.communitySnapshot}
-                </h2>
-                <dl className="grid grid-cols-2 gap-x-8 gap-y-6 mb-4 max-w-2xl">
-                  <Snap label={t.labelGeneralArea} value={home.area} />
-                  <Snap label={t.labelPriceRange} value={priceRange} />
-                  <Snap label={t.labelBeds} value={home.beds} />
-                  <Snap label={t.labelBaths} value={home.baths} />
-                  <Snap label={t.labelSqft} value={home.sqft} />
-                  <Snap label={t.labelStyle} value={home.style} />
-                  <Snap label={t.labelHoa} value={home.hoa} />
-                  <Snap
-                    label={t.labelAssessments}
-                    value={home.specialAssessments}
-                  />
-                  <Snap label={t.labelIncentives} value={home.incentives} />
-                </dl>
+                <Reveal>
+                  <h2 className="font-serif text-2xl mb-5">
+                    {t.communitySnapshot}
+                  </h2>
+                  <dl className="grid grid-cols-2 gap-x-8 gap-y-6 mb-4 max-w-2xl">
+                    <Snap label={t.labelGeneralArea} value={home.area} />
+                    <Snap label={t.labelPriceRange} value={priceRange} />
+                    <Snap label={t.labelBeds} value={home.beds} />
+                    <Snap label={t.labelBaths} value={home.baths} />
+                    <Snap label={t.labelSqft} value={home.sqft} />
+                    <Snap label={t.labelStyle} value={home.style} />
+                    <Snap label={t.labelHoa} value={home.hoa} />
+                    <Snap
+                      label={t.labelAssessments}
+                      value={home.specialAssessments}
+                    />
+                    <Snap label={t.labelIncentives} value={home.incentives} />
+                  </dl>
+                </Reveal>
 
                 <h2 className="font-serif text-2xl mb-3 mt-12">{t.whyBuyersTitle}</h2>
                 <p className="text-gray-700 leading-relaxed max-w-2xl mb-10">

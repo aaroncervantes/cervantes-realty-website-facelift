@@ -18,6 +18,7 @@ import {
   parsePrice,
 } from "@/lib/mortgage";
 import { useLang, fill } from "@/lib/i18n";
+import { Reveal } from "@/components/site/Reveal";
 
 type Variant = "page" | "sidebar" | "compact";
 
@@ -711,10 +712,10 @@ export function MortgageCalculator({
   );
 
   return (
-    <div className={`${shell} ${className}`}>
+    <Reveal className={`${shell} ${className}`}>
       {paymentBlock}
       {inputs}
       {footer}
-    </div>
+    </Reveal>
   );
 }

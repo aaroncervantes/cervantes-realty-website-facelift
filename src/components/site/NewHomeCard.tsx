@@ -44,7 +44,7 @@ export function NewHomeCard({ home }: { home: NewHome }) {
             <img
               src={home.image}
               alt={home.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              className="w-full h-full object-cover cr-card-img"
               loading="lazy"
             />
           ) : (

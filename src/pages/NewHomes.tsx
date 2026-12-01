@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { NewHomeCard } from "@/components/site/NewHomeCard";
+import { StaggerItem } from "@/components/site/StaggerItem";
 import { CollaborationMark } from "@/components/site/CollaborationMark";
 import { NewHomesQuestionnaireIntegration } from "@/components/site/NewHomesQuestionnaireIntegration";
 import { usePublicShowcaseHomes } from "@/lib/showcaseHomes";
@@ -30,8 +31,10 @@ const NewHomes = () => {
             <p className="text-sm text-gray-400 mb-16">{t.newHomesLoading}</p>
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-              {homes.map((home) => (
-                <NewHomeCard key={home.id} home={home} />
+              {homes.map((home, i) => (
+                <StaggerItem key={home.id} index={i}>
+                  <NewHomeCard home={home} />
+                </StaggerItem>
               ))}
             </div>
           )}

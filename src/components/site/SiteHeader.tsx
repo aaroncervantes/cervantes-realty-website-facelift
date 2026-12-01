@@ -26,7 +26,7 @@ export function SiteHeader({ darkTrigger = false }: { darkTrigger?: boolean }) {
   ] as const;
 
   return (
-    <header className="sticky top-0 z-50 bg-[#f7f5f2]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 bg-[#f7f5f2]/90 backdrop-blur-md transition-[background-color,box-shadow] duration-500 ease-out">
       <div className="container mx-auto px-6 h-28 flex items-center justify-between max-w-7xl gap-4">
         <Link to="/" className="flex items-center gap-2 shrink-0">
           <img
@@ -40,7 +40,7 @@ export function SiteHeader({ darkTrigger = false }: { darkTrigger?: boolean }) {
             <Link
               key={item.to}
               to={item.to}
-              className="hover:opacity-60 transition-opacity"
+              className="hover:opacity-60 transition-opacity duration-500 ease-out"
             >
               {item.label}
             </Link>

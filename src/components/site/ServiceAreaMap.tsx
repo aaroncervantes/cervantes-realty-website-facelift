@@ -286,6 +286,30 @@ export function ServiceAreaMap({
             .getStyle()
             .layers?.find((l) => l.type === "symbol")?.id;
 
+          const reducedMotion = !!(
+            window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          );
+
+          const fillOpacityFinal: maplibregl.ExpressionSpecification = [
+            "case",
+            ["boolean", ["feature-state", "on"], false],
+            0.88,
+            0.55,
+          ];
+          const lineOpacityFinal: maplibregl.ExpressionSpecification = [
+            "case",
+            ["boolean", ["feature-state", "on"], false],
+            0.9,
+            0.16,
+          ];
+          const lineWidthFinal: maplibregl.ExpressionSpecification = [
+            "case",
+            ["boolean", ["feature-state", "on"], false],
+            2.2,
+            1,
+          ];
+
           map.addLayer(
             {
               id: "city-fill",
@@ -298,12 +322,8 @@ export function ServiceAreaMap({
                   ["get", "color"],
                   "#FFFFFF",
                 ],
-                "fill-opacity": [
-                  "case",
-                  ["boolean", ["feature-state", "on"], false],
-                  0.88,
-                  0.55,
-                ],
+                // Start invisible for one-time draw-in (unless reduced motion)
+                "fill-opacity": reducedMotion ? fillOpacityFinal : 0,
               },
             },
             first,
@@ -311,18 +331,8 @@ export function ServiceAreaMap({
 
           const linePaint = {
             "line-color": INK,
-            "line-opacity": [
-              "case",
-              ["boolean", ["feature-state", "on"], false],
-              0.9,
-              0.16,
-            ],
-            "line-width": [
-              "case",
-              ["boolean", ["feature-state", "on"], false],
-              2.2,
-              1,
-            ],
+            "line-opacity": reducedMotion ? lineOpacityFinal : 0,
+            "line-width": reducedMotion ? lineWidthFinal : 0.2,
           } as maplibregl.LineLayerSpecification["paint"];
 
           map.addLayer(
@@ -331,7 +341,7 @@ export function ServiceAreaMap({
               type: "line",
               source: "cities",
               filter: ["==", ["get", "coastal"], true],
-              layout: { "line-join": "round" },
+              layout: { "line-join": "round", "line-cap": "round" },
               paint: linePaint,
             },
             first,
@@ -342,11 +352,90 @@ export function ServiceAreaMap({
               type: "line",
               source: "cities",
               filter: ["!=", ["get", "coastal"], true],
-              layout: { "line-join": "round" },
+              layout: { "line-join": "round", "line-cap": "round" },
               paint: linePaint,
             },
             firstLabel,
           );
+
+          /** Gentle one-time boundary draw-in after mount (~520ms). */
+          const drawBoundaries = () => {
+            if (!map || reducedMotion) {
+              map?.setPaintProperty("city-fill", "fill-opacity", fillOpacityFinal);
+              map?.setPaintProperty("city-line", "line-opacity", lineOpacityFinal);
+              map?.setPaintProperty("city-line", "line-width", lineWidthFinal);
+              map?.setPaintProperty(
+                "city-line-coast",
+                "line-opacity",
+                lineOpacityFinal,
+              );
+              map?.setPaintProperty(
+                "city-line-coast",
+                "line-width",
+                lineWidthFinal,
+              );
+              return;
+            }
+            const duration = 520;
+            const start = performance.now();
+            const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+            const tick = (now: number) => {
+              if (cancelled || !map) return;
+              const t = Math.min(1, (now - start) / duration);
+              const e = easeOut(t);
+              map.setPaintProperty("city-fill", "fill-opacity", [
+                "case",
+                ["boolean", ["feature-state", "on"], false],
+                0.88 * e,
+                0.55 * e,
+              ]);
+              const lineOp: maplibregl.ExpressionSpecification = [
+                "case",
+                ["boolean", ["feature-state", "on"], false],
+                0.9 * e,
+                0.16 * e,
+              ];
+              const lineW: maplibregl.ExpressionSpecification = [
+                "case",
+                ["boolean", ["feature-state", "on"], false],
+                0.2 + 2.0 * e,
+                0.2 + 0.8 * e,
+              ];
+              map.setPaintProperty("city-line", "line-opacity", lineOp);
+              map.setPaintProperty("city-line", "line-width", lineW);
+              map.setPaintProperty("city-line-coast", "line-opacity", lineOp);
+              map.setPaintProperty("city-line-coast", "line-width", lineW);
+              if (t < 1) requestAnimationFrame(tick);
+              else {
+                map.setPaintProperty(
+                  "city-fill",
+                  "fill-opacity",
+                  fillOpacityFinal,
+                );
+                map.setPaintProperty(
+                  "city-line",
+                  "line-opacity",
+                  lineOpacityFinal,
+                );
+                map.setPaintProperty(
+                  "city-line",
+                  "line-width",
+                  lineWidthFinal,
+                );
+                map.setPaintProperty(
+                  "city-line-coast",
+                  "line-opacity",
+                  lineOpacityFinal,
+                );
+                map.setPaintProperty(
+                  "city-line-coast",
+                  "line-width",
+                  lineWidthFinal,
+                );
+              }
+            };
+            requestAnimationFrame(tick);
+          };
 
           map.addSource("city-labels", {
             type: "geojson",
@@ -454,7 +543,12 @@ export function ServiceAreaMap({
           });
 
           map.resize();
+          // Canvas fades in via .ready CSS (~500ms). Start boundary draw
+          // after that so the animation is visible, not finished off-screen.
           setReady(true);
+          window.setTimeout(() => {
+            if (!cancelled) drawBoundaries();
+          }, reducedMotion ? 0 : 420);
         });
       } catch (err) {
         console.error("service-area map boot failed", err);

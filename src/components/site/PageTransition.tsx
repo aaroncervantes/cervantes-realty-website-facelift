@@ -1,25 +1,60 @@
-import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { useLocation, type Location } from "react-router-dom";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
-/** Light fade on route change — keeps motion budget calm. */
-export function PageTransition({ children }: { children: React.ReactNode }) {
+const FADE_OUT_MS = 220;
+
+/**
+ * Short opacity crossfade between routes.
+ * Pins Routes to `displayLocation` so the outgoing page stays painted
+ * during fade-out (Routes otherwise re-renders from live router context).
+ */
+export function PageTransition({
+  children,
+}: {
+  children: (location: Location) => ReactNode;
+}) {
   const location = useLocation();
-  const [show, setShow] = useState(true);
+  const reduced = usePrefersReducedMotion();
+  const [displayLocation, setDisplayLocation] = useState(location);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    setShow(false);
-    const id = requestAnimationFrame(() => setShow(true));
-    return () => cancelAnimationFrame(id);
-  }, [location.pathname]);
+    if (location.pathname === displayLocation.pathname) {
+      setDisplayLocation(location);
+      return;
+    }
+
+    if (reduced) {
+      setDisplayLocation(location);
+      setVisible(true);
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      return;
+    }
+
+    setVisible(false);
+    const swap = window.setTimeout(() => {
+      setDisplayLocation(location);
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => setVisible(true));
+      });
+    }, FADE_OUT_MS);
+
+    return () => clearTimeout(swap);
+  }, [location, displayLocation.pathname, reduced]);
 
   return (
     <div
-      key={location.pathname}
-      className={`transition-opacity duration-500 ease-out ${
-        show ? "opacity-100" : "opacity-0"
-      }`}
+      className={
+        reduced
+          ? undefined
+          : `transition-opacity duration-500 ease-out ${
+              visible ? "opacity-100" : "opacity-0"
+            }`
+      }
     >
-      {children}
+      {children(displayLocation)}
     </div>
   );
 }
