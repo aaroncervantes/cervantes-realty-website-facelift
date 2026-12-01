@@ -125,7 +125,6 @@ type Strings = {
   labelHoa: string;
   labelAssessments: string;
   labelIncentives: string;
-  labelVerified: string;
   showcaseBadge: string;
   showcasePriceNote: string;
   photosComingSoon: string;
@@ -453,7 +452,6 @@ const STRINGS: Record<Lang, Strings> = {
     labelHoa: "HOA",
     labelAssessments: "Special assessments",
     labelIncentives: "Builder incentives",
-    labelVerified: "Info verified",
     showcaseBadge: "Showcase · SoCal’s New Homes",
     showcasePriceNote:
       "Prices and availability are based on currently published information and can change without notice.",
@@ -927,7 +925,6 @@ const STRINGS: Record<Lang, Strings> = {
     labelHoa: "HOA",
     labelAssessments: "Evaluaciones especiales",
     labelIncentives: "Incentivos del constructor",
-    labelVerified: "Info verificada",
     showcaseBadge: "Escaparate · SoCal’s New Homes",
     showcasePriceNote:
       "Precios y disponibilidad se basan en información publicada y pueden cambiar sin aviso.",

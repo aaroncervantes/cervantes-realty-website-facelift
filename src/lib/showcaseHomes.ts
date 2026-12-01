@@ -80,9 +80,9 @@ export function emptyShowcaseRow(): ShowcaseHomeRow {
     blurb: "",
     compare_to_resale: ["", "", ""],
     why_buyers: "",
-    hoa: "Not yet verified",
-    special_assessments: "Not yet verified",
-    incentives: "Not yet verified",
+    hoa: "",
+    special_assessments: "",
+    incentives: "Varies — often changes monthly",
     verified_date: "",
     image: "",
     gallery: [],
@@ -279,37 +279,50 @@ export function useToggleShowcasePublished() {
   });
 }
 
-/** One-click seed from static NEW_HOMES when the table is empty. */
+/** Upsert static NEW_HOMES copy into CMS. Preserves existing photos/video. */
 export function useSeedShowcaseFromStatic() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async () => {
       const supabase = getSupabase();
       if (!supabase) throw new Error("Supabase is not configured yet.");
-      const rows = FALLBACK_NEW_HOMES.map((h, i) => ({
-        slug: h.slug,
-        title: h.title,
-        area: h.area,
-        from_price: h.fromPrice,
-        price_high: h.priceHigh ?? null,
-        beds: h.beds,
-        baths: h.baths,
-        sqft: h.sqft,
-        style: h.style,
-        blurb: h.blurb,
-        compare_to_resale: [...h.compareToResale],
-        why_buyers: h.whyBuyers,
-        hoa: h.hoa,
-        special_assessments: h.specialAssessments,
-        incentives: h.incentives,
-        verified_date: h.verifiedDate,
-        // Photos stay empty — upload zips in CMS
-        image: "",
-        gallery: [] as string[],
-        video_url: h.videoUrl || "",
-        sort_order: i + 1,
-        is_published: true,
-      }));
+      const { data: existing, error: readError } = await supabase
+        .from("showcase_homes")
+        .select("slug, image, gallery, video_url");
+      if (readError) throw readError;
+      const mediaBySlug = new Map(
+        ((existing as Pick<
+          ShowcaseHomeRow,
+          "slug" | "image" | "gallery" | "video_url"
+        >[]) || []).map((r) => [r.slug, r]),
+      );
+      const rows = FALLBACK_NEW_HOMES.map((h, i) => {
+        const prior = mediaBySlug.get(h.slug);
+        return {
+          slug: h.slug,
+          title: h.title,
+          area: h.area,
+          from_price: h.fromPrice,
+          price_high: h.priceHigh ?? null,
+          beds: h.beds,
+          baths: h.baths,
+          sqft: h.sqft,
+          style: h.style,
+          blurb: h.blurb,
+          compare_to_resale: [...h.compareToResale],
+          why_buyers: h.whyBuyers,
+          hoa: h.hoa,
+          special_assessments: h.specialAssessments,
+          incentives: h.incentives,
+          verified_date: "",
+          // Keep CMS media when re-importing seed copy
+          image: prior?.image || "",
+          gallery: prior?.gallery?.length ? prior.gallery : ([] as string[]),
+          video_url: prior?.video_url || h.videoUrl || "",
+          sort_order: i + 1,
+          is_published: true,
+        };
+      });
       const { data, error } = await supabase
         .from("showcase_homes")
         .upsert(rows, { onConflict: "slug" })
