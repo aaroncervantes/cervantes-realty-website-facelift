@@ -34,6 +34,16 @@ export interface ShowcaseHomeRow {
   updated_at: string;
 }
 
+/** Prefer CMS text unless it is empty or a legacy placeholder. */
+function pickSnapshotCost(cms: string | null | undefined, seeded?: string): string {
+  const value = (cms || "").trim();
+  if (!value) return seeded || "";
+  if (/^not yet verified$/i.test(value)) return seeded || "";
+  if (/^confirm\b/i.test(value)) return seeded || value;
+  if (/^ask socal/i.test(value)) return seeded || value;
+  return value;
+}
+
 export function fromShowcaseRow(r: ShowcaseHomeRow): NewHome {
   const seeded = getNewHome(r.slug);
   return {
@@ -55,10 +65,14 @@ export function fromShowcaseRow(r: ShowcaseHomeRow): NewHome {
       string,
     ],
     whyBuyers: r.why_buyers,
-    hoa: r.hoa,
-    specialAssessments: r.special_assessments,
-    incentives: r.incentives,
-    verifiedDate: r.verified_date,
+    hoa: pickSnapshotCost(r.hoa, seeded?.hoa),
+    specialAssessments: pickSnapshotCost(
+      r.special_assessments,
+      seeded?.specialAssessments,
+    ),
+    incentives: pickSnapshotCost(r.incentives, seeded?.incentives),
+    // Info verified is no longer shown publicly.
+    verifiedDate: "",
     image: r.image || "",
     gallery: r.gallery || [],
     videoUrl: r.video_url || undefined,
@@ -80,9 +94,9 @@ export function emptyShowcaseRow(): ShowcaseHomeRow {
     blurb: "",
     compare_to_resale: ["", "", ""],
     why_buyers: "",
-    hoa: "Not yet verified",
-    special_assessments: "Not yet verified",
-    incentives: "Not yet verified",
+    hoa: "",
+    special_assessments: "",
+    incentives: "Varies — often changes monthly",
     verified_date: "",
     image: "",
     gallery: [],
@@ -279,37 +293,50 @@ export function useToggleShowcasePublished() {
   });
 }
 
-/** One-click seed from static NEW_HOMES when the table is empty. */
+/** Upsert static NEW_HOMES copy into CMS. Preserves existing photos/video. */
 export function useSeedShowcaseFromStatic() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async () => {
       const supabase = getSupabase();
       if (!supabase) throw new Error("Supabase is not configured yet.");
-      const rows = FALLBACK_NEW_HOMES.map((h, i) => ({
-        slug: h.slug,
-        title: h.title,
-        area: h.area,
-        from_price: h.fromPrice,
-        price_high: h.priceHigh ?? null,
-        beds: h.beds,
-        baths: h.baths,
-        sqft: h.sqft,
-        style: h.style,
-        blurb: h.blurb,
-        compare_to_resale: [...h.compareToResale],
-        why_buyers: h.whyBuyers,
-        hoa: h.hoa,
-        special_assessments: h.specialAssessments,
-        incentives: h.incentives,
-        verified_date: h.verifiedDate,
-        // Photos stay empty — upload zips in CMS
-        image: "",
-        gallery: [] as string[],
-        video_url: h.videoUrl || "",
-        sort_order: i + 1,
-        is_published: true,
-      }));
+      const { data: existing, error: readError } = await supabase
+        .from("showcase_homes")
+        .select("slug, image, gallery, video_url");
+      if (readError) throw readError;
+      const mediaBySlug = new Map(
+        ((existing as Pick<
+          ShowcaseHomeRow,
+          "slug" | "image" | "gallery" | "video_url"
+        >[]) || []).map((r) => [r.slug, r]),
+      );
+      const rows = FALLBACK_NEW_HOMES.map((h, i) => {
+        const prior = mediaBySlug.get(h.slug);
+        return {
+          slug: h.slug,
+          title: h.title,
+          area: h.area,
+          from_price: h.fromPrice,
+          price_high: h.priceHigh ?? null,
+          beds: h.beds,
+          baths: h.baths,
+          sqft: h.sqft,
+          style: h.style,
+          blurb: h.blurb,
+          compare_to_resale: [...h.compareToResale],
+          why_buyers: h.whyBuyers,
+          hoa: h.hoa,
+          special_assessments: h.specialAssessments,
+          incentives: h.incentives,
+          verified_date: "",
+          // Keep CMS media when re-importing seed copy
+          image: prior?.image || "",
+          gallery: prior?.gallery?.length ? prior.gallery : ([] as string[]),
+          video_url: prior?.video_url || h.videoUrl || "",
+          sort_order: i + 1,
+          is_published: true,
+        };
+      });
       const { data, error } = await supabase
         .from("showcase_homes")
         .upsert(rows, { onConflict: "slug" })

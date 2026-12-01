@@ -23,12 +23,14 @@ const TOWNHOME_SLUGS = new Set([
 ]);
 
 function Snap({ label, value }: { label: string; value: string }) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
   return (
     <div>
       <dt className="text-[10px] uppercase tracking-widest text-gray-400 font-medium">
         {label}
       </dt>
-      <dd className="text-sm font-semibold text-[#1a1a1a] mt-1">{value}</dd>
+      <dd className="text-sm font-semibold text-[#1a1a1a] mt-1">{trimmed}</dd>
     </div>
   );
 }
@@ -124,7 +126,6 @@ const NewHomeDetail = () => {
                     value={home.specialAssessments}
                   />
                   <Snap label={t.labelIncentives} value={home.incentives} />
-                  <Snap label={t.labelVerified} value={home.verifiedDate} />
                 </dl>
 
                 <h2 className="font-serif text-2xl mb-3 mt-12">{t.whyBuyersTitle}</h2>

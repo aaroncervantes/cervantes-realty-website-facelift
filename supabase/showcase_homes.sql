@@ -15,9 +15,9 @@ create table if not exists public.showcase_homes (
   blurb text not null default '',
   compare_to_resale text[] not null default '{}',
   why_buyers text not null default '',
-  hoa text not null default 'Not yet verified',
-  special_assessments text not null default 'Not yet verified',
-  incentives text not null default 'Not yet verified',
+  hoa text not null default '',
+  special_assessments text not null default '',
+  incentives text not null default 'Varies — often changes monthly',
   verified_date text not null default '',
   image text not null default '',
   gallery text[] not null default '{}',
@@ -31,9 +31,9 @@ create table if not exists public.showcase_homes (
 -- Upgrade path if an older thin table already exists
 alter table public.showcase_homes add column if not exists price_high numeric;
 alter table public.showcase_homes add column if not exists why_buyers text not null default '';
-alter table public.showcase_homes add column if not exists hoa text not null default 'Not yet verified';
-alter table public.showcase_homes add column if not exists special_assessments text not null default 'Not yet verified';
-alter table public.showcase_homes add column if not exists incentives text not null default 'Not yet verified';
+alter table public.showcase_homes add column if not exists hoa text not null default '';
+alter table public.showcase_homes add column if not exists special_assessments text not null default '';
+alter table public.showcase_homes add column if not exists incentives text not null default 'Varies — often changes monthly';
 alter table public.showcase_homes add column if not exists verified_date text not null default '';
 alter table public.showcase_homes add column if not exists video_url text not null default '';
 
@@ -107,13 +107,122 @@ create policy "Admin delete listing media"
   to authenticated
   using (bucket_id = 'listing-media');
 
--- Optional: upsert Jurupa Valley showcase card (vague public copy; blank photos).
--- Safe to re-run — conflicts on slug.
+-- Upsert all vague showcase communities (public copy; blank photos).
+-- Safe to re-run — conflicts on slug. Clears verified_date (no longer shown).
 insert into public.showcase_homes (
   slug, title, area, from_price, price_high, beds, baths, sqft, style, blurb,
   compare_to_resale, why_buyers, hoa, special_assessments, incentives,
   verified_date, image, gallery, video_url, sort_order, is_published
-) values (
+) values
+(
+  'gated-north-fontana-townhomes',
+  'Gated New Townhomes',
+  'North Fontana Area',
+  525000,
+  null,
+  '3–4',
+  '2.5',
+  '1,500–1,700',
+  'Two-story townhomes · 2-car garage',
+  'Discover a limited collection of newly built townhomes in a gated North Fontana neighborhood. These modern residences offer open living spaces, contemporary kitchens, flexible bedroom options, and convenient access to shopping, recreation, and major commuter routes. Community amenities may include a pool and outdoor gathering areas.',
+  array[
+    'Newer systems and finishes vs. older inland resale that may need credits after inspection.',
+    'Townhome living with shared amenities — trade some privacy for a lower entry than many detached homes nearby.',
+    'Confirm HOA and any special taxes with SoCal’s New Homes before you treat the headline price as the full monthly.'
+  ],
+  'Ask SoCal’s New Homes for availability, incentives, and a private tour. Prices and availability are based on currently published information and can change without notice.',
+  'Typically ~$280–$400+/mo — confirm current',
+  'CFD/Mello-Roos common — confirm parcel',
+  'Varies — often changes monthly',
+  '',
+  '',
+  '{}',
+  '',
+  1,
+  true
+),
+(
+  'ontario-area-townhomes',
+  'New Ontario Townhomes',
+  'Ontario Area',
+  510000,
+  null,
+  '2–4',
+  '2–2.5',
+  '1,000–1,600',
+  'Modern townhomes · up to 2-car garage',
+  'A fresh collection of thoughtfully designed townhomes in a well-connected Ontario neighborhood. Buyers can choose from several efficient floor plans featuring modern finishes, comfortable gathering spaces, and low-maintenance living. Select homes may be available for quicker move-in.',
+  array[
+    'New systems and warranties vs. older Ontario-area resale that can hide deferred maintenance.',
+    'Attached product usually means HOA — bake dues into the monthly before you fall in love with a plan.',
+    'Resale nearby may negotiate differently on repairs and credits — run both paths with the same payment target.'
+  ],
+  'Ask SoCal’s New Homes about current homes, financing opportunities, and upcoming releases. Prices and availability can change without notice.',
+  'Often mid-$100s to low-$400s/mo — confirm',
+  'Mello-Roos common; often several $K/yr — confirm parcel',
+  'Varies — often changes monthly',
+  '',
+  '',
+  '{}',
+  '',
+  2,
+  true
+),
+(
+  'jurupa-valley-townhomes',
+  'New Jurupa Valley Townhomes',
+  'Jurupa Valley Area',
+  510000,
+  null,
+  '3–4',
+  '2.5',
+  '1,500–1,600',
+  'Two-story townhomes · attached 2-car garage',
+  'Newly built townhomes offering modern comfort in a growing Inland Empire neighborhood. Open-concept interiors, stylish kitchens, flexible living space, and attached garages make these homes a strong option for first-time buyers, growing households, or anyone seeking a low-maintenance new home.',
+  array[
+    'Builder-fresh systems vs. established Jurupa Valley resale that often needs inspection negotiation.',
+    'Townhome living with HOA — compare privacy and yard needs against a freestanding resale.',
+    'Verify special taxes and HOA with SoCal’s New Homes before you treat the advertised band as the full monthly story.'
+  ],
+  'Ask SoCal’s New Homes for private details, available homes, and builder incentives. Published figures can change without notice.',
+  'Typically high-$300s/mo — confirm current',
+  'CFD often ~$1,000+/yr — confirm parcel',
+  'Varies — often changes monthly',
+  '',
+  '',
+  '{}',
+  '',
+  3,
+  true
+),
+(
+  'south-corona-homes',
+  'Spacious New Corona Homes',
+  'South Corona / Temescal Valley Area',
+  775000,
+  null,
+  '3–5',
+  '≈2.5–5.5',
+  '2,600–4,000+',
+  'Detached single-family · 2-car garage',
+  'An exciting collection of spacious new single-family homes surrounded by the natural scenery of the South Corona area. The available designs include expansive gathering spaces, flexible rooms, modern kitchens, and select single-story opportunities. Convenient freeway access connects residents with employment centers, shopping, dining, and outdoor recreation.',
+  array[
+    'More square footage and newer systems vs. established Corona-area resale with mature landscaping and street feel.',
+    'New-build talks often focus on upgrades and closing credits; resale focuses on price and repairs.',
+    'Model the full monthly — taxes, insurance, and any HOA — with SoCal’s New Homes before you choose new vs. a renovated resale.'
+  ],
+  'Ask SoCal’s New Homes about floor plans, upcoming releases, and private appointment availability. Prices and availability can change without notice.',
+  'Often ~$200–$380/mo — confirm current',
+  'Mello-Roos common; often ~$150–$300+/mo equiv. — confirm homesite',
+  'Varies — often changes monthly',
+  '',
+  '',
+  '{}',
+  '',
+  4,
+  true
+),
+(
   'jurupa-valley-new-homes',
   'New Homes in Jurupa Valley',
   'Jurupa Valley',
@@ -130,10 +239,10 @@ insert into public.showcase_homes (
     'Model the full monthly with SoCal’s New Homes (taxes, insurance, HOA, any special assessments) before you pick new vs. renovated resale.'
   ],
   'Contact SoCal’s New Homes for availability, floor plans, incentives, and a private tour. Prices and availability are based on currently published information and can change without notice.',
-  'Confirm current dues with SoCal’s New Homes',
-  'Confirm with SoCal’s New Homes before modeling payment',
-  'Ask SoCal’s New Homes about current incentives',
-  'Nov 24, 2026',
+  'Roughly mid-$200s to high-$300s/mo by product — confirm',
+  'CFD/Mello-Roos applies — confirm with us',
+  'Varies — often changes monthly',
+  '',
   '',
   '{}',
   '',
@@ -159,6 +268,13 @@ on conflict (slug) do update set
   sort_order = excluded.sort_order,
   is_published = excluded.is_published;
 
--- Retire prior geo-guess slugs if they still exist.
+-- Retire prior geo-guess / builder-named slugs if they still exist.
 delete from public.showcase_homes
-where slug in ('jurupa-riverside-new-homes', 'eastvale-area-new-homes');
+where slug in (
+  'jurupa-riverside-new-homes',
+  'eastvale-area-new-homes',
+  'dahlia-dr-horton-fontana',
+  'bloom-brookfield-ontario',
+  'serrano-oaks-dr-horton',
+  'solara-trumark'
+);

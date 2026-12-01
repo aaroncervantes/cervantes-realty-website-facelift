@@ -92,6 +92,8 @@ export default function AdminShowcaseForm({
     }
     await onSubmit({
       ...next,
+      // Info verified is no longer shown publicly — clear on save.
+      verified_date: "",
       from_price: Number(next.from_price) || 0,
       price_high:
         next.price_high == null || Number.isNaN(Number(next.price_high))
@@ -285,30 +287,27 @@ export default function AdminShowcaseForm({
         ))}
       </Section>
 
-      <Section title="Verified considerations">
+      <Section title="Community costs">
         <Field
           label="HOA"
           value={form.hoa}
           onChange={(v) => set("hoa", v)}
-          placeholder="Not yet verified"
+          placeholder="e.g. Typically ~$280–$400+/mo — confirm current"
+          hint="Shown on the public snapshot. Leave blank to hide the row."
         />
         <Field
           label="Special assessments / Mello-Roos"
           value={form.special_assessments}
           onChange={(v) => set("special_assessments", v)}
-          placeholder="Not yet verified"
+          placeholder="e.g. CFD/Mello-Roos common — confirm parcel"
+          hint="Leave blank to hide the row."
         />
         <Field
           label="Builder incentives"
           value={form.incentives}
           onChange={(v) => set("incentives", v)}
-          placeholder="Not yet verified"
-        />
-        <Field
-          label="Verified date"
-          value={form.verified_date}
-          onChange={(v) => set("verified_date", v)}
-          placeholder="Nov 20, 2026"
+          placeholder="Varies — often changes monthly"
+          hint="Leave blank to hide the row. Prefer volatile/monthly wording — incentives change often."
         />
       </Section>
     </form>

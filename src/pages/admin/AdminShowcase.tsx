@@ -129,7 +129,7 @@ const AdminShowcase = () => {
             onClick={() => {
               if (
                 confirm(
-                  "Import the static seed communities into the CMS? Existing slugs will update.",
+                  "Import/update static seed communities in the CMS? Existing slugs get fresh copy (HOA, assessments, incentives). Photos and video are preserved.",
                 )
               ) {
                 seed.mutate();
