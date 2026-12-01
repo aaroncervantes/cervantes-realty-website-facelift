@@ -34,6 +34,16 @@ export interface ShowcaseHomeRow {
   updated_at: string;
 }
 
+/** Prefer CMS text unless it is empty or a legacy placeholder. */
+function pickSnapshotCost(cms: string | null | undefined, seeded?: string): string {
+  const value = (cms || "").trim();
+  if (!value) return seeded || "";
+  if (/^not yet verified$/i.test(value)) return seeded || "";
+  if (/^confirm\b/i.test(value)) return seeded || value;
+  if (/^ask socal/i.test(value)) return seeded || value;
+  return value;
+}
+
 export function fromShowcaseRow(r: ShowcaseHomeRow): NewHome {
   const seeded = getNewHome(r.slug);
   return {
@@ -55,10 +65,14 @@ export function fromShowcaseRow(r: ShowcaseHomeRow): NewHome {
       string,
     ],
     whyBuyers: r.why_buyers,
-    hoa: r.hoa,
-    specialAssessments: r.special_assessments,
-    incentives: r.incentives,
-    verifiedDate: r.verified_date,
+    hoa: pickSnapshotCost(r.hoa, seeded?.hoa),
+    specialAssessments: pickSnapshotCost(
+      r.special_assessments,
+      seeded?.specialAssessments,
+    ),
+    incentives: pickSnapshotCost(r.incentives, seeded?.incentives),
+    // Info verified is no longer shown publicly.
+    verifiedDate: "",
     image: r.image || "",
     gallery: r.gallery || [],
     videoUrl: r.video_url || undefined,
