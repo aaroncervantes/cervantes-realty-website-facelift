@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   usePublicListings,
@@ -11,8 +12,10 @@ import { ListingCard } from "@/components/listing/ListingCard";
 import { NewHomeCard } from "@/components/site/NewHomeCard";
 import { ServiceAreas } from "@/components/site/ServiceAreas";
 import { CollaborationMark } from "@/components/site/CollaborationMark";
+import { StaggerItem } from "@/components/site/StaggerItem";
 import { usePublicShowcaseHomes } from "@/lib/showcaseHomes";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { useLang } from "@/lib/i18n";
 import {
   ENCLOSED_DOOR_IMAGE,
@@ -30,6 +33,44 @@ const Index = () => {
   const enclosed = enclosedInventory(listings).slice(0, 8);
   const actives = enclosed.filter((l) => listingStatusKind(l) !== "closed");
   const showcase = showcaseHomes.slice(0, 3);
+  const reduced = usePrefersReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+  const mediaRef = useRef<HTMLDivElement>(null);
+  const [heroIn, setHeroIn] = useState(reduced);
+
+  useEffect(() => {
+    if (reduced) {
+      setHeroIn(true);
+      return;
+    }
+    const id = requestAnimationFrame(() => setHeroIn(true));
+    return () => cancelAnimationFrame(id);
+  }, [reduced]);
+
+  useEffect(() => {
+    if (reduced) return;
+    const section = heroRef.current;
+    const media = mediaRef.current;
+    if (!section || !media) return;
+
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const rect = section.getBoundingClientRect();
+        const progress = Math.min(1, Math.max(0, -rect.top / (rect.height || 1)));
+        // Soft parallax — a few percent only
+        media.style.transform = `translate3d(0, ${progress * 8}%, 0) scale(1.06)`;
+      });
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [reduced]);
 
   const tools = [
     {
@@ -53,24 +94,44 @@ const Index = () => {
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a] font-sans selection:bg-black selection:text-white">
       <SiteHeader />
 
-      <section className="relative h-[80vh] min-h-[600px] flex items-center justify-center overflow-hidden">
+      <section
+        ref={heroRef}
+        className="relative h-[80vh] min-h-[600px] flex items-center justify-center overflow-hidden"
+      >
         <div className="absolute inset-0 z-0 overflow-hidden">
-          <img
-            src={HERO_IMAGE}
-            alt=""
-            className="w-full h-full object-cover scale-105 animate-[cr-kenburns_28s_ease-in-out_infinite_alternate]"
-            fetchPriority="high"
-          />
+          <div
+            ref={mediaRef}
+            className={`absolute inset-[-6%] cr-hero-media ${
+              reduced
+                ? ""
+                : "animate-[cr-kenburns_28s_ease-in-out_infinite_alternate]"
+            }`}
+          >
+            <img
+              src={HERO_IMAGE}
+              alt=""
+              className="w-full h-full object-cover"
+              fetchPriority="high"
+            />
+          </div>
           <div className="absolute inset-0 bg-black/30 mix-blend-multiply" />
         </div>
-        <div className="relative z-10 text-center px-4 max-w-4xl animate-[cr-fadeup_1.1s_ease-out_both]">
-          <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl text-white font-medium drop-shadow-lg">
-            {t.heroTitle}
-          </h1>
-          <p className="mt-6 text-white/90 font-serif italic text-lg md:text-xl">
-            {t.heroSub}
-          </p>
-          <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+        <div className="relative z-10 text-center px-4 max-w-4xl">
+          <div
+            className={`cr-hero-copy ${heroIn ? "cr-hero-copy-in" : ""}`}
+          >
+            <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl text-white font-medium drop-shadow-lg">
+              {t.heroTitle}
+            </h1>
+            <p className="mt-6 text-white/90 font-serif italic text-lg md:text-xl">
+              {t.heroSub}
+            </p>
+          </div>
+          <div
+            className={`mt-10 flex flex-col sm:flex-row gap-4 justify-center cr-hero-cta ${
+              heroIn ? "cr-hero-cta-in" : ""
+            }`}
+          >
             <Link
               to="/homes"
               className="bg-white text-black px-8 py-4 text-sm font-semibold hover:bg-gray-100 transition-colors uppercase tracking-wider"
@@ -104,7 +165,7 @@ const Index = () => {
                 src={ENCLOSED_DOOR_IMAGE}
                 alt=""
                 loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:scale-105 transition-transform duration-700"
+                className="absolute inset-0 w-full h-full object-cover opacity-50 cr-card-img"
               />
               <div className="relative z-10 p-10 md:p-14 flex flex-col justify-end h-full min-h-[280px]">
                 <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-2">
@@ -127,7 +188,7 @@ const Index = () => {
                   src={SNH_DOOR_IMAGE}
                   alt=""
                   loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:scale-105 transition-transform duration-700"
+                  className="absolute inset-0 w-full h-full object-cover opacity-50 cr-card-img"
                 />
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-[#2a2a2a] to-[#1a1a1a]" />
@@ -191,8 +252,10 @@ const Index = () => {
             </p>
           )}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {enclosed.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} />
+            {enclosed.map((listing, i) => (
+              <StaggerItem key={listing.id} index={i}>
+                <ListingCard listing={listing} />
+              </StaggerItem>
             ))}
           </div>
         </div>
@@ -218,8 +281,10 @@ const Index = () => {
             {t.homeShowcaseNote}
           </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {showcase.map((home) => (
-              <NewHomeCard key={home.id} home={home} />
+            {showcase.map((home, i) => (
+              <StaggerItem key={home.id} index={i}>
+                <NewHomeCard home={home} />
+              </StaggerItem>
             ))}
           </div>
         </div>

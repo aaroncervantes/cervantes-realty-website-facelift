@@ -29,7 +29,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
           <img
             src={listing.image}
             alt={listing.address}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="w-full h-full object-cover cr-card-img"
           />
           <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
             <StatusPill listing={listing} />

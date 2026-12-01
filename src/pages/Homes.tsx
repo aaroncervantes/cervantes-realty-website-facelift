@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { ListingCard } from "@/components/listing/ListingCard";
+import { StaggerItem } from "@/components/site/StaggerItem";
 import {
   usePublicListings,
   enclosedInventory,
@@ -111,8 +112,10 @@ const Homes = () => {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-16">
             {(emptyActives && filter === "active" ? closeds : shown).map(
-              (listing) => (
-                <ListingCard key={listing.id} listing={listing} />
+              (listing, i) => (
+                <StaggerItem key={listing.id} index={i}>
+                  <ListingCard listing={listing} />
+                </StaggerItem>
               ),
             )}
           </div>
