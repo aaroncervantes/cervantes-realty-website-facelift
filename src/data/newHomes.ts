@@ -26,7 +26,7 @@ export interface NewHome {
   videoUrl?: string;
 }
 
-/** Old builder-named slugs → current vague slugs (bookmarks / CMS leftovers). */
+/** Old / alternate slugs → current showcase slugs (bookmarks / CMS leftovers). */
 export const NEW_HOME_SLUG_ALIASES: Record<string, string> = {
   "dahlia-dr-horton-fontana": "gated-north-fontana-townhomes",
   "bloom-brookfield-ontario": "ontario-area-townhomes",
@@ -34,12 +34,14 @@ export const NEW_HOME_SLUG_ALIASES: Record<string, string> = {
   "solara-trumark": "south-corona-homes",
   "jurupa-riverside-new-homes": "jurupa-valley-new-homes",
   "eastvale-area-new-homes": "jurupa-valley-new-homes",
+  // Common misspelling of Verdemont
+  "verdimont-estates": "verdemont-estates",
 };
 
 /**
  * Static seed — CMS `showcase_homes` takes over when published rows exist.
  * Photos stay blank so Aaron uploads zips in Admin → New Homes.
- * Copy is area-level / rounded; no builder or community names.
+ * Copy is area-level / rounded; avoid builder brand names in public blurbs.
  */
 export const NEW_HOMES: NewHome[] = [
   {
@@ -173,6 +175,33 @@ export const NEW_HOMES: NewHome[] = [
       "Contact SoCal’s New Homes for availability, floor plans, incentives, and a private tour. Prices and availability are based on currently published information and can change without notice.",
     hoa: "Roughly mid-$200s to high-$300s/mo by product — confirm",
     specialAssessments: "CFD/Mello-Roos applies — confirm with us",
+    incentives: "Varies — often changes monthly",
+    verifiedDate: "",
+    image: "",
+    gallery: [],
+  },
+  {
+    id: "nh-6",
+    slug: "verdemont-estates",
+    title: "Verdemont Estates",
+    area: "San Bernardino",
+    fromPrice: 1395000,
+    priceLabel: "High $1,300,000s",
+    beds: "5–7",
+    baths: "≈4.5–6.5",
+    sqft: "≈3,200–4,700+",
+    style: "Single-story estate · 1-acre lots · 3-car garage",
+    blurb:
+      "A limited collection of new single-story estate homes on one-acre lots in North San Bernardino’s Verdemont area, near the San Bernardino National Forest. Plans emphasize multi-generational living with attached ADU space and optional detached ADUs, mountain and city views, RV access, and quick freeway links to the I-15 and I-215 corridors.",
+    compareToResale: [
+      "Acre-lot new construction with ADU flexibility vs. established San Bernardino resale that rarely offers this much usable land.",
+      "Brand-new systems and single-story living vs. older hillside stock that may need inspection credits and updates.",
+      "Model the full monthly with SoCal’s New Homes — taxes, insurance, and any special assessments — before you treat the headline band as the whole story.",
+    ],
+    whyBuyers:
+      "Ask SoCal’s New Homes for availability, incentives, and a private tour. Prices and availability are based on currently published information and can change without notice.",
+    hoa: "Typically none or minimal on estate lots — confirm current",
+    specialAssessments: "Special taxes may apply — confirm parcel",
     incentives: "Varies — often changes monthly",
     verifiedDate: "",
     image: "",
