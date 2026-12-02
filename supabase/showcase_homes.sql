@@ -248,6 +248,33 @@ insert into public.showcase_homes (
   '',
   5,
   true
+),
+(
+  'verdemont-estates',
+  'Verdemont Estates',
+  'San Bernardino',
+  1395000,
+  null,
+  '5–7',
+  '≈4.5–6.5',
+  '≈3,200–4,700+',
+  'Single-story estate · 1-acre lots · 3-car garage',
+  'A limited collection of new single-story estate homes on one-acre lots in North San Bernardino’s Verdemont area, near the San Bernardino National Forest. Plans emphasize multi-generational living with attached ADU space and optional detached ADUs, mountain and city views, RV access, and quick freeway links to the I-15 and I-215 corridors.',
+  array[
+    'Acre-lot new construction with ADU flexibility vs. established San Bernardino resale that rarely offers this much usable land.',
+    'Brand-new systems and single-story living vs. older hillside stock that may need inspection credits and updates.',
+    'Model the full monthly with SoCal’s New Homes — taxes, insurance, and any special assessments — before you treat the headline band as the whole story.'
+  ],
+  'Ask SoCal’s New Homes for availability, incentives, and a private tour. Prices and availability are based on currently published information and can change without notice.',
+  'Typically none or minimal on estate lots — confirm current',
+  'Special taxes may apply — confirm parcel',
+  'Varies — often changes monthly',
+  '',
+  '',
+  '{}',
+  '',
+  6,
+  true
 )
 on conflict (slug) do update set
   title = excluded.title,
