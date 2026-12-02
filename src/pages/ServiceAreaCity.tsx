@@ -9,6 +9,7 @@ import {
   parseServiceAreaPrice,
   type ServiceAreaFeature,
 } from "@/lib/serviceAreas";
+import { getCityTaxRatePercent } from "@/lib/communityCosts";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang, fill } from "@/lib/i18n";
 import { buyTypeform } from "@/lib/typeform";
@@ -113,7 +114,10 @@ const ServiceAreaCity = () => {
               </div>
             </div>
             <MortgageCalculator
+              key={p.slug}
               initialPrice={price}
+              initialTaxRatePercent={getCityTaxRatePercent(p.slug || p.name)}
+              initialIncludeTaxIns
               variant="sidebar"
               title={t.estPaymentFrom}
               showLinkToFull

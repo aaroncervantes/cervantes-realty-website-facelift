@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { MortgageCalculator } from "@/components/site/MortgageCalculator";
+import { getCityTaxRatePercent } from "@/lib/communityCosts";
 import { getMarket } from "@/data/markets";
 import { buyTypeform } from "@/lib/typeform";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -103,7 +104,12 @@ const MarketDetail = () => {
             </div>
             <div className="lg:sticky lg:top-36">
               <MortgageCalculator
+                key={market.slug}
                 initialPrice={market.samplePrice}
+                initialTaxRatePercent={getCityTaxRatePercent(
+                  market.slug || market.name,
+                )}
+                initialIncludeTaxIns
                 variant="sidebar"
                 title={fill(t.samplePayment, { name: market.name })}
                 showLinkToFull
