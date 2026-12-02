@@ -5,6 +5,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { ScheduleTour } from "@/components/site/ScheduleTour";
 import { MortgageCalculator } from "@/components/site/MortgageCalculator";
 import { DecisionNotes } from "@/components/listing/DecisionNotes";
+import { getCityTaxRatePercent } from "@/lib/communityCosts";
 import { buyTypeform } from "@/lib/typeform";
 import { parsePrice } from "@/lib/mortgage";
 
@@ -332,7 +333,12 @@ export function ListingBody({
             <SidebarCTA listing={listing} isClosed={isClosed} />
             {!isClosed && (
               <MortgageCalculator
+                key={listing.id}
                 initialPrice={parsePrice(listing.price)}
+                initialTaxRatePercent={getCityTaxRatePercent(
+                  listing.cityStateZip || listing.overview.location,
+                )}
+                initialIncludeTaxIns
                 variant="sidebar"
                 title="Payment for this home"
                 showLinkToFull

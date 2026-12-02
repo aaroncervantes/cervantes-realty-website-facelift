@@ -7,21 +7,15 @@ import { CollaborationMark } from "@/components/site/CollaborationMark";
 import { NewHomeGallery } from "@/components/site/NewHomeGallery";
 import { Reveal } from "@/components/site/Reveal";
 import { useShowcaseDetail } from "@/lib/showcaseHomes";
+import { paymentDefaultsForNewHome } from "@/lib/communityCosts";
 import {
   formatCurrency,
   NEW_HOME_DOWN_PERCENT,
-  NEW_HOME_HOA_ESTIMATE,
   NEW_HOME_RATE,
 } from "@/lib/mortgage";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang } from "@/lib/i18n";
 import { snhQuestionnaire } from "@/lib/site";
-
-const TOWNHOME_SLUGS = new Set([
-  "gated-north-fontana-townhomes",
-  "ontario-area-townhomes",
-  "jurupa-valley-townhomes",
-]);
 
 function Snap({ label, value }: { label: string; value: string }) {
   const trimmed = value.trim();
@@ -67,7 +61,7 @@ const NewHomeDetail = () => {
       ? `${formatCurrency(home.fromPrice)} – ${formatCurrency(home.priceHigh)}`
       : `${t.fromPrice} ${formatCurrency(home.fromPrice)}`);
   const askSnh = snhQuestionnaire("new-homes");
-  const isTownhome = TOWNHOME_SLUGS.has(home.slug);
+  const costs = paymentDefaultsForNewHome(home);
 
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a]">
@@ -180,12 +174,14 @@ const NewHomeDetail = () => {
             </div>
             <div className="lg:sticky lg:top-36">
               <MortgageCalculator
+                key={home.slug}
                 initialPrice={home.fromPrice}
                 initialDownPercent={NEW_HOME_DOWN_PERCENT}
                 initialRate={NEW_HOME_RATE}
                 initialIncludeTaxIns
-                includeMip={isTownhome}
-                hoaMonthly={isTownhome ? NEW_HOME_HOA_ESTIMATE : 0}
+                initialTaxRatePercent={costs.taxRatePercent}
+                includeMip={Boolean(costs.includeMip)}
+                hoaMonthly={costs.hoaMonthly}
                 variant="sidebar"
                 title={t.estPaymentFrom}
                 showLinkToFull

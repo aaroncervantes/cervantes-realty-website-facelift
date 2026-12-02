@@ -27,6 +27,8 @@ interface MortgageCalculatorProps {
   initialDownPercent?: number;
   initialRate?: number;
   initialIncludeTaxIns?: boolean;
+  /** Annual tax rate as a percent (e.g. 1.1). Resets when community/city context changes. */
+  initialTaxRatePercent?: number;
   includeMip?: boolean;
   hoaMonthly?: number;
   variant?: Variant;
@@ -222,6 +224,7 @@ export function MortgageCalculator({
   initialDownPercent = DEFAULT_DOWN_PERCENT,
   initialRate = DEFAULT_RATE,
   initialIncludeTaxIns = false,
+  initialTaxRatePercent = DEFAULT_TAX_RATE_PERCENT,
   includeMip = false,
   hoaMonthly: hoaProp = 0,
   variant = "page",
@@ -250,9 +253,7 @@ export function MortgageCalculator({
   const [includeTaxIns, setIncludeTaxIns] = useState(
     isPage ? true : initialIncludeTaxIns,
   );
-  const [taxRatePercent, setTaxRatePercent] = useState(
-    DEFAULT_TAX_RATE_PERCENT,
-  );
+  const [taxRatePercent, setTaxRatePercent] = useState(initialTaxRatePercent);
   const [insuranceRatePercent, setInsuranceRatePercent] = useState(
     DEFAULT_INSURANCE_RATE_PERCENT,
   );
@@ -261,6 +262,16 @@ export function MortgageCalculator({
   const [extrasOpen, setExtrasOpen] = useState(
     !isPage && (initialIncludeTaxIns || hoaProp > 0),
   );
+
+  // Refresh community/city tax + HOA defaults when context changes.
+  // Fields stay editable; edits persist until the default source changes.
+  useEffect(() => {
+    setTaxRatePercent(initialTaxRatePercent);
+  }, [initialTaxRatePercent]);
+
+  useEffect(() => {
+    setHoaMonthly(hoaProp);
+  }, [hoaProp]);
 
   const downPayment = (price * downPercent) / 100;
   const result = useMemo(
