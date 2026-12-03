@@ -147,6 +147,161 @@
   transform: translate3d(0, 0, 0);
 }
 
+/* Payment calculator — donut, total pulse, assumption chips, legend bars */
+@keyframes cr-payment-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1.028);
+    opacity: 0.82;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.cr-payment-pulse {
+  animation: cr-payment-pulse 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: left center;
+}
+
+/* Totals strip — equal columns, one-line labels, shared value baseline */
+.cr-totals-strip {
+  align-items: start;
+}
+
+.cr-totals-label {
+  height: 1rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1rem;
+  letter-spacing: 0.01em;
+  color: #4a4844;
+}
+
+.cr-totals-value {
+  margin-top: 0.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: #1a1a1a;
+}
+
+@keyframes cr-totals-pulse {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 0.78;
+    transform: scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.cr-totals-pulse {
+  animation: cr-totals-pulse 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center center;
+}
+
+.cr-donut-arc {
+  transition:
+    stroke-dasharray 780ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-opacity 220ms ease,
+    stroke-width 220ms ease;
+}
+
+.cr-legend-row {
+  transition:
+    background-color 200ms ease,
+    opacity 200ms ease;
+}
+
+.cr-legend-bar {
+  height: 2px;
+  border-radius: 999px;
+  background: #efebe4;
+  overflow: hidden;
+}
+
+.cr-legend-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cr-assume-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(26, 26, 26, 0.12);
+  background: #f7f5f2;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #1a1a1a;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.cr-assume-chip:focus-within,
+.cr-assume-chip:hover {
+  border-color: rgba(201, 168, 76, 0.65);
+  background: #fff;
+}
+
+.cr-assume-chip input {
+  width: 2.6em;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  text-align: left;
+}
+
+.cr-assume-chip select {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.cr-loan-field {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cr-loan-field-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 .cr-hero-copy {
   opacity: 0;
 }
@@ -261,16 +416,25 @@
   .animate-\[cr-fadeup_0\.7s_ease-out_both\],
   .animate-\[cr-fadeup_0\.6s_ease-out_both\],
   .cr-hero-copy-in,
-  .cr-hero-cta-in {
+  .cr-hero-cta-in,
+  .cr-payment-pulse,
+  .cr-totals-pulse {
     animation: none !important;
   }
 
   .cr-reveal,
   .cr-stagger,
   .cr-hero-copy,
-  .cr-hero-cta {
+  .cr-hero-cta,
+  .cr-loan-field {
     opacity: 1 !important;
     transform: none !important;
+    transition: none !important;
+  }
+
+  .cr-donut-arc,
+  .cr-legend-bar > i,
+  .cr-legend-row {
     transition: none !important;
   }
 

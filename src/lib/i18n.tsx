@@ -285,6 +285,10 @@ type Strings = {
   yearsWord: string;
   promoRateLabel: string;
   totalInterestPaid: string;
+  assumptionsLabel: string;
+  assumeRateShort: string;
+  assumeTaxShort: string;
+  assumeHoaShort: string;
 
   // Buy steps / FAQs / CTAs
   buySteps: Step[];
@@ -672,7 +676,7 @@ const STRINGS: Record<Lang, Strings> = {
     estMonthlyPI: "Estimated monthly P&I",
     perMonth: "/mo",
     loanAmount: "Loan amount",
-    totalInterest: "Total interest",
+    totalInterest: "Interest total",
     mortgageDisclaimer:
       "Estimate only — not a lender quote. Special assessments and Mello-Roos may apply.",
     openFullCalc: "Open full calculator →",
@@ -696,7 +700,11 @@ const STRINGS: Record<Lang, Strings> = {
     noCreditImpact: "Strategy call — no credit pull from us",
     yearsWord: "years",
     promoRateLabel: "New homes",
-    totalInterestPaid: "Total interest paid",
+    totalInterestPaid: "Interest total",
+    assumptionsLabel: "Assumptions",
+    assumeRateShort: "rate",
+    assumeTaxShort: "tax",
+    assumeHoaShort: "HOA",
 
     buySteps: [
       {
@@ -1145,7 +1153,7 @@ const STRINGS: Record<Lang, Strings> = {
     estMonthlyTotal: "Total mensual estimado",
     estMonthlyPI: "P&I mensual estimado",
     perMonth: "/mes",
-    loanAmount: "Monto del préstamo",
+    loanAmount: "Préstamo",
     totalInterest: "Interés total",
     mortgageDisclaimer:
       "Solo estimado — no es cotización de prestamista. Pueden aplicar evaluaciones especiales y Mello-Roos.",
@@ -1165,12 +1173,16 @@ const STRINGS: Record<Lang, Strings> = {
     principalInterest: "Capital e interés",
     propertyTaxes: "Impuestos prediales",
     homeInsurance: "Seguro de vivienda",
-    payoffDate: "Fecha de liquidación",
+    payoffDate: "Liquidación",
     getMyRateCta: "Ayuda de preaprobación",
     noCreditImpact: "Llamada de estrategia — sin revisar tu crédito",
     yearsWord: "años",
     promoRateLabel: "Obra nueva",
-    totalInterestPaid: "Interés total pagado",
+    totalInterestPaid: "Interés total",
+    assumptionsLabel: "Supuestos",
+    assumeRateShort: "tasa",
+    assumeTaxShort: "imp.",
+    assumeHoaShort: "HOA",
 
     buySteps: [
       {
