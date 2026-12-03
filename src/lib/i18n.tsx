@@ -135,6 +135,13 @@ type Strings = {
   notCervantesBody: string;
   newVsResale: string;
   estPaymentFrom: string;
+  /** Luxury specs row labels (uppercase in UI) */
+  specsBeds: string;
+  specsBaths: string;
+  specsFullBaths: string;
+  specsHalfBaths: string;
+  specsSqft: string;
+  estPaymentLabel: string;
 
   // Markets
   marketsFourEyebrow: string;
@@ -468,6 +475,12 @@ const STRINGS: Record<Lang, Strings> = {
       "Featured for market awareness — not a Cervantes Realty listing. Ask SoCal’s New Homes for availability, incentives, and a private tour. Want strategy help comparing new vs resale? Use the compare tool or talk with Cervantes generally.",
     newVsResale: "New vs resale",
     estPaymentFrom: "Est. payment from",
+    specsBeds: "Beds",
+    specsBaths: "Baths",
+    specsFullBaths: "Full Baths",
+    specsHalfBaths: "Half Baths",
+    specsSqft: "Sq.Ft.",
+    estPaymentLabel: "Est. Payment",
 
     marketsFourEyebrow: "Four markets · on purpose",
     marketsLead:
@@ -945,6 +958,12 @@ const STRINGS: Record<Lang, Strings> = {
       "Destacado para conciencia de mercado — no es un listado de Cervantes Realty. Pregunta a SoCal’s New Homes por disponibilidad, incentivos y un tour privado. ¿Quieres ayuda estratégica nueva vs reventa? Usa la herramienta de comparación o habla con Cervantes en general.",
     newVsResale: "Nueva vs reventa",
     estPaymentFrom: "Pago est. desde",
+    specsBeds: "Rec.",
+    specsBaths: "Baños",
+    specsFullBaths: "Baños completos",
+    specsHalfBaths: "Medios baños",
+    specsSqft: "Pies²",
+    estPaymentLabel: "Pago est.",
 
     marketsFourEyebrow: "Cuatro mercados · a propósito",
     marketsLead:

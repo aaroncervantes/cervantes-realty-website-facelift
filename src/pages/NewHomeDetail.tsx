@@ -4,11 +4,14 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { MortgageCalculator } from "@/components/site/MortgageCalculator";
 import { CollaborationMark } from "@/components/site/CollaborationMark";
+import { HomeSpecsRow } from "@/components/site/HomeSpecsRow";
 import { NewHomeGallery } from "@/components/site/NewHomeGallery";
 import { Reveal } from "@/components/site/Reveal";
 import { useShowcaseDetail } from "@/lib/showcaseHomes";
 import { paymentDefaultsForNewHome } from "@/lib/communityCosts";
 import {
+  calcMortgage,
+  DEFAULT_TERM_YEARS,
   formatCurrency,
   NEW_HOME_DOWN_PERCENT,
   NEW_HOME_RATE,
@@ -62,6 +65,18 @@ const NewHomeDetail = () => {
       : `${t.fromPrice} ${formatCurrency(home.fromPrice)}`);
   const askSnh = snhQuestionnaire("new-homes");
   const costs = paymentDefaultsForNewHome(home);
+  const est = calcMortgage({
+    price: home.fromPrice,
+    downPayment: (home.fromPrice * NEW_HOME_DOWN_PERCENT) / 100,
+    ratePercent: NEW_HOME_RATE,
+    termYears: DEFAULT_TERM_YEARS,
+    includeTaxIns: true,
+    includeMip: Boolean(costs.includeMip),
+    hoaMonthly: costs.hoaMonthly,
+    taxRateAnnual: costs.taxRatePercent / 100,
+  });
+  // Match card rounding so detail + cards stay aligned (~$9,241 → $9,200)
+  const estMonthly = Math.round(est.monthlyTotal / 100) * 100;
 
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a]">
@@ -76,7 +91,7 @@ const NewHomeDetail = () => {
             {t.showcaseBackShort}
           </Link>
           <div className="grid lg:grid-cols-3 gap-10 mt-5 md:mt-6 items-start">
-            <div className="lg:col-span-2 space-y-10">
+            <div className="lg:col-span-2 space-y-10 min-w-0">
               {home.videoUrl && (
                 <div className="aspect-video overflow-hidden border border-gray-200">
                   <iframe
@@ -96,11 +111,17 @@ const NewHomeDetail = () => {
                 <h1 className="font-serif text-4xl md:text-5xl mb-4">
                   {home.title}
                 </h1>
-                <p className="text-2xl font-bold mb-2">{priceRange}</p>
-                <p className="text-sm text-gray-600 mb-8">
-                  {home.beds} {t.bedsLabel} · {home.baths} {t.bathsLabel} ·{" "}
-                  {home.sqft} sqft
+                <p className="font-serif text-2xl md:text-3xl font-medium tracking-tight tabular-nums mb-3">
+                  {priceRange}
                 </p>
+                <HomeSpecsRow
+                  beds={home.beds}
+                  baths={home.baths}
+                  sqft={home.sqft}
+                  estPayment={estMonthly}
+                  size="detail"
+                  className="mb-8"
+                />
                 <p className="text-lg text-gray-700 leading-relaxed max-w-2xl mb-10">
                   {home.blurb}
                 </p>
