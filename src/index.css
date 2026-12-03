@@ -168,6 +168,51 @@
   transform-origin: left center;
 }
 
+/* Totals strip — equal columns, one-line labels, shared value baseline */
+.cr-totals-strip {
+  align-items: start;
+}
+
+.cr-totals-label {
+  height: 1rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1rem;
+  letter-spacing: 0.01em;
+  color: #4a4844;
+}
+
+.cr-totals-value {
+  margin-top: 0.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: #1a1a1a;
+}
+
+@keyframes cr-totals-pulse {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 0.78;
+    transform: scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.cr-totals-pulse {
+  animation: cr-totals-pulse 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center center;
+}
+
 .cr-donut-arc {
   transition:
     stroke-dasharray 780ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -372,7 +417,8 @@
   .animate-\[cr-fadeup_0\.6s_ease-out_both\],
   .cr-hero-copy-in,
   .cr-hero-cta-in,
-  .cr-payment-pulse {
+  .cr-payment-pulse,
+  .cr-totals-pulse {
     animation: none !important;
   }
 

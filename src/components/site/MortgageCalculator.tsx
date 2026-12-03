@@ -766,22 +766,26 @@ export function MortgageCalculator({
         </ul>
       </div>
 
-      <dl className="mt-6 grid grid-cols-3 gap-3 rounded-xl border border-black/10 p-4 text-sm">
-        <div>
-          <dt className="text-[11px] text-gray-500">{t.loanAmount}</dt>
-          <dd className="mt-1 font-bold tabular-nums">
+      <dl
+        className={`cr-totals-strip mt-6 grid grid-cols-3 rounded-xl border border-black/10 py-3.5 text-sm ${
+          pulse ? "cr-totals-pulse" : ""
+        }`}
+      >
+        <div className="min-w-0 px-3 sm:px-4">
+          <dt className="cr-totals-label">{t.loanAmount}</dt>
+          <dd className="cr-totals-value">
             {formatCurrency(result.loanAmount)}
           </dd>
         </div>
-        <div>
-          <dt className="text-[11px] text-gray-500">{t.totalInterestPaid}</dt>
-          <dd className="mt-1 font-bold tabular-nums">
+        <div className="min-w-0 border-l border-black/[0.08] px-3 sm:px-4">
+          <dt className="cr-totals-label">{t.totalInterestPaid}</dt>
+          <dd className="cr-totals-value">
             {formatCurrency(result.totalInterest)}
           </dd>
         </div>
-        <div>
-          <dt className="text-[11px] text-gray-500">{t.payoffDate}</dt>
-          <dd className="mt-1 font-bold tabular-nums">{payoff}</dd>
+        <div className="min-w-0 border-l border-black/[0.08] px-3 sm:px-4">
+          <dt className="cr-totals-label">{t.payoffDate}</dt>
+          <dd className="cr-totals-value">{payoff}</dd>
         </div>
       </dl>
     </div>
