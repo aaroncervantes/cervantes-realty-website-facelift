@@ -18,6 +18,7 @@ import {
   RATE_UPDATED_LABEL,
   calcMortgage,
   formatCurrency,
+  formatCurrencyAmount,
   formatPercentDraft,
   formatWholeNumber,
   parseNumericDraft,
@@ -58,6 +59,29 @@ const COLORS = {
 
 const inputClass =
   "w-full border-0 bg-transparent px-2.5 py-3 text-sm font-semibold outline-none tabular-nums";
+
+/** Single-stroke `$` mark — Manrope/Helvetica glyphs are double-bar at display size. */
+function DollarMark({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 12 20"
+      width="0.55em"
+      height="0.92em"
+      aria-hidden
+      focusable="false"
+    >
+      <path
+        d="M6 1.25v17.5M8.85 5.1C8.2 4.05 7.15 3.45 6 3.45c-2 0-3.35 1.05-3.35 2.6 0 1.45 1.05 2.25 3.35 2.95l.55.18c2.55.75 3.95 1.8 3.95 3.75 0 2.2-1.9 3.65-4.4 3.65-1.55 0-2.95-.65-3.8-1.85"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.55"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -653,26 +677,29 @@ export function MortgageCalculator({
       }
     >
       {!isPage && (
-        <h3
-          className={`font-serif font-medium tracking-tight text-[#1a1a1a] mb-5 ${
-            isCompact ? "text-xl" : "text-2xl"
-          }`}
-        >
+        <h3 className="cr-payment-card-title mb-2">
           {title ?? t.estimatePayment}
         </h3>
       )}
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-gray-400 mb-1">
-        {t.monthlyPaymentLabel}
-      </p>
-      <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+      {/* Page (and untitled sidebar) keep the amount eyebrow; titled cards use the quiet h3 only. */}
+      {(isPage || !title) && (
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-400 mb-1.5">
+          {t.monthlyPaymentLabel}
+        </p>
+      )}
+      <div className="min-w-0">
         <p
-          className={`font-serif text-4xl md:text-5xl leading-none tracking-tight tabular-nums text-[#1a1a1a] ${
+          className={`cr-payment-amount text-[2.35rem] md:text-[2.75rem] leading-none text-[#1a1a1a] ${
             pulse ? "cr-payment-pulse" : ""
           }`}
         >
-          {formatCurrency(displayMonthly)}
+          <span className="sr-only">$</span>
+          <span className="cr-payment-dollar" aria-hidden>
+            <DollarMark />
+          </span>
+          {formatCurrencyAmount(displayMonthly)}
         </p>
-        <p className="pb-1 text-sm text-gray-500">
+        <p className="mt-1.5 text-[13px] leading-snug text-gray-500">
           {fill(t.atRateTerm, {
             rate: rate.toFixed(2),
             term: termYears,
@@ -681,7 +708,10 @@ export function MortgageCalculator({
       </div>
 
       {/* Assumptions chip row — wired to calculator state */}
-      <div className="mt-3 flex flex-wrap gap-1.5" aria-label={t.assumptionsLabel}>
+      <div
+        className="cr-assume-row mt-3"
+        aria-label={t.assumptionsLabel}
+      >
         <label className="cr-assume-chip">
           <PercentDraftInput
             value={rate}
@@ -691,10 +721,10 @@ export function MortgageCalculator({
             }}
             max={20}
             decimals={2}
-            className="w-[2.6em] border-0 bg-transparent p-0 text-[11px] font-semibold tabular-nums outline-none text-left"
+            className="border-0 bg-transparent p-0 text-[11px] font-bold tabular-nums outline-none text-left text-[#1a1a1a]"
             ariaLabel={t.interestRate}
           />
-          <span className="text-gray-500">% {t.assumeRateShort}</span>
+          <span className="cr-assume-chip-label">% {t.assumeRateShort}</span>
         </label>
         <label className="cr-assume-chip">
           <select
@@ -704,10 +734,11 @@ export function MortgageCalculator({
           >
             {TERM_OPTIONS.map((y) => (
               <option key={y} value={y}>
-                {y} {t.yrSuffix}
+                {y}
               </option>
             ))}
           </select>
+          <span className="cr-assume-chip-label">{t.yrSuffix}</span>
         </label>
         <label className="cr-assume-chip">
           <PercentDraftInput
@@ -718,24 +749,26 @@ export function MortgageCalculator({
             }}
             max={20}
             decimals={2}
-            className="w-[2.4em] border-0 bg-transparent p-0 text-[11px] font-semibold tabular-nums outline-none text-left"
+            className="border-0 bg-transparent p-0 text-[11px] font-bold tabular-nums outline-none text-left text-[#1a1a1a]"
             ariaLabel={t.taxRateAnnualLabel}
             onFocus={focusSeg("tax")}
             onBlur={clearSeg}
           />
-          <span className="text-gray-500">% {t.assumeTaxShort}</span>
+          <span className="cr-assume-chip-label">% {t.assumeTaxShort}</span>
         </label>
         <label className="cr-assume-chip">
-          <span className="text-gray-400">$</span>
+          <span className="cr-assume-chip-currency" aria-hidden>
+            <DollarMark />
+          </span>
           <MoneyDraftInput
             value={hoaMonthly}
             onCommit={setHoaMonthly}
-            className="w-[2.8em] border-0 bg-transparent p-0 text-[11px] font-semibold tabular-nums outline-none text-left"
+            className="border-0 bg-transparent p-0 text-[11px] font-bold tabular-nums outline-none text-left text-[#1a1a1a]"
             ariaLabel={t.hoaMonthlyLabel}
             onFocus={focusSeg("hoa")}
             onBlur={clearSeg}
           />
-          <span className="text-gray-500">{t.assumeHoaShort}</span>
+          <span className="cr-assume-chip-label">{t.assumeHoaShort}</span>
         </label>
       </div>
 
