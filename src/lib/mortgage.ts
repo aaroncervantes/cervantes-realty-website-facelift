@@ -47,6 +47,14 @@ export function formatPercentDraft(n: number, decimals = 2): string {
   return fixed.replace(/\.?0+$/, "") || "0";
 }
 
+/** Digits only (e.g. "4,161") — pair with a single-stroke `$` in UI. */
+export function formatCurrencyAmount(n: number): string {
+  if (!Number.isFinite(n)) return "0";
+  return new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 0,
+  }).format(Math.round(n));
+}
+
 export function formatCurrency(n: number, compact = false): string {
   if (!Number.isFinite(n)) return "$0";
   if (compact && Math.abs(n) >= 1_000_000) {
@@ -55,11 +63,7 @@ export function formatCurrency(n: number, compact = false): string {
   if (compact && Math.abs(n) >= 10_000) {
     return `$${Math.round(n / 1000)}K`;
   }
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(n);
+  return `$${formatCurrencyAmount(n)}`;
 }
 
 export interface MortgageInput {
