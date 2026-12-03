@@ -1,41 +1,15 @@
 import { Link } from "react-router-dom";
 import type { NewHome } from "@/data/newHomes";
-import { paymentDefaultsForNewHome } from "@/lib/communityCosts";
-import {
-  DEFAULT_TERM_YEARS,
-  NEW_HOME_DOWN_PERCENT,
-  NEW_HOME_RATE,
-  calcMortgage,
-  formatCurrency,
-} from "@/lib/mortgage";
+import { HomeSpecsRow } from "@/components/site/HomeSpecsRow";
+import { formatCurrency } from "@/lib/mortgage";
 import { useLang } from "@/lib/i18n";
 
 export function NewHomeCard({ home }: { home: NewHome }) {
   const { t } = useLang();
-  const costs = paymentDefaultsForNewHome(home);
-  const est = calcMortgage({
-    price: home.fromPrice,
-    downPayment: (home.fromPrice * NEW_HOME_DOWN_PERCENT) / 100,
-    ratePercent: NEW_HOME_RATE,
-    termYears: DEFAULT_TERM_YEARS,
-    includeTaxIns: true,
-    includeMip: Boolean(costs.includeMip),
-    hoaMonthly: costs.hoaMonthly,
-    taxRateAnnual: costs.taxRatePercent / 100,
-  });
   const priceLine = home.priceLabel
     ? home.priceLabel
     : `${t.fromPrice} ${formatCurrency(home.fromPrice)}`;
   const hasPhoto = Boolean(home.image);
-  // Round to nearest $100 so cards read cleanly (~$3,980 → $4,000)
-  const estMonthly = Math.round(est.monthlyTotal / 100) * 100;
-  const extrasNote = costs.hoaMonthly > 0
-    ? costs.includeMip
-      ? " · tax, ins, MIP & est. HOA"
-      : " · tax, ins & est. HOA"
-    : costs.includeMip
-      ? " · tax, ins & MIP"
-      : " · tax & ins";
 
   return (
     <Link to={`/new-homes/${home.slug}`} className="block group">
@@ -71,18 +45,16 @@ export function NewHomeCard({ home }: { home: NewHome }) {
           <h3 className="text-xl font-serif font-medium text-[#1a1a1a] group-hover:text-[#c9a84c] transition-colors mb-2">
             {home.title}
           </h3>
-          <p className="text-lg font-bold text-[#1a1a1a]">{priceLine}</p>
-          <p className="text-xs text-gray-500 mt-1 mb-3">
-            Est. from {formatCurrency(estMonthly)}/mo
-            <span className="text-gray-400">
-              {" "}
-              · {NEW_HOME_DOWN_PERCENT}% down · {NEW_HOME_RATE}%
-              {extrasNote}
-            </span>
+          <p className="font-serif text-lg font-medium tracking-tight tabular-nums text-[#1a1a1a]">
+            {priceLine}
           </p>
-          <p className="text-sm text-gray-600">
-            {home.beds} beds · {home.baths} baths · {home.sqft} sqft
-          </p>
+          <HomeSpecsRow
+            beds={home.beds}
+            baths={home.baths}
+            sqft={home.sqft}
+            size="card"
+            className="mt-2"
+          />
         </div>
       </article>
     </Link>

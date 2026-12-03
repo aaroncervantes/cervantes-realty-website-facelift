@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { MortgageCalculator } from "@/components/site/MortgageCalculator";
 import { CollaborationMark } from "@/components/site/CollaborationMark";
+import { HomeSpecsRow } from "@/components/site/HomeSpecsRow";
 import { NewHomeGallery } from "@/components/site/NewHomeGallery";
 import { Reveal } from "@/components/site/Reveal";
 import { useShowcaseDetail } from "@/lib/showcaseHomes";
@@ -76,7 +77,7 @@ const NewHomeDetail = () => {
             {t.showcaseBackShort}
           </Link>
           <div className="grid lg:grid-cols-3 gap-10 mt-5 md:mt-6 items-start">
-            <div className="lg:col-span-2 space-y-10">
+            <div className="lg:col-span-2 space-y-10 min-w-0">
               {home.videoUrl && (
                 <div className="aspect-video overflow-hidden border border-gray-200">
                   <iframe
@@ -96,11 +97,16 @@ const NewHomeDetail = () => {
                 <h1 className="font-serif text-4xl md:text-5xl mb-4">
                   {home.title}
                 </h1>
-                <p className="text-2xl font-bold mb-2">{priceRange}</p>
-                <p className="text-sm text-gray-600 mb-8">
-                  {home.beds} {t.bedsLabel} · {home.baths} {t.bathsLabel} ·{" "}
-                  {home.sqft} sqft
+                <p className="font-serif text-2xl md:text-3xl font-medium tracking-tight tabular-nums mb-3">
+                  {priceRange}
                 </p>
+                <HomeSpecsRow
+                  beds={home.beds}
+                  baths={home.baths}
+                  sqft={home.sqft}
+                  size="detail"
+                  className="mb-8"
+                />
                 <p className="text-lg text-gray-700 leading-relaxed max-w-2xl mb-10">
                   {home.blurb}
                 </p>
