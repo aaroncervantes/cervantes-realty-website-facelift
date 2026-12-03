@@ -3,7 +3,6 @@ import { ExternalLink } from "lucide-react";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { MortgageCalculator } from "@/components/site/MortgageCalculator";
-import { CollaborationMark } from "@/components/site/CollaborationMark";
 import { HomeSpecsRow } from "@/components/site/HomeSpecsRow";
 import { NewHomeGallery } from "@/components/site/NewHomeGallery";
 import { Reveal } from "@/components/site/Reveal";
@@ -90,10 +89,6 @@ const NewHomeDetail = () => {
                 </div>
               )}
               <div>
-                <CollaborationMark compact className="mb-3" />
-                <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-2">
-                  {home.area} · {home.style}
-                </p>
                 <h1 className="font-serif text-4xl md:text-5xl mb-4">
                   {home.title}
                 </h1>
