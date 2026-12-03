@@ -13,7 +13,7 @@ export function NewHomeGallery({ home }: { home: NewHome }) {
   if (!slides.length) {
     return (
       <div className="w-full bg-[#ebe6df] border-b border-gray-200">
-        <div className="container mx-auto px-6 max-w-7xl py-24 md:py-32 text-center">
+        <div className="container mx-auto px-6 max-w-7xl py-12 md:py-16 text-center">
           <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-3">
             SoCal’s New Homes · Browse only
           </p>
