@@ -25,16 +25,23 @@ const DEFAULT_LABELS: HomeSpecLabels = {
   sqft: "Sq.Ft.",
 };
 
+/** Drop leading ≈ / ~ / approx markers from showcase ranges for the specs row. */
+export function stripApprox(value: string): string {
+  return String(value || "")
+    .replace(/^(≈|~=|∼|~|approx\.?\s*|approximately\s*)+/i, "")
+    .trim();
+}
+
 /** Strip unit words so we can re-append a consistent SQ.FT. label. */
 export function cleanSqftValue(sqft: string): string {
-  return String(sqft || "")
+  return stripApprox(String(sqft || ""))
     .replace(/\s*(sq\.?\s*ft\.?|sqft|square\s*feet?)\s*$/i, "")
     .trim();
 }
 
 /** Strip bath unit words from a free-text bath field. */
 export function cleanBathValue(baths: string): string {
-  return String(baths || "")
+  return stripApprox(String(baths || ""))
     .replace(/\s*(full\s+)?baths?\s*$/i, "")
     .replace(/\s*ba\.?\s*$/i, "")
     .trim();
@@ -56,10 +63,10 @@ export function buildHomeSpecParts(
   const parts: string[] = [];
 
   if (hasUseful(input.beds)) {
-    parts.push(`${input.beds.trim()} ${L.beds}`);
+    parts.push(`${stripApprox(input.beds)} ${L.beds}`);
   }
 
-  const half = hasUseful(input.halfBaths) ? input.halfBaths.trim() : "";
+  const half = hasUseful(input.halfBaths) ? stripApprox(input.halfBaths) : "";
   const fullRaw = hasUseful(input.fullBaths) ? input.fullBaths.trim() : "";
   if (half) {
     const fullValue = cleanBathValue(fullRaw || input.baths);
