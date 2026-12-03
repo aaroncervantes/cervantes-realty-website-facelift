@@ -89,7 +89,7 @@ const NewHomeDetail = () => {
                 </div>
               )}
               <div>
-                <CollaborationMark className="mb-4" />
+                <CollaborationMark compact className="mb-3" />
                 <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-2">
                   {home.area} · {home.style}
                 </p>

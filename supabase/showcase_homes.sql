@@ -251,19 +251,19 @@ insert into public.showcase_homes (
 ),
 (
   'verdemont-estates',
-  'Verdemont Estates',
-  'San Bernardino',
+  'New San Bernardino ADU Homes',
+  'Verdemont, San Bernardino',
   1395000,
   null,
   '5–7',
-  '≈4.5–6.5',
-  '≈3,200–4,700+',
-  'Single-story estate · 1-acre lots · 3-car garage',
-  'A limited collection of new single-story estate homes on one-acre lots in North San Bernardino’s Verdemont area, near the San Bernardino National Forest. Plans emphasize multi-generational living with attached ADU space and optional detached ADUs, mountain and city views, RV access, and quick freeway links to the I-15 and I-215 corridors.',
+  '4.5–6.5',
+  '3,200–4,700+',
+  'Single-story · 1-acre · ADU',
+  'New single-story estate homes on one-acre lots in Verdemont, San Bernardino. Multi-generational plans with attached ADU space and optional detached ADUs — mountain views, room to breathe, and quick access to the I-15 and I-215.',
   array[
-    'Acre-lot new construction with ADU flexibility vs. established San Bernardino resale that rarely offers this much usable land.',
-    'Brand-new systems and single-story living vs. older hillside stock that may need inspection credits and updates.',
-    'Model the full monthly with SoCal’s New Homes — taxes, insurance, and any special assessments — before you treat the headline band as the whole story.'
+    'Acre-lot new construction with ADU flexibility vs. San Bernardino resale that rarely offers this much land.',
+    'Brand-new single-story systems vs. older hillside homes that often need credits and updates.',
+    'Model the full monthly with SoCal’s New Homes before treating the headline price as the whole story.'
   ],
   'Ask SoCal’s New Homes for availability, incentives, and a private tour. Prices and availability are based on currently published information and can change without notice.',
   'Typically none or minimal on estate lots — confirm current',
