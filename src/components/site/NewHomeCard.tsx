@@ -1,35 +1,15 @@
 import { Link } from "react-router-dom";
 import type { NewHome } from "@/data/newHomes";
 import { HomeSpecsRow } from "@/components/site/HomeSpecsRow";
-import { paymentDefaultsForNewHome } from "@/lib/communityCosts";
-import {
-  DEFAULT_TERM_YEARS,
-  NEW_HOME_DOWN_PERCENT,
-  NEW_HOME_RATE,
-  calcMortgage,
-  formatCurrency,
-} from "@/lib/mortgage";
+import { formatCurrency } from "@/lib/mortgage";
 import { useLang } from "@/lib/i18n";
 
 export function NewHomeCard({ home }: { home: NewHome }) {
   const { t } = useLang();
-  const costs = paymentDefaultsForNewHome(home);
-  const est = calcMortgage({
-    price: home.fromPrice,
-    downPayment: (home.fromPrice * NEW_HOME_DOWN_PERCENT) / 100,
-    ratePercent: NEW_HOME_RATE,
-    termYears: DEFAULT_TERM_YEARS,
-    includeTaxIns: true,
-    includeMip: Boolean(costs.includeMip),
-    hoaMonthly: costs.hoaMonthly,
-    taxRateAnnual: costs.taxRatePercent / 100,
-  });
   const priceLine = home.priceLabel
     ? home.priceLabel
     : `${t.fromPrice} ${formatCurrency(home.fromPrice)}`;
   const hasPhoto = Boolean(home.image);
-  // Round to nearest $100 so cards read cleanly (~$3,980 → $4,000)
-  const estMonthly = Math.round(est.monthlyTotal / 100) * 100;
 
   return (
     <Link to={`/new-homes/${home.slug}`} className="block group">
@@ -72,7 +52,6 @@ export function NewHomeCard({ home }: { home: NewHome }) {
             beds={home.beds}
             baths={home.baths}
             sqft={home.sqft}
-            estPayment={estMonthly}
             size="card"
             className="mt-2"
           />

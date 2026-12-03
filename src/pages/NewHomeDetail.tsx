@@ -10,8 +10,6 @@ import { Reveal } from "@/components/site/Reveal";
 import { useShowcaseDetail } from "@/lib/showcaseHomes";
 import { paymentDefaultsForNewHome } from "@/lib/communityCosts";
 import {
-  calcMortgage,
-  DEFAULT_TERM_YEARS,
   formatCurrency,
   NEW_HOME_DOWN_PERCENT,
   NEW_HOME_RATE,
@@ -65,18 +63,6 @@ const NewHomeDetail = () => {
       : `${t.fromPrice} ${formatCurrency(home.fromPrice)}`);
   const askSnh = snhQuestionnaire("new-homes");
   const costs = paymentDefaultsForNewHome(home);
-  const est = calcMortgage({
-    price: home.fromPrice,
-    downPayment: (home.fromPrice * NEW_HOME_DOWN_PERCENT) / 100,
-    ratePercent: NEW_HOME_RATE,
-    termYears: DEFAULT_TERM_YEARS,
-    includeTaxIns: true,
-    includeMip: Boolean(costs.includeMip),
-    hoaMonthly: costs.hoaMonthly,
-    taxRateAnnual: costs.taxRatePercent / 100,
-  });
-  // Match card rounding so detail + cards stay aligned (~$9,241 → $9,200)
-  const estMonthly = Math.round(est.monthlyTotal / 100) * 100;
 
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a]">
@@ -118,7 +104,6 @@ const NewHomeDetail = () => {
                   beds={home.beds}
                   baths={home.baths}
                   sqft={home.sqft}
-                  estPayment={estMonthly}
                   size="detail"
                   className="mb-8"
                 />
