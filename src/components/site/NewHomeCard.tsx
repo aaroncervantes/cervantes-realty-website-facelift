@@ -39,9 +39,6 @@ export function NewHomeCard({ home }: { home: NewHome }) {
           </div>
         </div>
         <div className="p-5">
-          <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-1">
-            {home.area}
-          </p>
           <h3 className="text-xl font-serif font-medium text-[#1a1a1a] group-hover:text-[#c9a84c] transition-colors mb-2">
             {home.title}
           </h3>
