@@ -340,12 +340,14 @@ function LegendRow({
             style={{ background: color }}
           />
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] leading-snug text-gray-600 break-words">
-              {label}
-            </p>
-            <p className="mt-0.5 text-sm font-bold tabular-nums text-[#1a1a1a]">
-              {formatCurrency(amount)}
-            </p>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+              <p className="text-[13px] leading-snug text-gray-600 break-words">
+                {label}
+              </p>
+              <p className="text-sm font-bold tabular-nums text-[#1a1a1a] shrink-0">
+                {formatCurrency(amount)}
+              </p>
+            </div>
             <div className="cr-legend-bar mt-1.5" aria-hidden>
               <i
                 style={{
@@ -409,9 +411,21 @@ export function MortgageCalculator({
   const [donutDrawn, setDonutDrawn] = useState(reduced);
   const [pulse, setPulse] = useState(false);
   const [loanShown, setLoanShown] = useState(reduced);
+  const [narrow, setNarrow] = useState(false);
   const donutWrapRef = useRef<HTMLDivElement>(null);
   const loanRef = useRef<HTMLDivElement>(null);
   const pulseSkip = useRef(true);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 480px)");
+    const update = () => setNarrow(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const donutSize = isSidebar ? (narrow ? 96 : 112) : narrow ? 108 : 156;
 
   // Refresh community/city tax + HOA defaults when context changes.
   // Fields stay editable; edits persist until the default source changes.
@@ -727,16 +741,16 @@ export function MortgageCalculator({
 
       <div
         ref={donutWrapRef}
-        className="mt-6 flex flex-col items-center gap-5 sm:flex-row sm:items-center"
+        className="mt-6 flex items-center gap-3 sm:gap-5"
       >
         <PaymentDonut
           segments={segments}
-          size={isSidebar ? 124 : 168}
+          size={donutSize}
           activeKey={activeKey}
           onActiveKey={setActiveKey}
           drawn={donutDrawn}
         />
-        <ul className="w-full space-y-1 text-sm min-w-0 flex-1">
+        <ul className="min-w-0 flex-1 space-y-1 text-sm">
           {legendItems.map((item) => (
             <LegendRow
               key={item.key}
