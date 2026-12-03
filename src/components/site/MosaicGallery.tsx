@@ -60,12 +60,12 @@ export function MosaicGallery({
 
   return (
     <>
-      <section className="bg-[#0a0a0a] px-3 py-3 md:px-5 md:py-5">
-        <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-2.5">
+      <section className="bg-[#0a0a0a] px-3 py-2.5 md:px-5 md:py-3">
+        <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-2.5 md:h-[min(480px,52vh)]">
           <button
             type="button"
             onClick={() => openAt(0)}
-            className="relative md:col-span-8 aspect-[16/11] md:aspect-auto md:min-h-[520px] overflow-hidden rounded-2xl text-left group"
+            className="relative md:col-span-8 aspect-[16/11] md:aspect-auto md:h-full overflow-hidden rounded-2xl text-left group"
           >
             <img
               src={hero}
@@ -84,7 +84,7 @@ export function MosaicGallery({
             ) : null}
           </button>
 
-          <div className="md:col-span-4 grid grid-cols-2 md:grid-cols-1 gap-2 md:gap-2.5 md:min-h-[520px]">
+          <div className="md:col-span-4 grid grid-cols-2 gap-2 md:flex md:flex-col md:h-full md:gap-2.5">
             {(side.length ? side : [hero]).slice(0, 4).map((src, i) => {
               const absoluteIndex = i + 1;
               const isLast =
@@ -100,7 +100,7 @@ export function MosaicGallery({
                       ? openAt(0)
                       : openAt(Math.min(absoluteIndex, slides.length - 1))
                   }
-                  className="relative aspect-[4/3] md:aspect-auto md:flex-1 overflow-hidden rounded-2xl group min-h-[100px] md:min-h-0"
+                  className="relative aspect-[4/3] md:aspect-auto md:flex-1 md:min-h-0 overflow-hidden rounded-2xl group min-h-[100px]"
                 >
                   <img
                     src={src}

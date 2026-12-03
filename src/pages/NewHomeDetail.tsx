@@ -67,7 +67,7 @@ const NewHomeDetail = () => {
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a]">
       <SiteHeader />
       <NewHomeGallery home={home} />
-      <section className="py-12 md:py-16">
+      <section className="pt-5 pb-12 md:pt-6 md:pb-16">
         <div className="container mx-auto px-6 max-w-7xl">
           <Link
             to="/new-homes"
@@ -75,7 +75,7 @@ const NewHomeDetail = () => {
           >
             {t.showcaseBackShort}
           </Link>
-          <div className="grid lg:grid-cols-3 gap-10 mt-8 items-start">
+          <div className="grid lg:grid-cols-3 gap-10 mt-5 md:mt-6 items-start">
             <div className="lg:col-span-2 space-y-10">
               {home.videoUrl && (
                 <div className="aspect-video overflow-hidden border border-gray-200">
