@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FocusEventHandler,
+} from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, ShieldCheck } from "lucide-react";
 import { buyTypeform } from "@/lib/typeform";
@@ -19,8 +25,10 @@ import {
 } from "@/lib/mortgage";
 import { useLang, fill } from "@/lib/i18n";
 import { Reveal } from "@/components/site/Reveal";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 type Variant = "page" | "sidebar" | "compact";
+type SegmentKey = "pi" | "tax" | "ins" | "hoa" | "mip";
 
 interface MortgageCalculatorProps {
   initialPrice?: number | string;
@@ -65,11 +73,15 @@ function MoneyDraftInput({
   onCommit,
   className = inputClass,
   ariaLabel,
+  onFocus,
+  onBlur,
 }: {
   value: number;
   onCommit: (n: number) => void;
   className?: string;
   ariaLabel?: string;
+  onFocus?: FocusEventHandler<HTMLInputElement>;
+  onBlur?: FocusEventHandler<HTMLInputElement>;
 }) {
   const focused = useRef(false);
   const [draft, setDraft] = useState(() => formatWholeNumber(value));
@@ -85,19 +97,21 @@ function MoneyDraftInput({
       autoComplete="off"
       aria-label={ariaLabel}
       value={draft}
-      onFocus={() => {
+      onFocus={(e) => {
         focused.current = true;
         setDraft(formatWholeNumber(value));
+        onFocus?.(e);
       }}
       onChange={(e) => {
         const digits = e.target.value.replace(/[^0-9]/g, "");
         setDraft(digits.replace(/^0+(?=\d)/, ""));
       }}
-      onBlur={() => {
+      onBlur={(e) => {
         focused.current = false;
         const n = parseNumericDraft(draft);
         onCommit(n);
         setDraft(formatWholeNumber(n));
+        onBlur?.(e);
       }}
       className={className}
     />
@@ -112,6 +126,8 @@ function PercentDraftInput({
   decimals = 2,
   className = inputClass,
   ariaLabel,
+  onFocus,
+  onBlur,
 }: {
   value: number;
   onCommit: (n: number) => void;
@@ -119,6 +135,8 @@ function PercentDraftInput({
   decimals?: number;
   className?: string;
   ariaLabel?: string;
+  onFocus?: FocusEventHandler<HTMLInputElement>;
+  onBlur?: FocusEventHandler<HTMLInputElement>;
 }) {
   const focused = useRef(false);
   const [draft, setDraft] = useState(() =>
@@ -136,9 +154,10 @@ function PercentDraftInput({
       autoComplete="off"
       aria-label={ariaLabel}
       value={draft}
-      onFocus={() => {
+      onFocus={(e) => {
         focused.current = true;
         setDraft(formatPercentDraft(value, decimals));
+        onFocus?.(e);
       }}
       onChange={(e) => {
         let raw = e.target.value.replace(/[^0-9.]/g, "");
@@ -155,36 +174,90 @@ function PercentDraftInput({
         }
         setDraft(raw);
       }}
-      onBlur={() => {
+      onBlur={(e) => {
         focused.current = false;
         const n = Math.min(max, Math.max(0, parseNumericDraft(draft)));
         const rounded =
           Math.round(n * Math.pow(10, decimals)) / Math.pow(10, decimals);
         onCommit(rounded);
         setDraft(formatPercentDraft(rounded, decimals));
+        onBlur?.(e);
       }}
       className={className}
     />
   );
 }
 
+function easeOutCubic(t: number) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+/** Eased count-up when the estimated monthly total changes. */
+function usePaymentCountUp(target: number, reduced: boolean) {
+  const [display, setDisplay] = useState(target);
+  const displayRef = useRef(target);
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (reduced || first.current) {
+      first.current = false;
+      displayRef.current = target;
+      setDisplay(target);
+      return;
+    }
+    const from = displayRef.current;
+    const to = target;
+    if (Math.abs(from - to) < 0.5) {
+      displayRef.current = to;
+      setDisplay(to);
+      return;
+    }
+    const duration = 620;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const next = from + (to - from) * easeOutCubic(t);
+      displayRef.current = next;
+      setDisplay(next);
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else {
+        displayRef.current = to;
+        setDisplay(to);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, reduced]);
+
+  return display;
+}
+
 function PaymentDonut({
   segments,
   size = 160,
+  activeKey,
+  onActiveKey,
+  drawn,
 }: {
-  segments: { value: number; color: string }[];
+  segments: { value: number; color: string; key: SegmentKey }[];
   size?: number;
+  activeKey: SegmentKey | null;
+  onActiveKey: (key: SegmentKey | null) => void;
+  drawn: boolean;
 }) {
   const total = segments.reduce((s, x) => s + x.value, 0) || 1;
   const r = 40;
   const c = 2 * Math.PI * r;
   let offset = 0;
+  const visible = segments.filter((s) => s.value > 0);
+
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 100 100"
-      className="shrink-0 -rotate-90"
+      className="shrink-0 -rotate-90 touch-manipulation"
       aria-hidden
     >
       <circle
@@ -195,27 +268,96 @@ function PaymentDonut({
         stroke="#efebe4"
         strokeWidth="16"
       />
-      {segments
-        .filter((s) => s.value > 0)
-        .map((s, i) => {
-          const len = (s.value / total) * c;
-          const el = (
-            <circle
-              key={i}
-              cx="50"
-              cy="50"
-              r={r}
-              fill="none"
-              stroke={s.color}
-              strokeWidth="16"
-              strokeDasharray={`${len} ${c - len}`}
-              strokeDashoffset={-offset}
-            />
-          );
-          offset += len;
-          return el;
-        })}
+      {visible.map((s, i) => {
+        const len = (s.value / total) * c;
+        const isActive = activeKey === s.key;
+        const dimmed = activeKey !== null && !isActive;
+        const el = (
+          <circle
+            key={s.key}
+            cx="50"
+            cy="50"
+            r={r}
+            fill="none"
+            stroke={s.color}
+            strokeWidth={isActive ? 18 : 16}
+            strokeDasharray={drawn ? `${len} ${c - len}` : `0 ${c}`}
+            strokeDashoffset={-offset}
+            strokeOpacity={dimmed ? 0.28 : 1}
+            className="cr-donut-arc cursor-pointer"
+            style={{ transitionDelay: drawn ? `${i * 70}ms` : "0ms" }}
+            onMouseEnter={() => onActiveKey(s.key)}
+            onMouseLeave={() => onActiveKey(null)}
+            onClick={() =>
+              onActiveKey(activeKey === s.key ? null : s.key)
+            }
+          />
+        );
+        offset += len;
+        return el;
+      })}
     </svg>
+  );
+}
+
+function LegendRow({
+  segKey,
+  color,
+  label,
+  amount,
+  share,
+  activeKey,
+  onActiveKey,
+}: {
+  segKey: SegmentKey;
+  color: string;
+  label: string;
+  amount: number;
+  share: number;
+  activeKey: SegmentKey | null;
+  onActiveKey: (key: SegmentKey | null) => void;
+}) {
+  const isActive = activeKey === segKey;
+  const dimmed = activeKey !== null && !isActive;
+  return (
+    <li>
+      <button
+        type="button"
+        className={`cr-legend-row w-full rounded-lg px-1.5 py-1.5 text-left ${
+          isActive ? "bg-[#c9a84c]/12" : "hover:bg-black/[0.03]"
+        } ${dimmed ? "opacity-45" : "opacity-100"}`}
+        onMouseEnter={() => onActiveKey(segKey)}
+        onMouseLeave={() => onActiveKey(null)}
+        onFocus={() => onActiveKey(segKey)}
+        onBlur={() => onActiveKey(null)}
+        onClick={() =>
+          onActiveKey(activeKey === segKey ? null : segKey)
+        }
+      >
+        <div className="flex items-start gap-2.5">
+          <i
+            className="mt-1 h-3 w-3 shrink-0 rounded-sm"
+            style={{ background: color }}
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] leading-snug text-gray-600 break-words">
+              {label}
+            </p>
+            <p className="mt-0.5 text-sm font-bold tabular-nums text-[#1a1a1a]">
+              {formatCurrency(amount)}
+            </p>
+            <div className="cr-legend-bar mt-1.5" aria-hidden>
+              <i
+                style={{
+                  width: `${Math.max(4, Math.min(100, share * 100))}%`,
+                  background: color,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </button>
+    </li>
   );
 }
 
@@ -234,6 +376,7 @@ export function MortgageCalculator({
   showPreapproval = false,
 }: MortgageCalculatorProps) {
   const { t } = useLang();
+  const reduced = usePrefersReducedMotion();
   const isPage = variant === "page";
   const isCompact = variant === "compact";
   const isSidebar = variant === "sidebar" || isCompact;
@@ -262,6 +405,13 @@ export function MortgageCalculator({
   const [extrasOpen, setExtrasOpen] = useState(
     !isPage && (initialIncludeTaxIns || hoaProp > 0),
   );
+  const [activeKey, setActiveKey] = useState<SegmentKey | null>(null);
+  const [donutDrawn, setDonutDrawn] = useState(reduced);
+  const [pulse, setPulse] = useState(false);
+  const [loanShown, setLoanShown] = useState(reduced);
+  const donutWrapRef = useRef<HTMLDivElement>(null);
+  const loanRef = useRef<HTMLDivElement>(null);
+  const pulseSkip = useRef(true);
 
   // Refresh community/city tax + HOA defaults when context changes.
   // Fields stay editable; edits persist until the default source changes.
@@ -302,9 +452,10 @@ export function MortgageCalculator({
 
   const showExtras = includeTaxIns || includeMip || hoaMonthly > 0;
   const monthly = showExtras ? result.monthlyTotal : result.monthlyPI;
+  const displayMonthly = usePaymentCountUp(monthly, reduced);
 
   const segments = useMemo(() => {
-    const list: { value: number; color: string; key: string }[] = [
+    const list: { value: number; color: string; key: SegmentKey }[] = [
       { value: result.monthlyPI, color: COLORS.pi, key: "pi" },
     ];
     if (includeTaxIns) {
@@ -320,11 +471,79 @@ export function MortgageCalculator({
     return list;
   }, [result, includeTaxIns, includeMip, hoaMonthly]);
 
+  const segmentTotal = segments.reduce((s, x) => s + x.value, 0) || 1;
+
   const payoff = useMemo(() => {
     const d = new Date();
     d.setFullYear(d.getFullYear() + termYears);
     return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
   }, [termYears]);
+
+  // Soft total pulse when inputs reshape the payment.
+  useEffect(() => {
+    if (pulseSkip.current) {
+      pulseSkip.current = false;
+      return;
+    }
+    if (reduced) return;
+    setPulse(false);
+    const id = requestAnimationFrame(() => setPulse(true));
+    const clear = window.setTimeout(() => setPulse(false), 500);
+    return () => {
+      cancelAnimationFrame(id);
+      window.clearTimeout(clear);
+    };
+  }, [monthly, reduced]);
+
+  // Donut draw-in once into view.
+  useEffect(() => {
+    if (reduced) {
+      setDonutDrawn(true);
+      return;
+    }
+    const el = donutWrapRef.current;
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) {
+      setDonutDrawn(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setDonutDrawn(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35, rootMargin: "0px 0px -24px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [reduced]);
+
+  // Loan-details field stagger when that section is shown.
+  useEffect(() => {
+    if (reduced) {
+      setLoanShown(true);
+      return;
+    }
+    const el = loanRef.current;
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) {
+      setLoanShown(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setLoanShown(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -32px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [reduced]);
 
   const setDownDollars = (dollars: number) => {
     if (price <= 0) {
@@ -344,12 +563,72 @@ export function MortgageCalculator({
     setRate(NEW_HOME_RATE);
   };
 
+  const focusSeg = (key: SegmentKey) => () => setActiveKey(key);
+  const clearSeg = () => setActiveKey(null);
+
   const inputShell =
     "flex items-center rounded-xl bg-white border border-black/10 focus-within:border-[#c9a84c] focus-within:ring-2 focus-within:ring-[#c9a84c]/25 transition-[box-shadow,border-color]";
 
   const shell = isSidebar
     ? "border border-black/5 bg-white p-6 md:p-7"
     : "overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_-28px_rgba(26,26,26,0.55)] ring-1 ring-black/5";
+
+  const loanField = (index: number, children: React.ReactNode) => (
+    <div
+      className={`cr-loan-field ${loanShown ? "cr-loan-field-in" : ""}`}
+      style={
+        reduced ? undefined : { transitionDelay: `${Math.min(index, 8) * 70}ms` }
+      }
+    >
+      {children}
+    </div>
+  );
+
+  const legendItems: {
+    key: SegmentKey;
+    color: string;
+    label: string;
+    amount: number;
+  }[] = [
+    {
+      key: "pi",
+      color: COLORS.pi,
+      label: t.principalInterest,
+      amount: result.monthlyPI,
+    },
+  ];
+  if (includeTaxIns) {
+    legendItems.push(
+      {
+        key: "tax",
+        color: COLORS.tax,
+        label: t.propertyTaxes,
+        amount: result.monthlyTax,
+      },
+      {
+        key: "ins",
+        color: COLORS.ins,
+        label: t.homeInsurance,
+        amount: result.monthlyIns,
+      },
+    );
+  }
+  if (includeMip && result.monthlyMip > 0) {
+    legendItems.push({
+      key: "mip",
+      color: COLORS.mip,
+      label: "MIP",
+      amount: result.monthlyMip,
+    });
+  }
+  if (hoaMonthly > 0) {
+    legendItems.push({
+      key: "hoa",
+      color: COLORS.hoa,
+      label: "HOA",
+      amount: result.monthlyHoa,
+    });
+  }
 
   const paymentBlock = (
     <div
@@ -372,8 +651,12 @@ export function MortgageCalculator({
         {t.monthlyPaymentLabel}
       </p>
       <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
-        <p className="font-serif text-4xl md:text-5xl leading-none tracking-tight tabular-nums text-[#1a1a1a]">
-          {formatCurrency(monthly)}
+        <p
+          className={`font-serif text-4xl md:text-5xl leading-none tracking-tight tabular-nums text-[#1a1a1a] ${
+            pulse ? "cr-payment-pulse" : ""
+          }`}
+        >
+          {formatCurrency(displayMonthly)}
         </p>
         <p className="pb-1 text-sm text-gray-500">
           {fill(t.atRateTerm, {
@@ -383,52 +666,89 @@ export function MortgageCalculator({
         </p>
       </div>
 
-      <div className="mt-6 flex items-center gap-5">
-        <PaymentDonut segments={segments} size={isSidebar ? 124 : 168} />
-        <ul className="space-y-3 text-sm min-w-0 flex-1">
-          <li className="flex items-center gap-2.5">
-            <i className="h-3 w-3 shrink-0 rounded-sm" style={{ background: COLORS.pi }} />
-            <span className="text-gray-600 truncate">{t.principalInterest}</span>
-            <span className="ml-auto font-bold tabular-nums">
-              {formatCurrency(result.monthlyPI)}
-            </span>
-          </li>
-          {includeTaxIns && (
-            <>
-              <li className="flex items-center gap-2.5">
-                <i className="h-3 w-3 shrink-0 rounded-sm" style={{ background: COLORS.tax }} />
-                <span className="text-gray-600 truncate">{t.propertyTaxes}</span>
-                <span className="ml-auto font-bold tabular-nums">
-                  {formatCurrency(result.monthlyTax)}
-                </span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <i className="h-3 w-3 shrink-0 rounded-sm" style={{ background: COLORS.ins }} />
-                <span className="text-gray-600 truncate">{t.homeInsurance}</span>
-                <span className="ml-auto font-bold tabular-nums">
-                  {formatCurrency(result.monthlyIns)}
-                </span>
-              </li>
-            </>
-          )}
-          {includeMip && result.monthlyMip > 0 && (
-            <li className="flex items-center gap-2.5">
-              <i className="h-3 w-3 shrink-0 rounded-sm" style={{ background: COLORS.mip }} />
-              <span className="text-gray-600 truncate">MIP</span>
-              <span className="ml-auto font-bold tabular-nums">
-                {formatCurrency(result.monthlyMip)}
-              </span>
-            </li>
-          )}
-          {hoaMonthly > 0 && (
-            <li className="flex items-center gap-2.5">
-              <i className="h-3 w-3 shrink-0 rounded-sm" style={{ background: COLORS.hoa }} />
-              <span className="text-gray-600 truncate">HOA</span>
-              <span className="ml-auto font-bold tabular-nums">
-                {formatCurrency(result.monthlyHoa)}
-              </span>
-            </li>
-          )}
+      {/* Assumptions chip row — wired to calculator state */}
+      <div className="mt-3 flex flex-wrap gap-1.5" aria-label={t.assumptionsLabel}>
+        <label className="cr-assume-chip">
+          <PercentDraftInput
+            value={rate}
+            onCommit={(n) => {
+              setRateMode("own");
+              setRate(Math.min(20, n));
+            }}
+            max={20}
+            decimals={2}
+            className="w-[2.6em] border-0 bg-transparent p-0 text-[11px] font-semibold tabular-nums outline-none text-left"
+            ariaLabel={t.interestRate}
+          />
+          <span className="text-gray-500">% {t.assumeRateShort}</span>
+        </label>
+        <label className="cr-assume-chip">
+          <select
+            value={termYears}
+            onChange={(e) => setTermYears(Number(e.target.value))}
+            aria-label={t.loanTerm}
+          >
+            {TERM_OPTIONS.map((y) => (
+              <option key={y} value={y}>
+                {y} {t.yrSuffix}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="cr-assume-chip">
+          <PercentDraftInput
+            value={taxRatePercent}
+            onCommit={(n) => {
+              setIncludeTaxIns(true);
+              setTaxRatePercent(n);
+            }}
+            max={20}
+            decimals={2}
+            className="w-[2.4em] border-0 bg-transparent p-0 text-[11px] font-semibold tabular-nums outline-none text-left"
+            ariaLabel={t.taxRateAnnualLabel}
+            onFocus={focusSeg("tax")}
+            onBlur={clearSeg}
+          />
+          <span className="text-gray-500">% {t.assumeTaxShort}</span>
+        </label>
+        <label className="cr-assume-chip">
+          <span className="text-gray-400">$</span>
+          <MoneyDraftInput
+            value={hoaMonthly}
+            onCommit={setHoaMonthly}
+            className="w-[2.8em] border-0 bg-transparent p-0 text-[11px] font-semibold tabular-nums outline-none text-left"
+            ariaLabel={t.hoaMonthlyLabel}
+            onFocus={focusSeg("hoa")}
+            onBlur={clearSeg}
+          />
+          <span className="text-gray-500">{t.assumeHoaShort}</span>
+        </label>
+      </div>
+
+      <div
+        ref={donutWrapRef}
+        className="mt-6 flex flex-col items-center gap-5 sm:flex-row sm:items-center"
+      >
+        <PaymentDonut
+          segments={segments}
+          size={isSidebar ? 124 : 168}
+          activeKey={activeKey}
+          onActiveKey={setActiveKey}
+          drawn={donutDrawn}
+        />
+        <ul className="w-full space-y-1 text-sm min-w-0 flex-1">
+          {legendItems.map((item) => (
+            <LegendRow
+              key={item.key}
+              segKey={item.key}
+              color={item.color}
+              label={item.label}
+              amount={item.amount}
+              share={item.amount / segmentTotal}
+              activeKey={activeKey}
+              onActiveKey={setActiveKey}
+            />
+          ))}
         </ul>
       </div>
 
@@ -455,6 +775,7 @@ export function MortgageCalculator({
 
   const inputs = (
     <div
+      ref={loanRef}
       className={
         isPage
           ? "bg-[#f3f1ec] p-5 md:p-7"
@@ -470,148 +791,160 @@ export function MortgageCalculator({
       </h3>
 
       <div className="grid gap-4">
-        <label className="block">
-          <FieldLabel>{t.homePrice}</FieldLabel>
-          <div className={`mt-1.5 ${inputShell}`}>
-            <span className="pl-3.5 text-sm text-gray-400">$</span>
-            <MoneyDraftInput
-              value={price}
-              onCommit={setPrice}
-              ariaLabel={t.homePrice}
-            />
-          </div>
-        </label>
-
-        <div className="block">
-          <FieldLabel>{t.downPaymentLabel}</FieldLabel>
-          <div className="mt-1.5 grid grid-cols-[1fr_5.75rem] gap-2">
-            <div className={inputShell}>
+        {loanField(
+          0,
+          <label className="block">
+            <FieldLabel>{t.homePrice}</FieldLabel>
+            <div className={`mt-1.5 ${inputShell}`}>
               <span className="pl-3.5 text-sm text-gray-400">$</span>
               <MoneyDraftInput
-                value={downPayment}
-                onCommit={setDownDollars}
-                ariaLabel={`${t.downPaymentLabel} $`}
+                value={price}
+                onCommit={setPrice}
+                ariaLabel={t.homePrice}
               />
             </div>
-            <div className={inputShell}>
-              <PercentDraftInput
-                value={downPercent}
-                onCommit={(n) => setDownPercent(Math.min(50, n))}
-                max={50}
-                decimals={1}
-                ariaLabel={`${t.downPaymentLabel} %`}
-              />
-              <span className="pr-3 text-sm text-gray-400">%</span>
-            </div>
-          </div>
-          {!isPage && (
-            <input
-              type="range"
-              min={0}
-              max={50}
-              step={0.5}
-              value={downPercent}
-              onChange={(e) => setDownPercent(Number(e.target.value))}
-              className="cr-range mt-3"
-              style={
-                {
-                  "--cr-range-pct": `${(downPercent / 50) * 100}%`,
-                } as React.CSSProperties
-              }
-            />
-          )}
-        </div>
+          </label>,
+        )}
 
-        <div className="block">
-          <FieldLabel>{t.loanTerm}</FieldLabel>
-          <div className="mt-1.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {TERM_OPTIONS.map((y) => {
-              const active = termYears === y;
-              return (
-                <button
-                  key={y}
-                  type="button"
-                  onClick={() => setTermYears(y)}
-                  className={`rounded-full py-2.5 text-[12px] font-semibold transition-colors ${
-                    active
-                      ? "bg-white text-[#1a1a1a] ring-2 ring-[#c9a84c]"
-                      : "bg-white/80 text-[#1a1a1a] ring-1 ring-black/10 hover:ring-[#c9a84c]/50"
-                  }`}
-                >
-                  {y} {t.yearsWord}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="block">
-          <FieldLabel>{t.interestRate}</FieldLabel>
-          <div className="mt-1.5 grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={pickSite}
-              className={`rounded-xl px-2.5 py-3 text-left transition-colors ${
-                rateMode === "site"
-                  ? "bg-[#c9a84c]/15 ring-2 ring-[#c9a84c]"
-                  : "bg-white ring-1 ring-black/10 hover:ring-[#c9a84c]/50"
-              }`}
-            >
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
-                {t.siteRateLabel}
-              </p>
-              <p className="mt-1 text-base font-bold tabular-nums">
-                {DEFAULT_RATE.toFixed(2)}%
-              </p>
-            </button>
-            <button
-              type="button"
-              onClick={() => setRateMode("own")}
-              className={`rounded-xl px-2.5 py-3 text-left transition-colors ${
-                rateMode === "own"
-                  ? "bg-[#c9a84c]/15 ring-2 ring-[#c9a84c]"
-                  : "bg-white ring-1 ring-black/10 hover:ring-[#c9a84c]/50"
-              }`}
-            >
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
-                {t.enterOwnRate}
-              </p>
-              <div className="mt-1 flex items-center gap-0.5">
-                <PercentDraftInput
-                  value={rate}
-                  onCommit={(n) => {
-                    setRateMode("own");
-                    setRate(Math.min(20, n));
-                  }}
-                  max={20}
-                  decimals={2}
-                  className="w-full border-0 bg-transparent p-0 text-base font-bold tabular-nums outline-none"
-                  ariaLabel={t.enterOwnRate}
+        {loanField(
+          1,
+          <div className="block">
+            <FieldLabel>{t.downPaymentLabel}</FieldLabel>
+            <div className="mt-1.5 grid grid-cols-[1fr_5.75rem] gap-2">
+              <div className={inputShell}>
+                <span className="pl-3.5 text-sm text-gray-400">$</span>
+                <MoneyDraftInput
+                  value={downPayment}
+                  onCommit={setDownDollars}
+                  ariaLabel={`${t.downPaymentLabel} $`}
                 />
-                <span className="text-xs text-gray-400">%</span>
               </div>
-            </button>
-            <button
-              type="button"
-              onClick={pickPromo}
-              className={`rounded-xl px-2.5 py-3 text-left transition-colors ${
-                rateMode === "promo"
-                  ? "bg-[#c9a84c]/15 ring-2 ring-[#c9a84c]"
-                  : "bg-white ring-1 ring-black/10 hover:ring-[#c9a84c]/50"
-              }`}
-            >
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-[#8a6f28]">
-                {t.promoRateLabel}
-              </p>
-              <p className="mt-1 text-base font-bold tabular-nums">
-                {NEW_HOME_RATE.toFixed(2)}%
-              </p>
-            </button>
-          </div>
-          <p className="mt-2 text-[11px] text-gray-500">
-            {fill(t.thirtyYrUpdated, { date: RATE_UPDATED_LABEL })}
-          </p>
-        </div>
+              <div className={inputShell}>
+                <PercentDraftInput
+                  value={downPercent}
+                  onCommit={(n) => setDownPercent(Math.min(50, n))}
+                  max={50}
+                  decimals={1}
+                  ariaLabel={`${t.downPaymentLabel} %`}
+                />
+                <span className="pr-3 text-sm text-gray-400">%</span>
+              </div>
+            </div>
+            {!isPage && (
+              <input
+                type="range"
+                min={0}
+                max={50}
+                step={0.5}
+                value={downPercent}
+                onChange={(e) => setDownPercent(Number(e.target.value))}
+                className="cr-range mt-3"
+                style={
+                  {
+                    "--cr-range-pct": `${(downPercent / 50) * 100}%`,
+                  } as React.CSSProperties
+                }
+              />
+            )}
+          </div>,
+        )}
+
+        {loanField(
+          2,
+          <div className="block">
+            <FieldLabel>{t.loanTerm}</FieldLabel>
+            <div className="mt-1.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {TERM_OPTIONS.map((y) => {
+                const active = termYears === y;
+                return (
+                  <button
+                    key={y}
+                    type="button"
+                    onClick={() => setTermYears(y)}
+                    className={`rounded-full py-2.5 text-[12px] font-semibold transition-colors ${
+                      active
+                        ? "bg-white text-[#1a1a1a] ring-2 ring-[#c9a84c]"
+                        : "bg-white/80 text-[#1a1a1a] ring-1 ring-black/10 hover:ring-[#c9a84c]/50"
+                    }`}
+                  >
+                    {y} {t.yearsWord}
+                  </button>
+                );
+              })}
+            </div>
+          </div>,
+        )}
+
+        {loanField(
+          3,
+          <div className="block">
+            <FieldLabel>{t.interestRate}</FieldLabel>
+            <div className="mt-1.5 grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={pickSite}
+                className={`rounded-xl px-2.5 py-3 text-left transition-colors ${
+                  rateMode === "site"
+                    ? "bg-[#c9a84c]/15 ring-2 ring-[#c9a84c]"
+                    : "bg-white ring-1 ring-black/10 hover:ring-[#c9a84c]/50"
+                }`}
+              >
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                  {t.siteRateLabel}
+                </p>
+                <p className="mt-1 text-base font-bold tabular-nums">
+                  {DEFAULT_RATE.toFixed(2)}%
+                </p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setRateMode("own")}
+                className={`rounded-xl px-2.5 py-3 text-left transition-colors ${
+                  rateMode === "own"
+                    ? "bg-[#c9a84c]/15 ring-2 ring-[#c9a84c]"
+                    : "bg-white ring-1 ring-black/10 hover:ring-[#c9a84c]/50"
+                }`}
+              >
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                  {t.enterOwnRate}
+                </p>
+                <div className="mt-1 flex items-center gap-0.5">
+                  <PercentDraftInput
+                    value={rate}
+                    onCommit={(n) => {
+                      setRateMode("own");
+                      setRate(Math.min(20, n));
+                    }}
+                    max={20}
+                    decimals={2}
+                    className="w-full border-0 bg-transparent p-0 text-base font-bold tabular-nums outline-none"
+                    ariaLabel={t.enterOwnRate}
+                  />
+                  <span className="text-xs text-gray-400">%</span>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={pickPromo}
+                className={`rounded-xl px-2.5 py-3 text-left transition-colors ${
+                  rateMode === "promo"
+                    ? "bg-[#c9a84c]/15 ring-2 ring-[#c9a84c]"
+                    : "bg-white ring-1 ring-black/10 hover:ring-[#c9a84c]/50"
+                }`}
+              >
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-[#8a6f28]">
+                  {t.promoRateLabel}
+                </p>
+                <p className="mt-1 text-base font-bold tabular-nums">
+                  {NEW_HOME_RATE.toFixed(2)}%
+                </p>
+              </button>
+            </div>
+            <p className="mt-2 text-[11px] text-gray-500">
+              {fill(t.thirtyYrUpdated, { date: RATE_UPDATED_LABEL })}
+            </p>
+          </div>,
+        )}
       </div>
 
       <button
@@ -627,58 +960,84 @@ export function MortgageCalculator({
 
       {extrasOpen && (
         <div className="mt-3 space-y-3 rounded-xl border border-black/5 bg-white p-4">
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={includeTaxIns}
-              onChange={(e) => setIncludeTaxIns(e.target.checked)}
-              className="cr-check mt-0.5"
-            />
-            <span className="text-sm text-gray-600 leading-snug">
-              {t.addTaxIns}
-            </span>
-          </label>
-          {includeTaxIns && (
-            <div className="grid grid-cols-2 gap-3">
-              <label className="block">
-                <FieldLabel>{t.taxRateAnnualLabel}</FieldLabel>
-                <div className={`mt-1.5 ${inputShell}`}>
-                  <PercentDraftInput
-                    value={taxRatePercent}
-                    onCommit={setTaxRatePercent}
-                    max={20}
-                    decimals={2}
-                    ariaLabel={t.taxRateAnnualLabel}
-                  />
-                  <span className="pr-3 text-sm text-gray-400">%</span>
-                </div>
-              </label>
-              <label className="block">
-                <FieldLabel>{t.insuranceRateAnnualLabel}</FieldLabel>
-                <div className={`mt-1.5 ${inputShell}`}>
-                  <PercentDraftInput
-                    value={insuranceRatePercent}
-                    onCommit={setInsuranceRatePercent}
-                    max={20}
-                    decimals={2}
-                    ariaLabel={t.insuranceRateAnnualLabel}
-                  />
-                  <span className="pr-3 text-sm text-gray-400">%</span>
-                </div>
-              </label>
-            </div>
-          )}
-          <label className="block">
-            <FieldLabel>{t.hoaMonthlyLabel}</FieldLabel>
-            <div className={`mt-1.5 ${inputShell}`}>
-              <span className="pl-3.5 text-sm text-gray-400">$</span>
-              <MoneyDraftInput
-                value={hoaMonthly}
-                onCommit={setHoaMonthly}
-                ariaLabel={t.hoaMonthlyLabel}
+          {loanField(
+            4,
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeTaxIns}
+                onChange={(e) => setIncludeTaxIns(e.target.checked)}
+                className="cr-check mt-0.5"
               />
-            </div>
-          </label>
+              <span className="text-sm text-gray-600 leading-snug">
+                {t.addTaxIns}
+              </span>
+            </label>,
+          )}
+          {includeTaxIns &&
+            loanField(
+              5,
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <FieldLabel>{t.taxRateAnnualLabel}</FieldLabel>
+                  <div
+                    className={`mt-1.5 ${inputShell} ${
+                      activeKey === "tax" ? "border-[#c9a84c] ring-2 ring-[#c9a84c]/25" : ""
+                    }`}
+                  >
+                    <PercentDraftInput
+                      value={taxRatePercent}
+                      onCommit={setTaxRatePercent}
+                      max={20}
+                      decimals={2}
+                      ariaLabel={t.taxRateAnnualLabel}
+                      onFocus={focusSeg("tax")}
+                      onBlur={clearSeg}
+                    />
+                    <span className="pr-3 text-sm text-gray-400">%</span>
+                  </div>
+                </label>
+                <label className="block">
+                  <FieldLabel>{t.insuranceRateAnnualLabel}</FieldLabel>
+                  <div
+                    className={`mt-1.5 ${inputShell} ${
+                      activeKey === "ins" ? "border-[#c9a84c] ring-2 ring-[#c9a84c]/25" : ""
+                    }`}
+                  >
+                    <PercentDraftInput
+                      value={insuranceRatePercent}
+                      onCommit={setInsuranceRatePercent}
+                      max={20}
+                      decimals={2}
+                      ariaLabel={t.insuranceRateAnnualLabel}
+                      onFocus={focusSeg("ins")}
+                      onBlur={clearSeg}
+                    />
+                    <span className="pr-3 text-sm text-gray-400">%</span>
+                  </div>
+                </label>
+              </div>,
+            )}
+          {loanField(
+            6,
+            <label className="block">
+              <FieldLabel>{t.hoaMonthlyLabel}</FieldLabel>
+              <div
+                className={`mt-1.5 ${inputShell} ${
+                  activeKey === "hoa" ? "border-[#c9a84c] ring-2 ring-[#c9a84c]/25" : ""
+                }`}
+              >
+                <span className="pl-3.5 text-sm text-gray-400">$</span>
+                <MoneyDraftInput
+                  value={hoaMonthly}
+                  onCommit={setHoaMonthly}
+                  ariaLabel={t.hoaMonthlyLabel}
+                  onFocus={focusSeg("hoa")}
+                  onBlur={clearSeg}
+                />
+              </div>
+            </label>,
+          )}
         </div>
       )}
     </div>

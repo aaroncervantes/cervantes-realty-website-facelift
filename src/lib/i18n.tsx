@@ -285,6 +285,10 @@ type Strings = {
   yearsWord: string;
   promoRateLabel: string;
   totalInterestPaid: string;
+  assumptionsLabel: string;
+  assumeRateShort: string;
+  assumeTaxShort: string;
+  assumeHoaShort: string;
 
   // Buy steps / FAQs / CTAs
   buySteps: Step[];
@@ -697,6 +701,10 @@ const STRINGS: Record<Lang, Strings> = {
     yearsWord: "years",
     promoRateLabel: "New homes",
     totalInterestPaid: "Total interest paid",
+    assumptionsLabel: "Assumptions",
+    assumeRateShort: "rate",
+    assumeTaxShort: "tax",
+    assumeHoaShort: "HOA",
 
     buySteps: [
       {
@@ -1171,6 +1179,10 @@ const STRINGS: Record<Lang, Strings> = {
     yearsWord: "años",
     promoRateLabel: "Obra nueva",
     totalInterestPaid: "Interés total pagado",
+    assumptionsLabel: "Supuestos",
+    assumeRateShort: "tasa",
+    assumeTaxShort: "imp.",
+    assumeHoaShort: "HOA",
 
     buySteps: [
       {
