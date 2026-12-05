@@ -191,7 +191,7 @@ const NewHomeDetail = () => {
           </div>
         </div>
       </section>
-      <SiteFooter />
+      <SiteFooter showLicense={false} />
     </div>
   );
 };

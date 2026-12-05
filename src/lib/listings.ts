@@ -1,3 +1,4 @@
+import { publicListingPhone } from "@/lib/site";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSupabase } from "./supabaseClient";
 import { FALLBACK_LISTINGS, type Listing } from "@/data/listings";
@@ -152,7 +153,7 @@ export function fromRow(e: ListingRow): Listing {
     agent: {
       name: e.agent_name,
       role: e.agent_role,
-      phone: e.agent_phone,
+      phone: publicListingPhone(e.agent_phone),
       email: e.agent_email,
       image: e.agent_image,
     },

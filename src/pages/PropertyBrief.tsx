@@ -10,7 +10,7 @@ import {
   formatCurrency,
   parsePrice,
 } from "@/lib/mortgage";
-import { LICENSE_LINE } from "@/lib/site";
+import { isVerifiedAgentListing, LICENSE_LINE } from "@/lib/site";
 import { usePageTitle } from "@/hooks/use-page-title";
 
 const PropertyBrief = () => {
@@ -188,7 +188,8 @@ const PropertyBrief = () => {
         </div>
 
         <p className="text-[11px] text-gray-400 leading-relaxed border-t border-gray-100 pt-6">
-          {LICENSE_LINE}. Information believed accurate but not guaranteed.
+          {isVerifiedAgentListing(data.overview.mlsId) ? `${LICENSE_LINE}. ` : ""}
+          Information believed accurate but not guaranteed.
           Buyers should verify all facts. Cervantes Realty.
         </p>
       </article>

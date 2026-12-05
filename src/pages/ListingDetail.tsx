@@ -8,6 +8,7 @@ import { ListingNav } from "@/components/listing/ListingNav";
 import { ListingBody } from "@/components/listing/ListingDetails";
 import { MobileListingBar } from "@/components/listing/MobileListingBar";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { isVerifiedAgentListing } from "@/lib/site";
 import { useLang } from "@/lib/i18n";
 
 const ListingDetail = () => {
@@ -66,7 +67,7 @@ const ListingDetail = () => {
       <ListingHeader listing={data} isClosed={isClosed} />
       <ListingNav listing={data} isClosed={isClosed} />
       <ListingBody listing={data} isClosed={isClosed} />
-      <SiteFooter />
+      <SiteFooter showLicense={isVerifiedAgentListing(data.overview.mlsId)} />
       <MobileListingBar listing={data} isClosed={isClosed} />
     </div>
   );

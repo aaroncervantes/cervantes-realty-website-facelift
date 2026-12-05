@@ -6,10 +6,8 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import {
   REPLY_HOURS,
   AGENT_EMAIL,
-  AGENT_PHONE_DISPLAY,
   CALENDLY_URL,
   HERO_IMAGE,
-  smsLink,
 } from "@/lib/site";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang } from "@/lib/i18n";
@@ -85,12 +83,6 @@ const Contact = () => {
                 className="underline hover:text-[#c9a84c] text-center"
               >
                 Email {AGENT_EMAIL}
-              </a>
-              <a
-                href={smsLink("Hi Aaron, I'd like to chat about real estate.")}
-                className="underline hover:text-[#c9a84c] text-center"
-              >
-                Text {AGENT_PHONE_DISPLAY}
               </a>
               {CALENDLY_URL ? (
                 <a

@@ -2,15 +2,8 @@
 
 export const REPLY_HOURS = 2;
 
-/** Public California DRE for Aaron Gilberto Cervantes (active salesperson). */
-export const DRE_NUMBER = "02064152";
-
-/**
- * Phone from public agent listings tied to DRE 02064152.
- * Confirm with Aaron if SMS should use a different line.
- */
-export const AGENT_PHONE_DISPLAY = "(661) 839-4931";
-export const AGENT_PHONE_SMS = "6618394931";
+/** California DRE salesperson license for Aaron Matthew Loza Cervantes. */
+export const DRE_NUMBER = "02253873";
 export const AGENT_EMAIL = "aaron@cervantesre.com";
 
 /** Leave blank until Aaron confirms — Contact hides the link when empty. */
@@ -59,10 +52,24 @@ export function snhQuestionnaire(source?: SnhSource): string {
   return `${SNH_QUESTIONNAIRE_URL}${join}source=${encodeURIComponent(source)}`;
 }
 
-export const LICENSE_LINE = `DRE #${DRE_NUMBER} · California Licensed Realtor · Equal Housing Opportunity`;
+export const LICENSE_LINE = `Aaron Cervantes · DRE #${DRE_NUMBER} · ROA California Inc. · Equal Housing Opportunity`;
+
+/** MLS IDs independently verified as Aaron’s own listings. */
+const VERIFIED_AGENT_LISTINGS = new Set(["CV26183674"]);
+
+export function isVerifiedAgentListing(mlsId: string | null | undefined): boolean {
+  return VERIFIED_AGENT_LISTINGS.has((mlsId ?? "").trim().toUpperCase());
+}
+
+/** Do not render the former site default from existing listing records. */
+export function publicListingPhone(phone: string | null | undefined): string {
+  const value = phone ?? "";
+  const digits = value.replace(/\D/g, "");
+  return digits === "6618394931" || digits === "16618394931" ? "" : value;
+}
 
 export const MORTGAGE_RATE_UPDATED = "Nov 20, 2026";
 
-export function smsLink(body: string): string {
-  return `sms:${AGENT_PHONE_SMS}?&body=${encodeURIComponent(body)}`;
+export function agentEmailLink(subject: string, body: string): string {
+  return `mailto:${AGENT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
