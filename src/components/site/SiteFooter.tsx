@@ -7,7 +7,7 @@ import {
 } from "@/lib/site";
 import { useLang } from "@/lib/i18n";
 
-export function SiteFooter() {
+export function SiteFooter({ showLicense = true }: { showLicense?: boolean }) {
   const { t } = useLang();
   return (
     <footer
@@ -20,7 +20,7 @@ export function SiteFooter() {
             {t.footerCollab}
           </p>
           <p className="mt-4 text-sm text-gray-500">
-            {t.reply} {REPLY_HOURS} {t.hours} · {LICENSE_LINE}
+            {t.reply} {REPLY_HOURS} {t.hours}{showLicense ? ` · ${LICENSE_LINE}` : ""}
           </p>
         </div>
 

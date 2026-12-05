@@ -251,7 +251,7 @@ type Strings = {
   beds: string;
   baths: string;
   estMoAdjust: string;
-  textBtn: string;
+  emailBtn: string;
   likeThis: string;
   tourBtn: string;
 
@@ -660,8 +660,8 @@ const STRINGS: Record<Lang, Strings> = {
     rateLiveTitle: "Today’s mortgage rate",
     rateEstimateBadge: "Site estimate",
     rateMetaLine: "30-yr fixed · As of {date} · Planning estimate",
-    rateWeeklyCta: "Get Weekly Text",
-    rateWeeklySub: "SMS · ~{hours}h reply",
+    rateWeeklyCta: "Get Weekly Email",
+    rateWeeklySub: "Email · ~{hours}h reply",
 
     statusActive: "Active",
     statusPending: "Pending",
@@ -673,7 +673,7 @@ const STRINGS: Record<Lang, Strings> = {
     beds: "Beds",
     baths: "Baths",
     estMoAdjust: "Est. {amount}/mo · Adjust",
-    textBtn: "Text",
+    emailBtn: "Email",
     likeThis: "Like this",
     tourBtn: "Tour",
 
@@ -1144,8 +1144,8 @@ const STRINGS: Record<Lang, Strings> = {
     rateLiveTitle: "Tasa hipotecaria de hoy",
     rateEstimateBadge: "Estimado del sitio",
     rateMetaLine: "Fija a 30 años · Al {date} · Estimado de planeación",
-    rateWeeklyCta: "Recibe texto semanal",
-    rateWeeklySub: "SMS · ~{hours}h respuesta",
+    rateWeeklyCta: "Recibe un correo semanal",
+    rateWeeklySub: "Correo · ~{hours}h respuesta",
 
     statusActive: "Activa",
     statusPending: "Pendiente",
@@ -1157,7 +1157,7 @@ const STRINGS: Record<Lang, Strings> = {
     beds: "Rec.",
     baths: "Baños",
     estMoAdjust: "Est. {amount}/mes · Ajustar",
-    textBtn: "SMS",
+    emailBtn: "Correo",
     likeThis: "Como esta",
     tourBtn: "Tour",
 

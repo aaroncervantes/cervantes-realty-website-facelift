@@ -44,7 +44,7 @@ const NewHomes = () => {
           />
         </div>
       </section>
-      <SiteFooter />
+      <SiteFooter showLicense={false} />
     </div>
   );
 };

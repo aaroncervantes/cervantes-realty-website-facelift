@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Listing } from "@/data/listings";
 import { buyTypeform } from "@/lib/typeform";
-import { smsLink } from "@/lib/site";
+import { agentEmailLink } from "@/lib/site";
 import {
   DEFAULT_DOWN_PERCENT,
   DEFAULT_RATE,
@@ -59,12 +59,13 @@ export function MobileListingBar({
       </div>
       <div className="flex gap-2 shrink-0">
         <a
-          href={smsLink(
+          href={agentEmailLink(
+            `Listing inquiry: ${listing.address}`,
             `Hi Aaron, I'm looking at ${listing.address}${isClosed ? " (sold — want something similar)" : ""}.`,
           )}
           className="border border-gray-300 px-3 py-3 text-[10px] font-bold uppercase tracking-wider"
         >
-          {t.textBtn}
+          {t.emailBtn}
         </a>
         {isClosed ? (
           <a

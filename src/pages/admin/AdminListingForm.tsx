@@ -515,7 +515,7 @@ export default function AdminListingForm({
           label="Agent Phone"
           value={form.agent_phone}
           onChange={(v) => set("agent_phone", v)}
-          placeholder="(661) 839-4931"
+          placeholder="Verified agent phone (optional)"
         />
         <Field
           label="Agent Email"

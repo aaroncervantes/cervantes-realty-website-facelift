@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Calendar } from "lucide-react";
-import { AGENT_EMAIL, AGENT_PHONE_DISPLAY, smsLink } from "@/lib/site";
+import { agentEmailLink } from "@/lib/site";
 import { buyTypeform } from "@/lib/typeform";
 
 const DATES = ["This week", "This weekend", "Next week"] as const;
@@ -28,9 +28,7 @@ export function ScheduleTour({ address }: { address: string }) {
     return bits.join(" ");
   }, [address, date, time, mode, name, email, phone, notes]);
 
-  const mailHref = `mailto:${AGENT_EMAIL}?subject=${encodeURIComponent(
-    `Tour request — ${address}`,
-  )}&body=${encodeURIComponent(message)}`;
+  const mailHref = agentEmailLink(`Tour request — ${address}`, message);
 
   return (
     <div className="bg-[#1a1a1a] text-white p-6 rounded-2xl shadow-xl">
@@ -127,14 +125,8 @@ export function ScheduleTour({ address }: { address: string }) {
 
       <div className="flex flex-col gap-2">
         <a
-          href={smsLink(message)}
-          className="w-full bg-[#c9a84c] text-white py-3.5 rounded-lg text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity shadow-lg text-center"
-        >
-          Text {AGENT_PHONE_DISPLAY}
-        </a>
-        <a
           href={mailHref}
-          className="w-full border border-gray-600 text-white py-3 rounded-lg text-xs font-bold uppercase tracking-wider hover:border-[#c9a84c] transition-colors text-center"
+          className="w-full bg-[#c9a84c] text-white py-3.5 rounded-lg text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity shadow-lg text-center"
         >
           Email request
         </a>

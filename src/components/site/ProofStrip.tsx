@@ -5,7 +5,7 @@ import {
   RATE_UPDATED_LABEL,
 } from "@/lib/mortgage";
 import { useLang, fill } from "@/lib/i18n";
-import { REPLY_HOURS, smsLink } from "@/lib/site";
+import { REPLY_HOURS, agentEmailLink } from "@/lib/site";
 
 const QUOTES = [
   {
@@ -24,8 +24,9 @@ const QUOTES = [
 
 export function ProofStrip() {
   const { t } = useLang();
-  const weeklySms = smsLink(
-    "Hi Aaron — please text me weekly mortgage rate updates.",
+  const weeklyEmail = agentEmailLink(
+    "Weekly mortgage rate updates",
+    "Hi Aaron, please email me weekly mortgage rate updates.",
   );
 
   return (
@@ -81,7 +82,7 @@ export function ProofStrip() {
 
           <div className="flex flex-col sm:items-end gap-3 shrink-0 w-full sm:w-auto">
             <a
-              href={weeklySms}
+              href={weeklyEmail}
               className="inline-flex w-full sm:w-auto flex-col items-center justify-center rounded-full bg-[#1a1a1a] px-7 py-3.5 text-center text-white transition-colors hover:bg-[#c9a84c]"
             >
               <span className="text-sm font-semibold leading-tight">
