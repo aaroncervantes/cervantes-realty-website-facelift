@@ -614,8 +614,16 @@
   font: 500 14px/1 Manrope, sans-serif;
 }
 
+html[lang="es"] .svc-map:not(.ready)::after {
+  content: "Cargando el mapa";
+}
+
 .svc-map.failed::after {
   content: "The map could not load. Use the city list.";
+}
+
+html[lang="es"] .svc-map.failed::after {
+  content: "El mapa no pudo cargar. Usa la lista de ciudades.";
 }
 
 .svc-map-skeleton {

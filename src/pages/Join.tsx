@@ -6,8 +6,8 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang } from "@/lib/i18n";
 
 const Join = () => {
-  usePageTitle("Join Our Team");
-  const { t, lang } = useLang();
+  const { t } = useLang();
+  usePageTitle(t.titleJoin);
 
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a] font-sans selection:bg-black selection:text-white flex flex-col">
@@ -28,45 +28,43 @@ const Join = () => {
           <div className="grid md:grid-cols-2 gap-8 mb-16">
             <div className="border border-gray-200 bg-white p-8 md:p-10 animate-[cr-fadeup_0.7s_ease-out_both]">
               <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-3">
-                Option A
+                {t.joinOptionA}
               </p>
               <h2 className="font-serif text-2xl md:text-3xl mb-4">
-                Independent Brand Agent
+                {t.joinOptionATitle}
               </h2>
               <p className="text-gray-600 leading-relaxed mb-6">
-                Join Cervantes Realty while building and operating your own
-                social platforms and book of business. You keep your brand voice;
-                you gain team support and shared infrastructure.
+                {t.joinOptionABody}
               </p>
               <ul className="text-sm text-gray-600 space-y-2 list-disc pl-5">
-                <li>Operate your own social media and personal brand</li>
-                <li>Generate and own your pipeline</li>
-                <li>Access team systems, culture, and backup</li>
+                {t.joinOptionAItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
               </ul>
             </div>
-            <div className="border border-gray-200 bg-white p-8 md:p-10 animate-[cr-fadeup_0.7s_ease-out_both]" style={{ animationDelay: "0.08s" }}>
+            <div
+              className="border border-gray-200 bg-white p-8 md:p-10 animate-[cr-fadeup_0.7s_ease-out_both]"
+              style={{ animationDelay: "0.08s" }}
+            >
               <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-3">
-                Option B
+                {t.joinOptionB}
               </p>
               <h2 className="font-serif text-2xl md:text-3xl mb-4">
-                SoCal’s New Homes Agent
+                {t.joinOptionBTitle}
               </h2>
               <p className="text-gray-600 leading-relaxed mb-6">
-                Join Cervantes Realty and participate in the SoCal’s New Homes
-                marketing platform — centralized marketing and potential assigned
-                lead opportunities through that collaboration.
+                {t.joinOptionBBody}
               </p>
               <ul className="text-sm text-gray-600 space-y-2 list-disc pl-5">
-                <li>Participate in SoCal’s New Homes marketing</li>
-                <li>Centralized campaigns and brand presence</li>
-                <li>Potential assigned opportunities via the platform</li>
+                {t.joinOptionBItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
               </ul>
             </div>
           </div>
 
           <p className="text-center text-sm text-gray-500 mb-10 max-w-2xl mx-auto">
-            There is no hybrid path. We don’t advertise guaranteed leads, income,
-            or unapproved commission splits — conversations stay honest.
+            {t.joinNoHybrid}
           </p>
 
           <div className="text-center">
@@ -74,7 +72,7 @@ const Join = () => {
               to="/contact"
               className="inline-block bg-[#1a1a1a] text-white px-8 py-4 text-sm font-semibold hover:bg-[#c9a84c] transition-colors uppercase tracking-wider"
             >
-              {lang === "es" ? "Hablar con nosotros" : "Contact us to apply"}
+              {t.contactToApply}
             </Link>
           </div>
         </div>

@@ -9,6 +9,7 @@ import {
   type ServiceAreaCollection,
   type ServiceAreaFeature,
 } from "@/lib/serviceAreas";
+import { useLang } from "@/lib/i18n";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 
@@ -126,6 +127,7 @@ export function ServiceAreaMap({
   mode?: Mode;
   className?: string;
 }) {
+  const { t } = useLang();
   const navigate = useNavigate();
   const mapHost = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
@@ -621,7 +623,7 @@ export function ServiceAreaMap({
         className={`svc-map ${mode === "home" ? "svc-map-main" : "svc-map-page"} ${
           ready ? "ready" : ""
         } ${failed ? "failed" : ""}`}
-        aria-label="Interactive map of Southern California service areas"
+        aria-label={t.mapAriaLabel}
       >
         <div ref={mapHost} className="svc-canvas" />
         <div className="svc-ctrl" role="group" aria-label="Map zoom">
@@ -645,8 +647,8 @@ export function ServiceAreaMap({
         <button
           type="button"
           className="svc-btn svc-home"
-          aria-label="Show the whole service area"
-          title="Whole service area"
+          aria-label={t.wholeServiceArea}
+          title={t.wholeServiceArea}
           onClick={fitAll}
         >
           <svg
@@ -705,7 +707,7 @@ export function ServiceAreaMap({
         )}
       </div>
 
-      <aside className="svc-side" aria-label="Cities on the map">
+      <aside className="svc-side" aria-label={t.citiesOnMap}>
         <div className="svc-side-head">
           <div className="svc-side-title">
             <span>{sorted.length || "—"}</span> cities on the map
@@ -713,9 +715,9 @@ export function ServiceAreaMap({
           <input
             type="search"
             className="svc-side-search"
-            placeholder="Find a city"
+            placeholder={t.findACity}
             autoComplete="off"
-            aria-label="Find a city on the map"
+            aria-label={t.findACity}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {

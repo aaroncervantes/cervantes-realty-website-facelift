@@ -15,7 +15,7 @@ type Step = { n: string; title: string; body: string };
 type Faq = { q: string; a: string };
 type CompareRow = { label: string; resale: string; neu: string };
 
-type Strings = {
+export type Strings = {
   langLabel: string;
   navHomes: string;
   navNewHomes: string;
@@ -336,6 +336,249 @@ type Strings = {
   listingLoading: string;
   listingNotFound: string;
   listingWalkthrough: string;
+
+  // Listing body chrome
+  aboutThisHome: string;
+  viewPropertyBrief: string;
+  overviewLabel: string;
+  propertyTypeLabel: string;
+  mlsIdLabel: string;
+  statusLabel: string;
+  lastUpdatedLabel: string;
+  locationHeading: string;
+  featuresAmenities: string;
+  interiorFeatures: string;
+  bedroomsLabel: string;
+  bathroomsLabel: string;
+  flooringLabel: string;
+  appliancesLabel: string;
+  otherInteriorLabel: string;
+  exteriorFeatures: string;
+  storiesLabel: string;
+  garageParkingLabel: string;
+  waterSourceLabel: string;
+  airHeatLabel: string;
+  otherExteriorLabel: string;
+  locationDetails: string;
+  neighborhoodLabel: string;
+  architectureLabel: string;
+  viewLabel: string;
+  openInMaps: string;
+  recentlySold: string;
+  thisHomeSold: string;
+  soldBodySeller: string;
+  soldBodyBuyer: string;
+  getHomeLikeThis: string;
+  askAaronArea: string;
+  listingAgent: string;
+  emailShort: string;
+  callShort: string;
+  paymentForHome: string;
+  tabOverview: string;
+  tabFeatures: string;
+  tabLocation: string;
+  askAaron: string;
+  getInTouch: string;
+  scheduleATour: string;
+  decisionNotesTitle: string;
+  decisionNotesLead: string;
+  dnNeighborhood: string;
+  dnNeighborhoodBody: string;
+  dnLayout: string;
+  dnLayoutBody: string;
+  dnParking: string;
+  dnParkingBody: string;
+  dnClimate: string;
+  dnClimateBody: string;
+  dnRoof: string;
+  dnRoofBody: string;
+  dnFeatures: string;
+  dnFeaturesBody: string;
+  dnPropertyType: string;
+  dnPropertyTypeBody: string;
+  dnView: string;
+  dnViewBody: string;
+  dnTaxes: string;
+  dnTaxesBody: string;
+  gallerySold: string;
+  galleryPending: string;
+  galleryForSale: string;
+  cervantesSignature: string;
+  viewAllPhotos: string;
+  photoGallery: string;
+  closeGallery: string;
+  previousPhoto: string;
+  nextPhoto: string;
+
+  // Schedule tour
+  requestTour: string;
+  tourLead: string;
+  tourThisWeek: string;
+  tourThisWeekend: string;
+  tourNextWeek: string;
+  tourMorning: string;
+  tourAfternoon: string;
+  tourEvening: string;
+  tourInPerson: string;
+  tourVideo: string;
+  timeOfDay: string;
+  fullNamePh: string;
+  emailAddressPh: string;
+  phoneNumberPh: string;
+  specialRequestsPh: string;
+  emailRequest: string;
+  orBuyForm: string;
+  tourMailSubject: string;
+  tourMailIntro: string;
+  tourMailWindow: string;
+  tourMailName: string;
+  tourMailEmail: string;
+  tourMailPhone: string;
+  tourMailNotes: string;
+
+  // Join page body
+  joinOptionA: string;
+  joinOptionATitle: string;
+  joinOptionABody: string;
+  joinOptionAItems: string[];
+  joinOptionB: string;
+  joinOptionBTitle: string;
+  joinOptionBBody: string;
+  joinOptionBItems: string[];
+  joinNoHybrid: string;
+  contactToApply: string;
+
+  // About
+  aboutTitle: string;
+  aboutP1: string;
+  aboutP2: string;
+  aboutP3: string;
+
+  // Support
+  supportTitle: string;
+  supportLead: string;
+  supportNeedHelp: string;
+  supportBody: string;
+  supportContactCta: string;
+  supportReplyNote: string;
+
+  // Privacy
+  privacyTitle: string;
+  privacyUpdated: string;
+  privacyIntro: string;
+  privacyCollectTitle: string;
+  privacyCollectBody: string;
+  privacyUseTitle: string;
+  privacyUseBody: string;
+  privacyContact: string;
+
+  // Terms
+  termsTitle: string;
+  termsUpdated: string;
+  termsIntro: string;
+  termsAcceptTitle: string;
+  termsAcceptBody: string;
+  termsDescTitle: string;
+  termsDescBody: string;
+  termsConductTitle: string;
+  termsConductBody: string;
+  termsIpTitle: string;
+  termsIpBody: string;
+  termsDisclaimerTitle: string;
+  termsDisclaimerBody: string;
+  termsLiabilityTitle: string;
+  termsLiabilityBody: string;
+  termsLawTitle: string;
+  termsLawBody: string;
+  termsContactTitle: string;
+  termsContactBody: string;
+
+  // Not found / start / story / contact extras
+  notFoundTitle: string;
+  notFoundBody: string;
+  notFoundHomes: string;
+  notFoundNewHomes: string;
+  notFoundContact: string;
+  pageNotFoundTitle: string;
+  openingSnh: string;
+  continueLabel: string;
+  caseStudyEyebrow: string;
+  storyNotFound: string;
+  browseHomesLink: string;
+  emailPrefix: string;
+  clarityCall: string;
+  footerAdmin: string;
+
+  // Property brief
+  briefLoading: string;
+  briefNotFound: string;
+  briefBack: string;
+  briefPrint: string;
+  briefEyebrow: string;
+  briefSize: string;
+  briefType: string;
+  briefAbout: string;
+  briefSpecs: string;
+  briefInterior: string;
+  briefFlooring: string;
+  briefGarage: string;
+  briefNeighborhood: string;
+  briefArchitecture: string;
+  briefPaymentEst: string;
+  briefPerMoPI: string;
+  briefAssumes: string;
+  briefDisclaimer: string;
+
+  // Page document titles
+  titleHomes: string;
+  titleNewHomes: string;
+  titleBuy: string;
+  titleSell: string;
+  titleContact: string;
+  titleJoin: string;
+  titleMarkets: string;
+  titleCompare: string;
+  titleCalculator: string;
+  titleRentVsBuy: string;
+  titleShowcase: string;
+  titleMarket: string;
+  titleServiceArea: string;
+  titleCaseStudy: string;
+  titlePropertyBrief: string;
+  titleAbout: string;
+  titleTeam: string;
+  titlePrivacy: string;
+  titleTerms: string;
+  titleSupport: string;
+  titleCityRealEstate: string;
+
+  // Service area map chrome
+  findACity: string;
+  wholeServiceArea: string;
+  citiesOnMap: string;
+  mapAriaLabel: string;
+
+  // Weekly rate email
+  weeklyRateSubject: string;
+  weeklyRateBody: string;
+
+  showcaseBrowseOnlyBadge: string;
+  showcasePhotosAsk: string;
+
+  cardEstLine: string;
+  mipLabel: string;
+  rateUpdatedDate: string;
+  sellerNetEyebrow: string;
+  sellerNetTitle: string;
+  sellerNetListPrice: string;
+  sellerNetCosts: string;
+  sellerNetRough: string;
+  sellerNetNote: string;
+  badgeRepBuyer: string;
+  badgeRepSeller: string;
+  badgeRepingBuyer: string;
+  badgeRepingSeller: string;
+  downWord: string;
 
   // Collaboration mark
   exclusiveCollab: string;
@@ -822,6 +1065,282 @@ const STRINGS: Record<Lang, Strings> = {
     listingNotFound: "Property not found or no longer available.",
     listingWalkthrough: "Walkthrough",
 
+    aboutThisHome: "About this home",
+    viewPropertyBrief: "View Property Brief",
+    overviewLabel: "Overview",
+    propertyTypeLabel: "Property Type",
+    mlsIdLabel: "MLS ID",
+    statusLabel: "Status",
+    lastUpdatedLabel: "Last Updated",
+    locationHeading: "Location",
+    featuresAmenities: "Features & Amenities",
+    interiorFeatures: "Interior Features",
+    bedroomsLabel: "Bedrooms",
+    bathroomsLabel: "Bathrooms",
+    flooringLabel: "Flooring",
+    appliancesLabel: "Appliances",
+    otherInteriorLabel: "Other Interior Features",
+    exteriorFeatures: "Exterior Features",
+    storiesLabel: "Stories",
+    garageParkingLabel: "Garage & Parking",
+    waterSourceLabel: "Water Source",
+    airHeatLabel: "Air Conditioning & Heat",
+    otherExteriorLabel: "Other Exterior Features",
+    locationDetails: "Location Details & Architecture",
+    neighborhoodLabel: "Neighborhood",
+    architectureLabel: "Architecture Style",
+    viewLabel: "View",
+    openInMaps: "Open in Google Maps",
+    recentlySold: "Recently Sold",
+    thisHomeSold: "This home is sold.",
+    soldBodySeller:
+      "We represented the seller on this {neighborhood} property. Looking for something similar? I'll help you find it.",
+    soldBodyBuyer:
+      "We represented the buyer on this {neighborhood} property. Looking for something similar? I'll help you find it.",
+    getHomeLikeThis: "Get a home like this",
+    askAaronArea: "Ask Aaron about this area",
+    listingAgent: "Listing Agent",
+    emailShort: "Email",
+    callShort: "Call",
+    paymentForHome: "Payment for this home",
+    tabOverview: "Overview",
+    tabFeatures: "Features & Amenities",
+    tabLocation: "Location",
+    askAaron: "Ask Aaron",
+    getInTouch: "Get in Touch",
+    scheduleATour: "Schedule a Tour",
+    decisionNotesTitle: "What to Know About This Home",
+    decisionNotesLead:
+      "Buyer considerations drawn from this listing’s verified fields — not a substitute for inspection, title, or a tour.",
+    dnNeighborhood: "Neighborhood context",
+    dnNeighborhoodBody:
+      "Located in {neighborhood}. Confirm schools, noise, and street feel on your tour — listing data doesn’t replace a walk of the block.",
+    dnLayout: "Layout & architecture",
+    dnLayoutBody:
+      "{style}{stories}. Note flow between living spaces and whether the plan fits how you actually live.",
+    dnParking: "Parking",
+    dnParkingBody:
+      "{value}. Verify driveway depth, street parking rules, and any HOA vehicle restrictions during your tour.",
+    dnClimate: "Climate systems",
+    dnClimateBody:
+      "{value}. Ask age/service history at inspection — listing descriptions rarely include remaining useful life.",
+    dnRoof: "Roof",
+    dnRoofBody:
+      "{value}. Roof age and remaining life should be confirmed by inspection, not assumed from the listing text.",
+    dnFeatures: "Features worth seeing in person",
+    dnFeaturesBody:
+      "{value}. Photos compress scale — prioritize these on the walkthrough.",
+    dnPropertyType: "Property type",
+    dnPropertyTypeBody:
+      "{value}. Confirm HOA, CC&Rs, and any special assessments with escrow/title if applicable — not always stated on the public listing.",
+    dnView: "View / outlook",
+    dnViewBody:
+      "{value}. Views change with season, neighbors, and future construction — verify from the rooms that matter to you.",
+    dnTaxes: "Taxes & ongoing costs",
+    dnTaxesBody:
+      "Property tax, possible supplemental tax after purchase, insurance, and utilities aren’t fully knowable from the listing alone. We help you estimate before you write.",
+    gallerySold: "Sold",
+    galleryPending: "Pending",
+    galleryForSale: "For Sale",
+    cervantesSignature: "Cervantes Signature",
+    viewAllPhotos: "View all photos",
+    photoGallery: "Photo gallery",
+    closeGallery: "Close gallery",
+    previousPhoto: "Previous photo",
+    nextPhoto: "Next photo",
+
+    requestTour: "Request a Tour",
+    tourLead:
+      "Pick a window — we’ll confirm by text or email. No fake “booked” screen.",
+    tourThisWeek: "This week",
+    tourThisWeekend: "This weekend",
+    tourNextWeek: "Next week",
+    tourMorning: "Morning",
+    tourAfternoon: "Afternoon",
+    tourEvening: "Evening",
+    tourInPerson: "In person",
+    tourVideo: "Video",
+    timeOfDay: "Time of day",
+    fullNamePh: "Full Name",
+    emailAddressPh: "Email Address",
+    phoneNumberPh: "Phone Number",
+    specialRequestsPh: "Special requests or questions...",
+    emailRequest: "Email request",
+    orBuyForm: "Or continue in the buy form →",
+    tourMailSubject: "Tour request — {address}",
+    tourMailIntro: "Hi Aaron — tour request for {address}.",
+    tourMailWindow: "Window: {date}, {time}, {mode}.",
+    tourMailName: "Name: {name}.",
+    tourMailEmail: "Email: {email}.",
+    tourMailPhone: "Phone: {phone}.",
+    tourMailNotes: "Notes: {notes}",
+
+    joinOptionA: "Option A",
+    joinOptionATitle: "Independent Brand Agent",
+    joinOptionABody:
+      "Join Cervantes Realty while building and operating your own social platforms and book of business. You keep your brand voice; you gain team support and shared infrastructure.",
+    joinOptionAItems: [
+      "Operate your own social media and personal brand",
+      "Generate and own your pipeline",
+      "Access team systems, culture, and backup",
+    ],
+    joinOptionB: "Option B",
+    joinOptionBTitle: "SoCal’s New Homes Agent",
+    joinOptionBBody:
+      "Join Cervantes Realty and participate in the SoCal’s New Homes marketing platform — centralized marketing and potential assigned lead opportunities through that collaboration.",
+    joinOptionBItems: [
+      "Participate in SoCal’s New Homes marketing",
+      "Centralized campaigns and brand presence",
+      "Potential assigned opportunities via the platform",
+    ],
+    joinNoHybrid:
+      "There is no hybrid path. We don’t advertise guaranteed leads, income, or unapproved commission splits — conversations stay honest.",
+    contactToApply: "Contact us to apply",
+
+    aboutTitle: "About Us",
+    aboutP1:
+      "At Cervantes Realty, we believe that finding your dream home is more than just a transaction—it's a life-changing experience. Our dedication to excellence, integrity, and personalized service ensures that every client feels valued and understood.",
+    aboutP2:
+      "With years of experience in the luxury real estate market across Southern California, our team is equipped with the knowledge and connections to help you navigate the complexities of buying or selling property. We utilize cutting-edge AI systems and a digital-first approach to provide a seamless, efficient, and modern real estate journey.",
+    aboutP3:
+      "Whether you are looking to invest, relocate, or find your forever home, Cervantes Realty is your trusted partner. Let us help you find your home in the world.",
+
+    supportTitle: "Support",
+    supportLead:
+      "We are here to help you with any questions or concerns you may have regarding our services, properties, or your real estate journey.",
+    supportNeedHelp: "Need immediate assistance?",
+    supportBody:
+      "The fastest way to get in touch with our team is through our contact page, where you can direct your inquiry to the right department.",
+    supportContactCta: "Go to Contact Page",
+    supportReplyNote:
+      "Our support team typically responds within 24 hours during regular business days.",
+
+    privacyTitle: "Privacy Policy",
+    privacyUpdated: "Last updated: June 2026",
+    privacyIntro:
+      "At Cervantes Realty, we take your privacy seriously. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or use our services. Please read this privacy policy carefully. If you do not agree with the terms of this privacy policy, please do not access the site.",
+    privacyCollectTitle: "Information We Collect",
+    privacyCollectBody:
+      "We may collect personal identification information from Users in a variety of ways, including, but not limited to, when Users visit our site, fill out a form, and in connection with other activities, services, features, or resources we make available on our Site. Users may be asked for, as appropriate, name, email address, mailing address, phone number.",
+    privacyUseTitle: "How We Use Collected Information",
+    privacyUseBody:
+      "Cervantes Realty may collect and use Users' personal information for the following purposes: to improve customer service, to personalize user experience, to improve our Site, and to send periodic emails regarding updates or relevant real estate opportunities.",
+    privacyContact:
+      "If you have any questions about this Privacy Policy, the practices of this site, or your dealings with this site, please contact us through our Contact page.",
+
+    termsTitle: "Terms of Service",
+    termsUpdated: "Last updated: June 2026",
+    termsIntro:
+      'Welcome to Cervantes Realty. These Terms of Service ("Terms") govern your access to and use of the Cervantes Realty website, services, and applications (collectively, the "Services"). By accessing or using our Services, you agree to be bound by these Terms.',
+    termsAcceptTitle: "1. Acceptance of Terms",
+    termsAcceptBody:
+      "By using our Services, you agree to these Terms. If you do not agree to these Terms, do not use the Services. We may update these Terms from time to time, and your continued use of the Services constitutes acceptance of those changes.",
+    termsDescTitle: "2. Description of Services",
+    termsDescBody:
+      "Cervantes Realty provides real estate brokerage services, including but not limited to property listings, real estate market information, and related concierge services. Our Services are intended to assist users in buying, selling, and managing real estate properties.",
+    termsConductTitle: "3. User Conduct",
+    termsConductBody:
+      "You agree to use the Services only for lawful purposes. You must not use the Services to transmit any material that is illegal, defamatory, offensive, or otherwise objectionable. You agree not to attempt to gain unauthorized access to any portion of the Services or any systems or networks connected to the Services.",
+    termsIpTitle: "4. Intellectual Property",
+    termsIpBody:
+      "All content, trademarks, service marks, logos, and intellectual property displayed on the Services are the property of Cervantes Realty or their respective owners. You may not use, reproduce, or distribute any content from the Services without our prior written consent.",
+    termsDisclaimerTitle: "5. Disclaimer of Warranties",
+    termsDisclaimerBody:
+      'The Services are provided on an "as-is" and "as available" basis. Cervantes Realty makes no representations or warranties of any kind, express or implied, as to the operation of the Services or the information, content, or materials included therein.',
+    termsLiabilityTitle: "6. Limitation of Liability",
+    termsLiabilityBody:
+      "To the fullest extent permitted by law, Cervantes Realty shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising out of or related to your use of the Services.",
+    termsLawTitle: "7. Governing Law",
+    termsLawBody:
+      "These Terms shall be governed by and construed in accordance with the laws of the State of California, without regard to its conflict of law principles.",
+    termsContactTitle: "8. Contact Information",
+    termsContactBody:
+      "If you have any questions about these Terms, please contact us through our Contact page.",
+
+    notFoundTitle: "Lost?",
+    notFoundBody: "That page isn’t here. Pick a clear next step.",
+    notFoundHomes: "Homes",
+    notFoundNewHomes: "New homes",
+    notFoundContact: "Contact",
+    pageNotFoundTitle: "Page not found",
+    openingSnh: "Opening SoCal’s New Homes…",
+    continueLabel: "Continue",
+    caseStudyEyebrow: "Case study",
+    storyNotFound: "Story not found.",
+    browseHomesLink: "Browse homes",
+    emailPrefix: "Email",
+    clarityCall: "15-min clarity call",
+    footerAdmin: "Admin",
+
+    briefLoading: "Loading brief…",
+    briefNotFound: "Listing not found.",
+    briefBack: "← Back to listing",
+    briefPrint: "Print / Save PDF",
+    briefEyebrow: "Cervantes Realty · Property brief",
+    briefSize: "Size",
+    briefType: "Type",
+    briefAbout: "About",
+    briefSpecs: "Specifications",
+    briefInterior: "Interior",
+    briefFlooring: "Flooring",
+    briefGarage: "Garage",
+    briefNeighborhood: "Neighborhood",
+    briefArchitecture: "Architecture",
+    briefPaymentEst: "Payment estimate",
+    briefPerMoPI: "/mo P&I",
+    briefAssumes:
+      "Assumes {down}% down · {rate}% · {term}-yr. Estimate only — not a lender quote.",
+    briefDisclaimer:
+      "Information believed accurate but not guaranteed. Buyers should verify all facts. Cervantes Realty.",
+
+    titleHomes: "Homes — Active & recently closed",
+    titleNewHomes: "New construction showcase",
+    titleBuy: "Buy guide",
+    titleSell: "Sell with Concierge",
+    titleContact: "Contact",
+    titleJoin: "Join Our Team",
+    titleMarkets: "Markets we know",
+    titleCompare: "New construction vs resale",
+    titleCalculator: "Mortgage calculator",
+    titleRentVsBuy: "Rent vs buy",
+    titleShowcase: "Showcase",
+    titleMarket: "Market",
+    titleServiceArea: "Service area",
+    titleCaseStudy: "Case study",
+    titlePropertyBrief: "Property brief",
+    titleAbout: "About Us",
+    titleTeam: "Our Team",
+    titlePrivacy: "Privacy Policy",
+    titleTerms: "Terms of Use",
+    titleSupport: "Support",
+    titleCityRealEstate: "{city} real estate",
+
+    findACity: "Find a city",
+    wholeServiceArea: "Whole service area",
+    citiesOnMap: "Cities on the map",
+    mapAriaLabel: "Interactive map of Southern California service areas",
+
+    weeklyRateSubject: "Weekly mortgage rate updates",
+    weeklyRateBody: "Hi Aaron, please email me weekly mortgage rate updates.",
+
+    showcaseBrowseOnlyBadge: "SoCal’s New Homes · Browse only",
+    showcasePhotosAsk: "Photos coming soon — ask SoCal’s New Homes for a private look.",
+    cardEstLine: "Est. {amount}/mo · {down}% down · {rate}%",
+    mipLabel: "MIP",
+    rateUpdatedDate: "Nov 20, 2026",
+    sellerNetEyebrow: "Rough seller net",
+    sellerNetTitle: "What might you walk away with?",
+    sellerNetListPrice: "Expected list price",
+    sellerNetCosts: "Est. costs (~{pct}%)",
+    sellerNetRough: "Rough net",
+    sellerNetNote:
+      "Ballpark only — commissions, concessions, repairs, and prorations vary. Concierge runs your real net before you list.",
+    badgeRepBuyer: "Represented Buyer",
+    badgeRepSeller: "Represented Seller",
+    badgeRepingBuyer: "Representing Buyer",
+    badgeRepingSeller: "Representing Seller",
+    downWord: "down",
+
     exclusiveCollab: "An exclusive collaboration",
   },
   es: {
@@ -1284,7 +1803,7 @@ const STRINGS: Record<Lang, Strings> = {
       "Abre el cuestionario en vivo — comunidades, tiempos e incentivos — y vuelve aquí por contexto de reventa cuando quieras ambos caminos claros.",
     questionnaireCta: "Empezar el cuestionario",
     questionnaireFoot:
-      "Se abre en una pestaña nueva · Hard-refresh si el funnel se ve desactualizado",
+      "Se abre en una pestaña nueva · Recarga forzada si el formulario se ve desactualizado",
 
     homeViewAll: "Ver todas las casas →",
     homeShowcasePopular: "Obra nueva popular que estamos viendo",
@@ -1307,6 +1826,283 @@ const STRINGS: Record<Lang, Strings> = {
     listingLoading: "Cargando propiedad…",
     listingNotFound: "Propiedad no encontrada o ya no disponible.",
     listingWalkthrough: "Recorrido",
+
+    aboutThisHome: "Sobre esta casa",
+    viewPropertyBrief: "Ver resumen de la propiedad",
+    overviewLabel: "Resumen",
+    propertyTypeLabel: "Tipo de propiedad",
+    mlsIdLabel: "MLS ID",
+    statusLabel: "Estado",
+    lastUpdatedLabel: "Última actualización",
+    locationHeading: "Ubicación",
+    featuresAmenities: "Características y amenidades",
+    interiorFeatures: "Características interiores",
+    bedroomsLabel: "Recámaras",
+    bathroomsLabel: "Baños",
+    flooringLabel: "Pisos",
+    appliancesLabel: "Electrodomésticos",
+    otherInteriorLabel: "Otras características interiores",
+    exteriorFeatures: "Características exteriores",
+    storiesLabel: "Niveles",
+    garageParkingLabel: "Garage y estacionamiento",
+    waterSourceLabel: "Fuente de agua",
+    airHeatLabel: "Aire acondicionado y calefacción",
+    otherExteriorLabel: "Otras características exteriores",
+    locationDetails: "Detalles de ubicación y arquitectura",
+    neighborhoodLabel: "Vecindario",
+    architectureLabel: "Estilo arquitectónico",
+    viewLabel: "Vista",
+    openInMaps: "Abrir en Google Maps",
+    recentlySold: "Recién vendida",
+    thisHomeSold: "Esta casa ya se vendió.",
+    soldBodySeller:
+      "Representamos al vendedor en esta propiedad de {neighborhood}. ¿Buscas algo similar? Te ayudo a encontrarlo.",
+    soldBodyBuyer:
+      "Representamos al comprador en esta propiedad de {neighborhood}. ¿Buscas algo similar? Te ayudo a encontrarlo.",
+    getHomeLikeThis: "Consigue una casa como esta",
+    askAaronArea: "Pregúntale a Aaron sobre esta zona",
+    listingAgent: "Agente listador",
+    emailShort: "Email",
+    callShort: "Llamar",
+    paymentForHome: "Pago de esta casa",
+    tabOverview: "Resumen",
+    tabFeatures: "Características y amenidades",
+    tabLocation: "Ubicación",
+    askAaron: "Preguntar a Aaron",
+    getInTouch: "Contactar",
+    scheduleATour: "Agendar un tour",
+    decisionNotesTitle: "Qué saber de esta casa",
+    decisionNotesLead:
+      "Consideraciones para compradores según campos verificados del listado — no sustituye inspección, título ni un recorrido.",
+    dnNeighborhood: "Contexto del vecindario",
+    dnNeighborhoodBody:
+      "Ubicada en {neighborhood}. Confirma escuelas, ruido y la sensación de la calle en tu tour — los datos del listado no reemplazan caminar la cuadra.",
+    dnLayout: "Distribución y arquitectura",
+    dnLayoutBody:
+      "{style}{stories}. Observa el flujo entre espacios y si el plano encaja con cómo vives realmente.",
+    dnParking: "Estacionamiento",
+    dnParkingBody:
+      "{value}. Verifica profundidad de entrada, reglas de estacionamiento en calle y restricciones de vehículos del HOA en el tour.",
+    dnClimate: "Sistemas de clima",
+    dnClimateBody:
+      "{value}. Pregunta edad e historial de servicio en la inspección — las descripciones rara vez incluyen vida útil restante.",
+    dnRoof: "Techo",
+    dnRoofBody:
+      "{value}. La edad y vida restante del techo se confirman con inspección, no se asumen del texto del listado.",
+    dnFeatures: "Características para ver en persona",
+    dnFeaturesBody:
+      "{value}. Las fotos comprimen la escala — priorízalas en el walkthrough.",
+    dnPropertyType: "Tipo de propiedad",
+    dnPropertyTypeBody:
+      "{value}. Confirma HOA, CC&Rs y cualquier assessment especial con escrow/título si aplica — no siempre aparece en el listado público.",
+    dnView: "Vista / panorama",
+    dnViewBody:
+      "{value}. Las vistas cambian con la estación, vecinos y construcción futura — verifícalas desde las habitaciones que te importan.",
+    dnTaxes: "Impuestos y costos continuos",
+    dnTaxesBody:
+      "Impuesto predial, posible impuesto suplementario tras la compra, seguro y servicios no se conocen por completo solo con el listado. Te ayudamos a estimar antes de ofertar.",
+    gallerySold: "Vendida",
+    galleryPending: "Pendiente",
+    galleryForSale: "En venta",
+    cervantesSignature: "Firma Cervantes",
+    viewAllPhotos: "Ver todas las fotos",
+    photoGallery: "Galería de fotos",
+    closeGallery: "Cerrar galería",
+    previousPhoto: "Foto anterior",
+    nextPhoto: "Foto siguiente",
+
+    requestTour: "Solicitar un tour",
+    tourLead:
+      "Elige una ventana — confirmamos por texto o email. Sin pantalla falsa de “reservado”.",
+    tourThisWeek: "Esta semana",
+    tourThisWeekend: "Este fin de semana",
+    tourNextWeek: "La próxima semana",
+    tourMorning: "Mañana",
+    tourAfternoon: "Tarde",
+    tourEvening: "Noche",
+    tourInPerson: "En persona",
+    tourVideo: "Video",
+    timeOfDay: "Hora del día",
+    fullNamePh: "Nombre completo",
+    emailAddressPh: "Correo electrónico",
+    phoneNumberPh: "Teléfono",
+    specialRequestsPh: "Pedidos especiales o preguntas...",
+    emailRequest: "Enviar solicitud",
+    orBuyForm: "O continúa en el formulario de compra →",
+    tourMailSubject: "Solicitud de tour — {address}",
+    tourMailIntro: "Hola Aaron — solicitud de tour para {address}.",
+    tourMailWindow: "Ventana: {date}, {time}, {mode}.",
+    tourMailName: "Nombre: {name}.",
+    tourMailEmail: "Email: {email}.",
+    tourMailPhone: "Teléfono: {phone}.",
+    tourMailNotes: "Notas: {notes}",
+
+    joinOptionA: "Opción A",
+    joinOptionATitle: "Agente de marca independiente",
+    joinOptionABody:
+      "Únete a Cervantes Realty mientras construyes y operas tus propias plataformas sociales y cartera. Conservas tu voz de marca; ganas apoyo del equipo e infraestructura compartida.",
+    joinOptionAItems: [
+      "Opera tus propias redes y marca personal",
+      "Genera y posee tu propio pipeline",
+      "Accede a sistemas, cultura y respaldo del equipo",
+    ],
+    joinOptionB: "Opción B",
+    joinOptionBTitle: "Agente de SoCal’s New Homes",
+    joinOptionBBody:
+      "Únete a Cervantes Realty y participa en la plataforma de marketing de SoCal’s New Homes — marketing centralizado y posibles oportunidades asignadas a través de esa colaboración.",
+    joinOptionBItems: [
+      "Participa en el marketing de SoCal’s New Homes",
+      "Campañas centralizadas y presencia de marca",
+      "Posibles oportunidades asignadas vía la plataforma",
+    ],
+    joinNoHybrid:
+      "No hay camino híbrido. No anunciamos leads garantizados, ingresos ni splits de comisión no aprobados — las conversaciones son honestas.",
+    contactToApply: "Contáctanos para aplicar",
+
+    aboutTitle: "Sobre nosotros",
+    aboutP1:
+      "En Cervantes Realty creemos que encontrar la casa de tus sueños es más que una transacción: es una experiencia que cambia la vida. Nuestra dedicación a la excelencia, la integridad y el servicio personalizado asegura que cada cliente se sienta valorado y comprendido.",
+    aboutP2:
+      "Con años de experiencia en el mercado de lujo en el Sur de California, nuestro equipo tiene el conocimiento y las conexiones para ayudarte a navegar la compra o venta de una propiedad. Usamos sistemas de IA y un enfoque digital para ofrecer un proceso moderno, eficiente y sin fricción.",
+    aboutP3:
+      "Ya sea que busques invertir, mudarte o encontrar tu hogar para siempre, Cervantes Realty es tu socio de confianza. Déjanos ayudarte a encontrar tu hogar en el mundo.",
+
+    supportTitle: "Soporte",
+    supportLead:
+      "Estamos aquí para ayudarte con cualquier pregunta o inquietud sobre nuestros servicios, propiedades o tu camino inmobiliario.",
+    supportNeedHelp: "¿Necesitas ayuda inmediata?",
+    supportBody:
+      "La forma más rápida de contactar a nuestro equipo es por la página de contacto, donde puedes dirigir tu consulta al área correcta.",
+    supportContactCta: "Ir a Contacto",
+    supportReplyNote:
+      "Nuestro equipo de soporte suele responder en 24 horas en días hábiles.",
+
+    privacyTitle: "Política de privacidad",
+    privacyUpdated: "Última actualización: junio 2026",
+    privacyIntro:
+      "En Cervantes Realty nos tomamos tu privacidad en serio. Esta Política de privacidad explica cómo recopilamos, usamos, divulgamos y protegemos tu información cuando visitas nuestro sitio web o usas nuestros servicios. Léela con cuidado. Si no estás de acuerdo con sus términos, no accedas al sitio.",
+    privacyCollectTitle: "Información que recopilamos",
+    privacyCollectBody:
+      "Podemos recopilar información de identificación personal de los usuarios de varias formas, incluyendo, entre otras, cuando visitan nuestro sitio, llenan un formulario y en relación con otras actividades, servicios, funciones o recursos que ofrecemos. Se puede pedir, según corresponda, nombre, email, dirección postal y teléfono.",
+    privacyUseTitle: "Cómo usamos la información recopilada",
+    privacyUseBody:
+      "Cervantes Realty puede recopilar y usar la información personal de los usuarios para: mejorar el servicio al cliente, personalizar la experiencia, mejorar nuestro sitio y enviar emails periódicos sobre actualizaciones u oportunidades inmobiliarias relevantes.",
+    privacyContact:
+      "Si tienes preguntas sobre esta Política de privacidad, las prácticas de este sitio o tu relación con él, contáctanos a través de nuestra página de Contacto.",
+
+    termsTitle: "Términos de servicio",
+    termsUpdated: "Última actualización: junio 2026",
+    termsIntro:
+      'Bienvenido a Cervantes Realty. Estos Términos de servicio ("Términos") rigen tu acceso y uso del sitio web, servicios y aplicaciones de Cervantes Realty (en conjunto, los "Servicios"). Al acceder o usar nuestros Servicios, aceptas quedar vinculado por estos Términos.',
+    termsAcceptTitle: "1. Aceptación de los términos",
+    termsAcceptBody:
+      "Al usar nuestros Servicios, aceptas estos Términos. Si no estás de acuerdo, no uses los Servicios. Podemos actualizar estos Términos de vez en cuando; el uso continuo constituye aceptación de esos cambios.",
+    termsDescTitle: "2. Descripción de los servicios",
+    termsDescBody:
+      "Cervantes Realty ofrece servicios de corretaje inmobiliario, incluyendo listados, información de mercado y servicios Concierge relacionados. Nuestros Servicios buscan ayudar a comprar, vender y gestionar propiedades.",
+    termsConductTitle: "3. Conducta del usuario",
+    termsConductBody:
+      "Aceptas usar los Servicios solo con fines legales. No debes transmitir material ilegal, difamatorio, ofensivo u objetable. Aceptas no intentar obtener acceso no autorizado a ninguna parte de los Servicios ni a sistemas o redes conectados.",
+    termsIpTitle: "4. Propiedad intelectual",
+    termsIpBody:
+      "Todo el contenido, marcas, logos y propiedad intelectual mostrados en los Servicios son de Cervantes Realty o de sus respectivos dueños. No puedes usar, reproducir ni distribuir contenido sin nuestro consentimiento previo por escrito.",
+    termsDisclaimerTitle: "5. Renuncia de garantías",
+    termsDisclaimerBody:
+      'Los Servicios se ofrecen "tal cual" y "según disponibilidad". Cervantes Realty no hace representaciones ni garantías de ningún tipo, expresas o implícitas, sobre el funcionamiento de los Servicios o la información, contenido o materiales incluidos.',
+    termsLiabilityTitle: "6. Limitación de responsabilidad",
+    termsLiabilityBody:
+      "En la máxima medida permitida por la ley, Cervantes Realty no será responsable por daños indirectos, incidentales, especiales, consecuentes o punitivos derivados de o relacionados con tu uso de los Servicios.",
+    termsLawTitle: "7. Ley aplicable",
+    termsLawBody:
+      "Estos Términos se rigen e interpretan conforme a las leyes del Estado de California, sin consideración a sus principios de conflicto de leyes.",
+    termsContactTitle: "8. Información de contacto",
+    termsContactBody:
+      "Si tienes preguntas sobre estos Términos, contáctanos a través de nuestra página de Contacto.",
+
+    notFoundTitle: "¿Te perdiste?",
+    notFoundBody: "Esa página no está aquí. Elige un siguiente paso claro.",
+    notFoundHomes: "Casas",
+    notFoundNewHomes: "Nuevas",
+    notFoundContact: "Contacto",
+    pageNotFoundTitle: "Página no encontrada",
+    openingSnh: "Abriendo SoCal’s New Homes…",
+    continueLabel: "Continuar",
+    caseStudyEyebrow: "Caso de estudio",
+    storyNotFound: "Historia no encontrada.",
+    browseHomesLink: "Ver casas",
+    emailPrefix: "Email",
+    clarityCall: "Llamada de claridad de 15 min",
+    footerAdmin: "Admin",
+
+    briefLoading: "Cargando resumen…",
+    briefNotFound: "Listado no encontrado.",
+    briefBack: "← Volver al listado",
+    briefPrint: "Imprimir / Guardar PDF",
+    briefEyebrow: "Cervantes Realty · Resumen de propiedad",
+    briefSize: "Tamaño",
+    briefType: "Tipo",
+    briefAbout: "Acerca de",
+    briefSpecs: "Especificaciones",
+    briefInterior: "Interior",
+    briefFlooring: "Pisos",
+    briefGarage: "Garage",
+    briefNeighborhood: "Vecindario",
+    briefArchitecture: "Arquitectura",
+    briefPaymentEst: "Estimado de pago",
+    briefPerMoPI: "/mes P&I",
+    briefAssumes:
+      "Asume {down}% de enganche · {rate}% · {term} años. Solo estimado — no es cotización de prestamista.",
+    briefDisclaimer:
+      "Información creída precisa pero no garantizada. Los compradores deben verificar todos los datos. Cervantes Realty.",
+
+    titleHomes: "Casas — Activas y recién cerradas",
+    titleNewHomes: "Escaparate de obra nueva",
+    titleBuy: "Guía de compra",
+    titleSell: "Vende con Concierge",
+    titleContact: "Contacto",
+    titleJoin: "Únete al equipo",
+    titleMarkets: "Mercados que conocemos",
+    titleCompare: "Obra nueva vs reventa",
+    titleCalculator: "Calculadora hipotecaria",
+    titleRentVsBuy: "Rentar vs comprar",
+    titleShowcase: "Escaparate",
+    titleMarket: "Mercado",
+    titleServiceArea: "Área de servicio",
+    titleCaseStudy: "Caso de estudio",
+    titlePropertyBrief: "Resumen de propiedad",
+    titleAbout: "Sobre nosotros",
+    titleTeam: "Nuestro equipo",
+    titlePrivacy: "Política de privacidad",
+    titleTerms: "Términos de uso",
+    titleSupport: "Soporte",
+    titleCityRealEstate: "Bienes raíces en {city}",
+
+    findACity: "Buscar una ciudad",
+    wholeServiceArea: "Toda el área de servicio",
+    citiesOnMap: "Ciudades en el mapa",
+    mapAriaLabel: "Mapa interactivo de áreas de servicio del Sur de California",
+
+    weeklyRateSubject: "Actualizaciones semanales de tasa hipotecaria",
+    weeklyRateBody:
+      "Hola Aaron, por favor envíame actualizaciones semanales de la tasa hipotecaria.",
+
+    showcaseBrowseOnlyBadge: "SoCal’s New Homes · Solo explorar",
+    showcasePhotosAsk: "Fotos pronto — pregunta a SoCal’s New Homes por una vista privada.",
+    cardEstLine: "Est. {amount}/mes · {down}% enganche · {rate}%",
+    mipLabel: "MIP",
+    rateUpdatedDate: "20 nov 2026",
+    sellerNetEyebrow: "Neto aproximado del vendedor",
+    sellerNetTitle: "¿Con cuánto podrías salir?",
+    sellerNetListPrice: "Precio de lista esperado",
+    sellerNetCosts: "Costos est. (~{pct}%)",
+    sellerNetRough: "Neto aproximado",
+    sellerNetNote:
+      "Solo aproximado — comisiones, concesiones, reparaciones y prorrateos varían. Concierge calcula tu neto real antes de listar.",
+    badgeRepBuyer: "Representó al comprador",
+    badgeRepSeller: "Representó al vendedor",
+    badgeRepingBuyer: "Representando al comprador",
+    badgeRepingSeller: "Representando al vendedor",
+    downWord: "enganche",
 
     exclusiveCollab: "Una colaboración exclusiva",
   },

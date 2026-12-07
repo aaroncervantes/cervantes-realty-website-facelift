@@ -15,7 +15,6 @@ import {
   DEFAULT_TAX_RATE_PERCENT,
   DEFAULT_TERM_YEARS,
   NEW_HOME_RATE,
-  RATE_UPDATED_LABEL,
   calcMortgage,
   formatCurrency,
   formatCurrencyAmount,
@@ -401,7 +400,7 @@ export function MortgageCalculator({
   showLinkToFull = false,
   showPreapproval = false,
 }: MortgageCalculatorProps) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const reduced = usePrefersReducedMotion();
   const isPage = variant === "page";
   const isCompact = variant === "compact";
@@ -514,8 +513,11 @@ export function MortgageCalculator({
   const payoff = useMemo(() => {
     const d = new Date();
     d.setFullYear(d.getFullYear() + termYears);
-    return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-  }, [termYears]);
+    return d.toLocaleDateString(lang === "es" ? "es-US" : "en-US", {
+      month: "short",
+      year: "numeric",
+    });
+  }, [termYears, lang]);
 
   // Soft total pulse when inputs reshape the payment.
   useEffect(() => {
@@ -655,7 +657,7 @@ export function MortgageCalculator({
     legendItems.push({
       key: "mip",
       color: COLORS.mip,
-      label: "MIP",
+      label: t.mipLabel,
       amount: result.monthlyMip,
     });
   }
@@ -992,7 +994,7 @@ export function MortgageCalculator({
               </button>
             </div>
             <p className="mt-2 text-[11px] text-gray-500">
-              {fill(t.thirtyYrUpdated, { date: RATE_UPDATED_LABEL })}
+              {fill(t.thirtyYrUpdated, { date: t.rateUpdatedDate })}
             </p>
           </div>,
         )}

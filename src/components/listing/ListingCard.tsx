@@ -11,8 +11,19 @@ import {
   formatCurrency,
   parsePrice,
 } from "@/lib/mortgage";
+import { fill, useLang, type Strings } from "@/lib/i18n";
+
+function localizeBadge(badge: string, t: Strings): string {
+  const key = badge.trim().toLowerCase();
+  if (key === "represented buyer") return t.badgeRepBuyer;
+  if (key === "represented seller") return t.badgeRepSeller;
+  if (key === "representing buyer") return t.badgeRepingBuyer;
+  if (key === "representing seller") return t.badgeRepingSeller;
+  return badge;
+}
 
 export function ListingCard({ listing }: { listing: Listing }) {
+  const { t } = useLang();
   const closed = isClosedListing(listing);
   const price = parsePrice(listing.price);
   const est = calcMortgage({
@@ -38,7 +49,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
                 key={i}
                 className="px-3 py-1 text-[10px] uppercase tracking-wider font-bold text-white bg-black/60 backdrop-blur-sm"
               >
-                {badge}
+                {localizeBadge(badge, t)}
               </span>
             ))}
           </div>
@@ -53,14 +64,21 @@ export function ListingCard({ listing }: { listing: Listing }) {
           </h3>
           {!closed && price > 0 && (
             <p className="text-xs text-gray-500 mb-2">
-              Est. {formatCurrency(est.monthlyPI)}/mo · {DEFAULT_DOWN_PERCENT}%
-              down · {DEFAULT_RATE}%
+              {fill(t.cardEstLine, {
+                amount: formatCurrency(est.monthlyPI),
+                down: DEFAULT_DOWN_PERCENT,
+                rate: DEFAULT_RATE,
+              })}
             </p>
           )}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-[#1a1a1a] mb-2">
-            <span>{listing.beds} Beds</span>
+            <span>
+              {listing.beds} {t.beds}
+            </span>
             <span className="text-gray-300">•</span>
-            <span>{listing.baths} Baths</span>
+            <span>
+              {listing.baths} {t.baths}
+            </span>
             <span className="text-gray-300">•</span>
             <span>{listing.sqft}</span>
           </div>

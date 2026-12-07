@@ -1,11 +1,14 @@
 import { team } from "@/data/team";
+import { localizeTeamMember } from "@/data/publicCopy";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { Values } from "@/components/site/Values";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang } from "@/lib/i18n";
 
 const Team = () => {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  usePageTitle(t.titleTeam);
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a] font-sans selection:bg-black selection:text-white">
       <SiteHeader />
@@ -21,7 +24,9 @@ const Team = () => {
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-12 mb-24">
-            {team.map((member) => (
+            {team.map((raw) => {
+              const member = localizeTeamMember(raw, lang);
+              return (
               <div key={member.name} className="group cursor-pointer">
                 <div className="relative overflow-hidden mb-6 aspect-[3/4]">
                   <img
@@ -40,7 +45,8 @@ const Team = () => {
                   {member.bio}
                 </p>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="max-w-2xl mx-auto text-center border-t border-gray-200 pt-16">

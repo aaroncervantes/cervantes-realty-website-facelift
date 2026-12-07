@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { formatCurrency } from "@/lib/mortgage";
+import { fill, useLang } from "@/lib/i18n";
 
 const COST_PERCENT = 5.5;
 
 export function SellerNet() {
+  const { t } = useLang();
   const [price, setPrice] = useState(750000);
   const costs = price * (COST_PERCENT / 100);
   const net = Math.max(0, price - costs);
@@ -11,14 +13,12 @@ export function SellerNet() {
   return (
     <div className="border border-gray-200 bg-white p-8 md:p-10">
       <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-2">
-        Rough seller net
+        {t.sellerNetEyebrow}
       </p>
-      <h3 className="font-serif text-2xl md:text-3xl mb-6">
-        What might you walk away with?
-      </h3>
+      <h3 className="font-serif text-2xl md:text-3xl mb-6">{t.sellerNetTitle}</h3>
       <label className="block mb-6">
         <span className="text-[11px] uppercase tracking-wider text-gray-400 font-medium">
-          Expected list price
+          {t.sellerNetListPrice}
         </span>
         <input
           type="range"
@@ -34,13 +34,13 @@ export function SellerNet() {
       <dl className="grid grid-cols-2 gap-4 text-sm mb-4">
         <div>
           <dt className="text-[11px] uppercase tracking-wider text-gray-400">
-            Est. costs (~{COST_PERCENT}%)
+            {fill(t.sellerNetCosts, { pct: COST_PERCENT })}
           </dt>
           <dd className="font-semibold mt-0.5">{formatCurrency(costs)}</dd>
         </div>
         <div>
           <dt className="text-[11px] uppercase tracking-wider text-gray-400">
-            Rough net
+            {t.sellerNetRough}
           </dt>
           <dd className="font-serif text-2xl font-medium mt-0.5 text-[#1a1a1a]">
             {formatCurrency(net)}
@@ -48,8 +48,7 @@ export function SellerNet() {
         </div>
       </dl>
       <p className="text-[11px] text-gray-400 leading-relaxed">
-        Ballpark only — commissions, concessions, repairs, and prorations vary.
-        Concierge runs your real net before you list.
+        {t.sellerNetNote}
       </p>
     </div>
   );

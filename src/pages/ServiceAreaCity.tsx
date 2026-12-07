@@ -37,12 +37,14 @@ const ServiceAreaCity = () => {
   }, [slug]);
 
   const name = city?.properties.name || "City";
-  usePageTitle(city ? `${name} real estate` : "Service area");
+  usePageTitle(
+    city ? fill(t.titleCityRealEstate, { city: name }) : t.titleServiceArea,
+  );
 
   if (city === undefined) {
     return (
       <div className="min-h-screen bg-[#f7f5f2] flex items-center justify-center text-sm text-gray-500">
-        Loading…
+        {t.listingLoading}
       </div>
     );
   }
@@ -50,9 +52,9 @@ const ServiceAreaCity = () => {
   if (!city) {
     return (
       <div className="min-h-screen bg-[#f7f5f2] flex items-center justify-center text-sm text-gray-500">
-        City not found.{" "}
+        {t.marketNotFound}{" "}
         <Link to="/service-areas" className="underline ml-2">
-          Back to service areas
+          {t.svcCityBack}
         </Link>
       </div>
     );

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Listing } from "@/data/listings";
 import { buyTypeform } from "@/lib/typeform";
+import { useLang } from "@/lib/i18n";
 
 export function ListingNav({
   listing,
@@ -9,11 +10,12 @@ export function ListingNav({
   listing: Listing;
   isClosed: boolean;
 }) {
+  const { t } = useLang();
   const [active, setActive] = useState("overview");
   const tabs = [
-    { key: "overview", label: "Overview" },
-    { key: "features", label: "Features & Amenities" },
-    { key: "location", label: "Location" },
+    { key: "overview", label: t.tabOverview },
+    { key: "features", label: t.tabFeatures },
+    { key: "location", label: t.tabLocation },
   ];
 
   const go = (key: string) => {
@@ -48,7 +50,7 @@ export function ListingNav({
                 href={`mailto:${listing.agent.email}`}
                 className="text-[#1a1a1a] px-4 py-2.5 rounded text-xs font-semibold uppercase tracking-wider border border-gray-300 hover:bg-gray-50 transition-colors"
               >
-                Ask Aaron
+                {t.askAaron}
               </a>
               <a
                 href={buyTypeform("listing")}
@@ -56,7 +58,7 @@ export function ListingNav({
                 rel="noopener noreferrer"
                 className="bg-[#c9a84c] text-white px-5 py-2.5 rounded text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity"
               >
-                Get a home like this
+                {t.getHomeLikeThis}
               </a>
             </>
           ) : (
@@ -65,13 +67,13 @@ export function ListingNav({
                 href="#schedule-tour"
                 className="bg-[#1a1a1a] text-white px-5 py-2.5 rounded text-xs font-semibold uppercase tracking-wider hover:bg-black/80 transition-colors"
               >
-                Get in Touch
+                {t.getInTouch}
               </a>
               <a
                 href="#schedule-tour"
                 className="bg-[#c9a84c] text-white px-5 py-2.5 rounded text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity"
               >
-                Schedule a Tour
+                {t.scheduleATour}
               </a>
             </>
           )}

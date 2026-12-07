@@ -1,4 +1,6 @@
 import type { Listing } from "@/data/listings";
+import type { Strings } from "@/lib/i18n";
+import { fill } from "@/lib/i18n";
 
 export interface DecisionNote {
   label: string;
@@ -6,14 +8,19 @@ export interface DecisionNote {
 }
 
 /** Build buyer notes only from verified listing fields — never invent facts. */
-export function buildDecisionNotes(listing: Listing): DecisionNote[] {
+export function buildDecisionNotes(
+  listing: Listing,
+  t: Strings,
+): DecisionNote[] {
   const notes: DecisionNote[] = [];
   const { features, overview, type } = listing;
 
   if (features.details.neighborhood) {
     notes.push({
-      label: "Neighborhood context",
-      body: `Located in ${features.details.neighborhood}. Confirm schools, noise, and street feel on your tour — listing data doesn’t replace a walk of the block.`,
+      label: t.dnNeighborhood,
+      body: fill(t.dnNeighborhoodBody, {
+        neighborhood: features.details.neighborhood,
+      }),
     });
   }
 
@@ -22,29 +29,34 @@ export function buildDecisionNotes(listing: Listing): DecisionNote[] {
       ? ` · ${features.exterior.stories}`
       : "";
     notes.push({
-      label: "Layout & architecture",
-      body: `${features.details.architectureStyle}${stories}. Note flow between living spaces and whether the plan fits how you actually live.`,
+      label: t.dnLayout,
+      body: fill(t.dnLayoutBody, {
+        style: features.details.architectureStyle,
+        stories,
+      }),
     });
   }
 
   if (features.exterior.garageSpaces) {
     notes.push({
-      label: "Parking",
-      body: `${features.exterior.garageSpaces}. Verify driveway depth, street parking rules, and any HOA vehicle restrictions during your tour.`,
+      label: t.dnParking,
+      body: fill(t.dnParkingBody, { value: features.exterior.garageSpaces }),
     });
   }
 
   if (features.exterior.airConditioning) {
     notes.push({
-      label: "Climate systems",
-      body: `${features.exterior.airConditioning}. Ask age/service history at inspection — listing descriptions rarely include remaining useful life.`,
+      label: t.dnClimate,
+      body: fill(t.dnClimateBody, {
+        value: features.exterior.airConditioning,
+      }),
     });
   }
 
   if (features.exterior.roof) {
     notes.push({
-      label: "Roof",
-      body: `${features.exterior.roof}. Roof age and remaining life should be confirmed by inspection, not assumed from the listing text.`,
+      label: t.dnRoof,
+      body: fill(t.dnRoofBody, { value: features.exterior.roof }),
     });
   }
 
@@ -56,28 +68,32 @@ export function buildDecisionNotes(listing: Listing): DecisionNote[] {
     .join(" · ");
   if (featureBits) {
     notes.push({
-      label: "Features worth seeing in person",
-      body: `${featureBits}. Photos compress scale — prioritize these on the walkthrough.`,
+      label: t.dnFeatures,
+      body: fill(t.dnFeaturesBody, { value: featureBits }),
     });
   }
 
   if (type || overview.propertyType) {
     notes.push({
-      label: "Property type",
-      body: `${overview.propertyType || type}. Confirm HOA, CC&Rs, and any special assessments with escrow/title if applicable — not always stated on the public listing.`,
+      label: t.dnPropertyType,
+      body: fill(t.dnPropertyTypeBody, {
+        value: overview.propertyType || type,
+      }),
     });
   }
 
   if (features.details.viewDescription) {
     notes.push({
-      label: "View / outlook",
-      body: `${features.details.viewDescription}. Views change with season, neighbors, and future construction — verify from the rooms that matter to you.`,
+      label: t.dnView,
+      body: fill(t.dnViewBody, {
+        value: features.details.viewDescription,
+      }),
     });
   }
 
   notes.push({
-    label: "Taxes & ongoing costs",
-    body: "Property tax, possible supplemental tax after purchase, insurance, and utilities aren’t fully knowable from the listing alone. We help you estimate before you write.",
+    label: t.dnTaxes,
+    body: t.dnTaxesBody,
   });
 
   return notes;

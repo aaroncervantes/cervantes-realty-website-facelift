@@ -13,8 +13,8 @@ import {
 } from "@/components/ui/accordion";
 
 const Buy = () => {
-  usePageTitle("Buy guide");
   const { t } = useLang();
+  usePageTitle(t.titleBuy);
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a]">
       <SiteHeader />

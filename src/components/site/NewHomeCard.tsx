@@ -3,22 +3,24 @@ import type { NewHome } from "@/data/newHomes";
 import { HomeSpecsRow } from "@/components/site/HomeSpecsRow";
 import { formatCurrency } from "@/lib/mortgage";
 import { useLang } from "@/lib/i18n";
+import { localizeNewHome } from "@/data/publicCopy";
 
 export function NewHomeCard({ home }: { home: NewHome }) {
-  const { t } = useLang();
-  const priceLine = home.priceLabel
-    ? home.priceLabel
-    : `${t.fromPrice} ${formatCurrency(home.fromPrice)}`;
-  const hasPhoto = Boolean(home.image);
+  const { t, lang } = useLang();
+  const localized = localizeNewHome(home, lang);
+  const priceLine = localized.priceLabel
+    ? localized.priceLabel
+    : `${t.fromPrice} ${formatCurrency(localized.fromPrice)}`;
+  const hasPhoto = Boolean(localized.image);
 
   return (
-    <Link to={`/new-homes/${home.slug}`} className="block group">
+    <Link to={`/new-homes/${localized.slug}`} className="block group">
       <article className="overflow-hidden border border-gray-200 bg-white hover:border-[#c9a84c]/60 transition-colors">
         <div className="relative aspect-[4/3] overflow-hidden bg-[#ebe6df]">
           {hasPhoto ? (
             <img
-              src={home.image}
-              alt={home.title}
+              src={localized.image}
+              alt={localized.title}
               className="w-full h-full object-cover cr-card-img"
               loading="lazy"
             />
@@ -40,15 +42,15 @@ export function NewHomeCard({ home }: { home: NewHome }) {
         </div>
         <div className="p-5">
           <h3 className="text-xl font-serif font-medium text-[#1a1a1a] group-hover:text-[#c9a84c] transition-colors mb-2">
-            {home.title}
+            {localized.title}
           </h3>
           <p className="font-serif text-lg font-medium tracking-tight tabular-nums text-[#1a1a1a]">
             {priceLine}
           </p>
           <HomeSpecsRow
-            beds={home.beds}
-            baths={home.baths}
-            sqft={home.sqft}
+            beds={localized.beds}
+            baths={localized.baths}
+            sqft={localized.sqft}
             size="card"
             className="mt-2"
           />

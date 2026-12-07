@@ -201,7 +201,7 @@ export function SiteFooter({ showLicense = true }: { showLicense?: boolean }) {
                   to="/admin"
                   className="hover:opacity-60 transition-opacity uppercase tracking-wider text-gray-300"
                 >
-                  Admin
+                  {t.footerAdmin}
                 </Link>
               </li>
             </ul>

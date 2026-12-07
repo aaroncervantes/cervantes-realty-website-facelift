@@ -6,8 +6,8 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang } from "@/lib/i18n";
 
 const Calculator = () => {
-  usePageTitle("Mortgage calculator");
   const { t } = useLang();
+  usePageTitle(t.titleCalculator);
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a]">
       <SiteHeader />
