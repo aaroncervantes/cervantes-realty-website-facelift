@@ -580,6 +580,25 @@ export type Strings = {
   badgeRepingSeller: string;
   downWord: string;
 
+  mapLoadsAsYouScroll: string;
+  unincorporatedCounty: string;
+  openGuide: string;
+  tapACity: string;
+  pickACity: string;
+  citiesOnTheMap: string;
+  noCityOnMap: string;
+  openCityGuide: string;
+  mapCreditSuffix: string;
+  listingInquirySubject: string;
+  listingInquiryBody: string;
+  listingInquiryBodySold: string;
+  defaultDocTitle: string;
+  defaultMetaDesc: string;
+
+  mapZoom: string;
+  zoomIn: string;
+  zoomOut: string;
+
   // Collaboration mark
   exclusiveCollab: string;
 };
@@ -1340,6 +1359,27 @@ const STRINGS: Record<Lang, Strings> = {
     badgeRepingBuyer: "Representing Buyer",
     badgeRepingSeller: "Representing Seller",
     downWord: "down",
+
+    mapLoadsAsYouScroll: "Map loads as you scroll",
+    unincorporatedCounty: "Unincorporated {county}",
+    openGuide: "Open guide",
+    tapACity: "Tap a city",
+    pickACity: "Pick a city",
+    citiesOnTheMap: "cities on the map",
+    noCityOnMap: "No city by that name on the map.",
+    openCityGuide: "Open the {name} guide",
+    mapCreditSuffix: "Map: OpenFreeMap © OpenMapTiles, OpenStreetMap",
+    listingInquirySubject: "Listing inquiry: {address}",
+    listingInquiryBody: "Hi Aaron, I'm looking at {address}.",
+    listingInquiryBodySold:
+      "Hi Aaron, I'm looking at {address} (sold — want something similar).",
+    defaultDocTitle: "Find Your Home in the World",
+    defaultMetaDesc:
+      "Cervantes Realty × SoCal’s New Homes — enclosed resale you can tour, new construction to study, Concierge for sellers.",
+
+    mapZoom: "Map zoom",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
 
     exclusiveCollab: "An exclusive collaboration",
   },
@@ -2103,6 +2143,27 @@ const STRINGS: Record<Lang, Strings> = {
     badgeRepingBuyer: "Representando al comprador",
     badgeRepingSeller: "Representando al vendedor",
     downWord: "enganche",
+
+    mapLoadsAsYouScroll: "El mapa carga al hacer scroll",
+    unincorporatedCounty: "No incorporado · {county}",
+    openGuide: "Abrir guía",
+    tapACity: "Toca una ciudad",
+    pickACity: "Elige una ciudad",
+    citiesOnTheMap: "ciudades en el mapa",
+    noCityOnMap: "No hay una ciudad con ese nombre en el mapa.",
+    openCityGuide: "Abrir la guía de {name}",
+    mapCreditSuffix: "Mapa: OpenFreeMap © OpenMapTiles, OpenStreetMap",
+    listingInquirySubject: "Consulta de listado: {address}",
+    listingInquiryBody: "Hola Aaron, estoy viendo {address}.",
+    listingInquiryBodySold:
+      "Hola Aaron, estoy viendo {address} (vendida — busco algo similar).",
+    defaultDocTitle: "Encuentra tu hogar en el mundo",
+    defaultMetaDesc:
+      "Cervantes Realty × SoCal’s New Homes — reventa cerrada para recorrer, obra nueva para estudiar, Concierge para vendedores.",
+
+    mapZoom: "Zoom del mapa",
+    zoomIn: "Acercar",
+    zoomOut: "Alejar",
 
     exclusiveCollab: "Una colaboración exclusiva",
   },

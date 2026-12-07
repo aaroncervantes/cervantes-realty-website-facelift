@@ -9,7 +9,7 @@ import {
   type ServiceAreaCollection,
   type ServiceAreaFeature,
 } from "@/lib/serviceAreas";
-import { useLang } from "@/lib/i18n";
+import { fill, useLang } from "@/lib/i18n";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 
@@ -626,11 +626,11 @@ export function ServiceAreaMap({
         aria-label={t.mapAriaLabel}
       >
         <div ref={mapHost} className="svc-canvas" />
-        <div className="svc-ctrl" role="group" aria-label="Map zoom">
+        <div className="svc-ctrl" role="group" aria-label={t.mapZoom}>
           <button
             type="button"
             className="svc-btn"
-            aria-label="Zoom in"
+            aria-label={t.zoomIn}
             onClick={() => zoom("in")}
           >
             +
@@ -638,7 +638,7 @@ export function ServiceAreaMap({
           <button
             type="button"
             className="svc-btn"
-            aria-label="Zoom out"
+            aria-label={t.zoomOut}
             onClick={() => zoom("out")}
           >
             −
@@ -671,7 +671,7 @@ export function ServiceAreaMap({
           <Link
             to={active.properties.url}
             className="svc-card"
-            aria-label={`Open the ${active.properties.name} guide`}
+            aria-label={fill(t.openCityGuide, { name: active.properties.name })}
           >
             <span
               className="svc-card-swatch"
@@ -682,7 +682,9 @@ export function ServiceAreaMap({
               <span className="svc-card-meta">
                 {[
                   active.properties.kind === "cdp"
-                    ? `Unincorporated ${active.properties.county}`
+                    ? fill(t.unincorporatedCounty, {
+                        county: active.properties.county,
+                      })
                     : active.properties.county,
                   active.properties.value,
                 ]
@@ -691,18 +693,18 @@ export function ServiceAreaMap({
               </span>
             </span>
             <span className="svc-card-go">
-              Open guide <i aria-hidden="true">→</i>
+              {t.openGuide} <i aria-hidden="true">→</i>
             </span>
           </Link>
         ) : (
           <div className="svc-hint">
-            {touchRef.current ? "Tap a city" : "Pick a city"}
+            {touchRef.current ? t.tapACity : t.pickACity}
           </div>
         )}
 
         {credit && (
           <div className="svc-credit">
-            {credit} · Map: OpenFreeMap © OpenMapTiles, OpenStreetMap
+            {credit} · {t.mapCreditSuffix}
           </div>
         )}
       </div>
@@ -710,7 +712,7 @@ export function ServiceAreaMap({
       <aside className="svc-side" aria-label={t.citiesOnMap}>
         <div className="svc-side-head">
           <div className="svc-side-title">
-            <span>{sorted.length || "—"}</span> cities on the map
+            <span>{sorted.length || "—"}</span> {t.citiesOnTheMap}
           </div>
           <input
             type="search"
@@ -746,7 +748,7 @@ export function ServiceAreaMap({
           ))}
         </div>
         {filtered.length === 0 && (
-          <div className="svc-side-empty">No city by that name on the map.</div>
+          <div className="svc-side-empty">{t.noCityOnMap}</div>
         )}
       </aside>
     </div>

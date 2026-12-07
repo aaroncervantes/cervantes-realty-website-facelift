@@ -60,8 +60,11 @@ export function MobileListingBar({
       <div className="flex gap-2 shrink-0">
         <a
           href={agentEmailLink(
-            `Listing inquiry: ${listing.address}`,
-            `Hi Aaron, I'm looking at ${listing.address}${isClosed ? " (sold — want something similar)" : ""}.`,
+            fill(t.listingInquirySubject, { address: listing.address }),
+            fill(
+              isClosed ? t.listingInquiryBodySold : t.listingInquiryBody,
+              { address: listing.address },
+            ),
           )}
           className="border border-gray-300 px-3 py-3 text-[10px] font-bold uppercase tracking-wider"
         >
