@@ -4,18 +4,22 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { getStory } from "@/data/stories";
 import { buyTypeform } from "@/lib/typeform";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useLang } from "@/lib/i18n";
+import { localizeStory } from "@/data/publicCopy";
 
 const Story = () => {
   const { slug } = useParams();
-  const story = slug ? getStory(slug) : undefined;
-  usePageTitle(story ? story.title : "Case study");
+  const { t, lang } = useLang();
+  const raw = slug ? getStory(slug) : undefined;
+  const story = raw ? localizeStory(raw, lang) : undefined;
+  usePageTitle(story ? story.title : t.titleCaseStudy);
 
   if (!story) {
     return (
       <div className="min-h-screen bg-[#f7f5f2] flex items-center justify-center text-sm text-gray-500">
-        Story not found.{" "}
+        {t.storyNotFound}{" "}
         <Link to="/homes" className="underline ml-2">
-          Browse homes
+          {t.browseHomesLink}
         </Link>
       </div>
     );
@@ -27,7 +31,7 @@ const Story = () => {
       <article className="py-16 md:py-24">
         <div className="container mx-auto px-6 max-w-3xl">
           <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-2">
-            Case study · {story.area}
+            {t.caseStudyEyebrow} · {story.area}
           </p>
           <h1 className="font-serif text-4xl md:text-6xl mb-3">{story.title}</h1>
           <p className="text-gray-600 font-serif italic text-lg mb-2">
@@ -54,7 +58,7 @@ const Story = () => {
             rel="noopener noreferrer"
             className="inline-block bg-[#1a1a1a] text-white px-8 py-4 text-sm font-semibold uppercase tracking-wider hover:bg-[#c9a84c]"
           >
-            Get a home like this
+            {t.getHomeLikeThis}
           </a>
         </div>
       </article>

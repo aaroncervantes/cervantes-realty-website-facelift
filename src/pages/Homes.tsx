@@ -16,8 +16,8 @@ import { useLang } from "@/lib/i18n";
 type Filter = "all" | "active" | "closed";
 
 const Homes = () => {
-  usePageTitle("Homes — Active & recently closed");
   const { t } = useLang();
+  usePageTitle(t.titleHomes);
   const { data, isLoading } = usePublicListings();
   const [filter, setFilter] = useState<Filter>("all");
   const listings = data || [];

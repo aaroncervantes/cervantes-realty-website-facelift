@@ -15,8 +15,8 @@ import {
 } from "@/components/ui/accordion";
 
 const Sell = () => {
-  usePageTitle("Sell with Concierge");
   const { t } = useLang();
+  usePageTitle(t.titleSell);
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a]">
       <SiteHeader />

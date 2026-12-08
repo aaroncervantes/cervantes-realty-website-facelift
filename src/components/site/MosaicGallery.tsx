@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useLang } from "@/lib/i18n";
 
 const PREVIEW_COUNT = 5; // hero + 4 side thumbs
 
@@ -19,8 +20,10 @@ export function MosaicGallery({
   title,
   overlays,
   statusChip,
-  viewAllLabel = "View all photos",
+  viewAllLabel,
 }: MosaicGalleryProps) {
+  const { t } = useLang();
+  const resolvedViewAll = viewAllLabel ?? t.viewAllPhotos;
   const slides = useMemo(
     () => rawSlides.filter(Boolean),
     [rawSlides],
@@ -131,7 +134,7 @@ export function MosaicGallery({
               onClick={() => openAt(0)}
               className="text-xs font-semibold uppercase tracking-wider text-white/80 hover:text-white"
             >
-              {viewAllLabel} · {slides.length} →
+              {resolvedViewAll} · {slides.length} →
             </button>
           </div>
         )}
@@ -142,7 +145,7 @@ export function MosaicGallery({
           className="fixed inset-0 z-[100] bg-black/95 flex flex-col"
           role="dialog"
           aria-modal="true"
-          aria-label="Photo gallery"
+          aria-label={t.photoGallery}
         >
           <div className="flex items-center justify-between px-4 py-3 text-white shrink-0">
             <p className="text-sm font-medium truncate pr-4">{title}</p>
@@ -154,7 +157,7 @@ export function MosaicGallery({
                 type="button"
                 onClick={() => setLightboxOpen(false)}
                 className="p-2 hover:bg-white/10 rounded-full"
-                aria-label="Close gallery"
+                aria-label={t.closeGallery}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -172,7 +175,7 @@ export function MosaicGallery({
                     )
                   }
                   className="absolute left-3 md:left-6 z-10 w-11 h-11 rounded-full bg-white/90 text-black flex items-center justify-center"
-                  aria-label="Previous photo"
+                  aria-label={t.previousPhoto}
                 >
                   <ChevronLeft className="w-6 h-6" />
                 </button>
@@ -182,7 +185,7 @@ export function MosaicGallery({
                     setLightboxIndex((i) => (i + 1) % slides.length)
                   }
                   className="absolute right-3 md:right-6 z-10 w-11 h-11 rounded-full bg-white/90 text-black flex items-center justify-center"
-                  aria-label="Next photo"
+                  aria-label={t.nextPhoto}
                 >
                   <ChevronRight className="w-6 h-6" />
                 </button>

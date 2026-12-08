@@ -2,12 +2,13 @@ import { Link } from "react-router-dom";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { MARKETS } from "@/data/markets";
+import { localizeMarket } from "@/data/publicCopy";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang } from "@/lib/i18n";
 
 const Markets = () => {
-  usePageTitle("Markets we know");
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  usePageTitle(t.titleMarkets);
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a]">
       <SiteHeader />
@@ -21,7 +22,9 @@ const Markets = () => {
           </h1>
           <p className="text-gray-600 max-w-2xl mb-12">{t.marketsLead}</p>
           <div className="grid sm:grid-cols-2 gap-6">
-            {MARKETS.map((m) => (
+            {MARKETS.map((raw) => {
+              const m = localizeMarket(raw, lang);
+              return (
               <Link
                 key={m.slug}
                 to={`/markets/${m.slug}`}
@@ -44,7 +47,8 @@ const Markets = () => {
                   <p className="text-sm text-gray-600">{m.median}</p>
                 </div>
               </Link>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

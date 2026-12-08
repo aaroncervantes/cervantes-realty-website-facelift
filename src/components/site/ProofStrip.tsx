@@ -1,11 +1,9 @@
 import { Link } from "react-router-dom";
 import { Home } from "lucide-react";
-import {
-  DEFAULT_RATE,
-  RATE_UPDATED_LABEL,
-} from "@/lib/mortgage";
+import { DEFAULT_RATE } from "@/lib/mortgage";
 import { useLang, fill } from "@/lib/i18n";
 import { REPLY_HOURS, agentEmailLink } from "@/lib/site";
+import { proofQuotes } from "@/data/publicCopy";
 
 const QUOTES = [
   {
@@ -23,11 +21,9 @@ const QUOTES = [
 ];
 
 export function ProofStrip() {
-  const { t } = useLang();
-  const weeklyEmail = agentEmailLink(
-    "Weekly mortgage rate updates",
-    "Hi Aaron, please email me weekly mortgage rate updates.",
-  );
+  const { t, lang } = useLang();
+  const quotes = proofQuotes(lang, QUOTES);
+  const weeklyEmail = agentEmailLink(t.weeklyRateSubject, t.weeklyRateBody);
 
   return (
     <section className="py-20 md:py-24 bg-[#f7f5f2]">
@@ -36,7 +32,7 @@ export function ProofStrip() {
           {t.proofEyebrow}
         </p>
         <div className="grid md:grid-cols-3 gap-10 md:gap-8 mb-12">
-          {QUOTES.map((q) => (
+          {quotes.map((q) => (
             <blockquote key={q.author}>
               <p className="font-serif italic text-lg text-[#1a1a1a] leading-relaxed mb-4">
                 “{q.text}”
@@ -76,7 +72,7 @@ export function ProofStrip() {
             </div>
 
             <p className="mt-2 text-xs text-gray-500">
-              {fill(t.rateMetaLine, { date: RATE_UPDATED_LABEL })}
+              {fill(t.rateMetaLine, { date: t.rateUpdatedDate })}
             </p>
           </div>
 

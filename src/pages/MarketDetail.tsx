@@ -4,15 +4,17 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { MortgageCalculator } from "@/components/site/MortgageCalculator";
 import { getCityTaxRatePercent } from "@/lib/communityCosts";
 import { getMarket } from "@/data/markets";
+import { localizeMarket } from "@/data/publicCopy";
 import { buyTypeform } from "@/lib/typeform";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang, fill } from "@/lib/i18n";
 
 const MarketDetail = () => {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { slug } = useParams();
-  const market = slug ? getMarket(slug) : undefined;
-  usePageTitle(market ? market.name : "Market");
+  const rawMarket = slug ? getMarket(slug) : undefined;
+  const market = rawMarket ? localizeMarket(rawMarket, lang) : undefined;
+  usePageTitle(market ? market.name : t.titleMarket);
 
   if (!market) {
     return (

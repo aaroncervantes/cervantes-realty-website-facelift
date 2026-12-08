@@ -13,8 +13,8 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang } from "@/lib/i18n";
 
 const Contact = () => {
-  usePageTitle("Contact");
   const { t } = useLang();
+  usePageTitle(t.titleContact);
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a] font-sans selection:bg-black selection:text-white flex flex-col">
       <SiteHeader darkTrigger />
@@ -82,7 +82,7 @@ const Contact = () => {
                 href={`mailto:${AGENT_EMAIL}`}
                 className="underline hover:text-[#c9a84c] text-center"
               >
-                Email {AGENT_EMAIL}
+                {t.emailPrefix} {AGENT_EMAIL}
               </a>
               {CALENDLY_URL ? (
                 <a
@@ -91,7 +91,7 @@ const Contact = () => {
                   rel="noopener noreferrer"
                   className="underline hover:text-[#c9a84c] text-center"
                 >
-                  15-min clarity call
+                  {t.clarityCall}
                 </a>
               ) : null}
             </div>

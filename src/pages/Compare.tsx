@@ -3,9 +3,11 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { NewVsResaleCompare } from "@/components/site/NewVsResaleCompare";
 import { NewHomesQuestionnaireIntegration } from "@/components/site/NewHomesQuestionnaireIntegration";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { useLang } from "@/lib/i18n";
 
 const Compare = () => {
-  usePageTitle("New construction vs resale");
+  const { t } = useLang();
+  usePageTitle(t.titleCompare);
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a]">
       <SiteHeader />

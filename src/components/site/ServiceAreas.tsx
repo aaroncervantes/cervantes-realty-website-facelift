@@ -9,11 +9,11 @@ const ServiceAreaMap = lazy(() =>
   })),
 );
 
-function MapSkeleton() {
+function MapSkeleton({ label }: { label: string }) {
   return (
     <div className="svc-wrap" aria-hidden>
       <div className="svc-map svc-map-main svc-map-skeleton">
-        <p className="svc-skeleton-label">Map loads as you scroll</p>
+        <p className="svc-skeleton-label">{label}</p>
       </div>
       <aside className="svc-side svc-side-skeleton" />
     </div>
@@ -40,9 +40,9 @@ export function ServiceAreas() {
 
       <WhenVisible
         rootMargin="500px 0px"
-        fallback={<MapSkeleton />}
+        fallback={<MapSkeleton label={t.mapLoadsAsYouScroll} />}
       >
-        <Suspense fallback={<MapSkeleton />}>
+        <Suspense fallback={<MapSkeleton label={t.mapLoadsAsYouScroll} />}>
           <ServiceAreaMap mode="home" />
         </Suspense>
       </WhenVisible>

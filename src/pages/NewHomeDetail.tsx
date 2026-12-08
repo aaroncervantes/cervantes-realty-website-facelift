@@ -15,6 +15,7 @@ import {
 } from "@/lib/mortgage";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang } from "@/lib/i18n";
+import { localizeNewHome } from "@/data/publicCopy";
 import { snhQuestionnaire } from "@/lib/site";
 
 function Snap({ label, value }: { label: string; value: string }) {
@@ -32,9 +33,10 @@ function Snap({ label, value }: { label: string; value: string }) {
 
 const NewHomeDetail = () => {
   const { slug } = useParams();
-  const { t } = useLang();
-  const { data: home, isLoading } = useShowcaseDetail(slug);
-  usePageTitle(home ? home.title : "Showcase");
+  const { t, lang } = useLang();
+  const { data: rawHome, isLoading } = useShowcaseDetail(slug);
+  const home = rawHome ? localizeNewHome(rawHome, lang) : undefined;
+  usePageTitle(home ? home.title : t.titleShowcase);
 
   if (isLoading) {
     return (

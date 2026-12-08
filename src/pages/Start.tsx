@@ -4,6 +4,7 @@ import {
   snhQuestionnaire,
   type SnhSource,
 } from "@/lib/site";
+import { useLang } from "@/lib/i18n";
 
 const ALLOWED: SnhSource[] = [
   "new-homes",
@@ -19,6 +20,7 @@ const ALLOWED: SnhSource[] = [
  * Default source=ig; override with ?source=
  */
 export default function Start() {
+  const { t } = useLang();
   const [params] = useSearchParams();
   const raw = (params.get("source") || "ig").toLowerCase();
   const source = (ALLOWED.includes(raw as SnhSource)
@@ -33,9 +35,9 @@ export default function Start() {
   return (
     <div className="min-h-screen bg-[#f7f5f2] flex items-center justify-center px-6">
       <p className="font-serif text-lg text-[#1a1a1a]">
-        Opening SoCal’s New Homes…
+        {t.openingSnh}
         <a href={href} className="block mt-4 text-sm text-[#c9a84c] underline">
-          Continue
+          {t.continueLabel}
         </a>
       </p>
     </div>

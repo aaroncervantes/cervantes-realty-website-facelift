@@ -1,28 +1,31 @@
 import { useMemo } from "react";
 import type { Listing } from "@/data/listings";
 import { MosaicGallery } from "@/components/site/MosaicGallery";
-
-function statusLabel(status: string): string {
-  if (/closed|sold/i.test(status)) return "Sold";
-  if (/pending/i.test(status)) return "Pending";
-  return "For Sale";
-}
+import { useLang } from "@/lib/i18n";
 
 export function ListingGallery({ listing }: { listing: Listing }) {
+  const { t } = useLang();
   const slides = useMemo(() => {
     const g = listing.gallery?.filter(Boolean) ?? [];
     if (g.length) return g;
     return listing.image ? [listing.image] : [];
   }, [listing.gallery, listing.image]);
 
+  const statusChipLabel = /closed|sold/i.test(listing.status)
+    ? t.gallerySold
+    : /pending/i.test(listing.status)
+      ? t.galleryPending
+      : t.galleryForSale;
+
   return (
     <MosaicGallery
       slides={slides}
       title={listing.address}
+      viewAllLabel={t.viewAllPhotos}
       overlays={
         <>
           <span className="bg-white text-[#1a1a1a] text-[11px] font-semibold tracking-wide px-3 py-1.5 rounded-full">
-            Cervantes Signature
+            {t.cervantesSignature}
           </span>
           {listing.badges.slice(0, 2).map((badge) => (
             <span
@@ -36,7 +39,7 @@ export function ListingGallery({ listing }: { listing: Listing }) {
       }
       statusChip={
         <span className="bg-[#2563eb] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded">
-          {statusLabel(listing.status)}
+          {statusChipLabel}
         </span>
       }
     />

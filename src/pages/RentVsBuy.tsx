@@ -13,8 +13,8 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang, fill } from "@/lib/i18n";
 
 const RentVsBuy = () => {
-  usePageTitle("Rent vs buy");
   const { t } = useLang();
+  usePageTitle(t.titleRentVsBuy);
   const [rent, setRent] = useState(2800);
   const [price, setPrice] = useState(650000);
   const pay = useMemo(
@@ -72,7 +72,8 @@ const RentVsBuy = () => {
               <p className="mt-2 font-serif text-3xl">{formatCurrency(price)}</p>
               <p className="text-sm text-gray-500 mt-1">
                 {t.estPI} {formatCurrency(pay)}
-                {t.perMonth} · {DEFAULT_DOWN_PERCENT}% down · {DEFAULT_RATE}%
+                {t.perMonth} · {DEFAULT_DOWN_PERCENT}% {t.downWord} ·{" "}
+                {DEFAULT_RATE}%
               </p>
             </label>
           </div>
