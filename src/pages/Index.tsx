@@ -96,7 +96,7 @@ const Index = () => {
 
       <section
         ref={heroRef}
-        className="relative h-[80vh] min-h-[600px] flex items-center justify-center overflow-hidden"
+        className="relative h-[min(88vh,920px)] min-h-[560px] flex items-end md:items-center justify-center overflow-hidden"
       >
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div
@@ -114,21 +114,24 @@ const Index = () => {
               fetchPriority="high"
             />
           </div>
-          <div className="absolute inset-0 bg-black/30 mix-blend-multiply" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/35 to-black/25" />
         </div>
-        <div className="relative z-10 text-center px-4 max-w-4xl">
+        <div className="relative z-10 text-center px-6 pb-16 pt-4 md:pb-0 md:pt-0 max-w-4xl">
           <div
             className={`cr-hero-copy ${heroIn ? "cr-hero-copy-in" : ""}`}
           >
-            <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl text-white font-medium drop-shadow-lg">
-              {t.heroTitle}
+            <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-white font-medium tracking-tight drop-shadow-lg">
+              {t.heroBrand}
             </h1>
-            <p className="mt-6 text-white/90 font-serif italic text-lg md:text-xl">
+            <p className="mt-5 md:mt-6 font-serif text-xl sm:text-2xl md:text-3xl text-white/90">
+              {t.heroTitle}
+            </p>
+            <p className="mt-3 md:mt-4 text-sm md:text-base text-white/80 max-w-xl mx-auto leading-relaxed">
               {t.heroSub}
             </p>
           </div>
           <div
-            className={`mt-10 flex flex-col sm:flex-row gap-4 justify-center cr-hero-cta ${
+            className={`mt-8 md:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center cr-hero-cta ${
               heroIn ? "cr-hero-cta-in" : ""
             }`}
           >
@@ -136,24 +139,24 @@ const Index = () => {
               to="/homes"
               className="bg-white text-black px-8 py-4 text-sm font-semibold hover:bg-gray-100 transition-colors uppercase tracking-wider"
             >
-              {t.heroBrowse}
+              {t.heroEnclosedCta}
             </Link>
             <Link
-              to="/sell"
+              to="/new-homes"
               className="border border-white text-white px-8 py-4 text-sm font-semibold hover:bg-white/10 transition-colors uppercase tracking-wider"
             >
-              {t.heroSell}
+              {t.heroNewCta}
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="py-20 md:py-28 bg-[#f7f5f2]">
+      <section className="pt-12 pb-16 md:pt-16 md:pb-24 bg-[#f7f5f2]">
         <div className="container mx-auto px-6 max-w-6xl">
           <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-3 text-center">
             {t.doorsEyebrow}
           </p>
-          <h2 className="font-serif text-3xl md:text-5xl text-center text-[#1a1a1a] mb-12">
+          <h2 className="font-serif text-2xl md:text-3xl text-center text-[#1a1a1a] mb-8 md:mb-10">
             {t.doorsTitle}
           </h2>
           <div className="grid md:grid-cols-2 gap-6">
@@ -168,9 +171,6 @@ const Index = () => {
                 className="absolute inset-0 w-full h-full object-cover opacity-50 cr-card-img"
               />
               <div className="relative z-10 p-10 md:p-14 flex flex-col justify-end h-full min-h-[280px]">
-                <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-2">
-                  Cervantes Realty
-                </p>
                 <h3 className="font-serif text-3xl md:text-4xl mb-3">
                   {t.enclosedTitle}
                 </h3>
@@ -194,9 +194,6 @@ const Index = () => {
                 <div className="absolute inset-0 bg-gradient-to-br from-[#2a2a2a] to-[#1a1a1a]" />
               )}
               <div className="relative z-10 p-10 md:p-14 flex flex-col justify-end h-full min-h-[280px]">
-                <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-2">
-                  SoCal’s New Homes
-                </p>
                 <h3 className="font-serif text-3xl md:text-4xl mb-3">
                   {t.showcaseTitle}
                 </h3>
