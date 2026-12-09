@@ -621,12 +621,11 @@ const STRINGS: Record<Lang, Strings> = {
     heroExplore: "Explore",
     doorsEyebrow: "Two clear paths",
     doorsTitle: "Our listings, or new construction to explore.",
-    enclosedTitle: "Cervantes Realty listings",
+    enclosedTitle: "Our listings",
     enclosedBody:
-      "Active and recently closed — full address, tours, and clear next steps.",
+      "Active and recently closed — full address and tours.",
     showcaseTitle: "SoCal’s New Homes showcase",
-    showcaseBody:
-      "New construction to browse for inspiration — not Cervantes inventory.",
+    showcaseBody: "New construction to browse for inspiration.",
     buyTitle: "Buying, step by step",
     buyEyebrow: "Buy with Cervantes",
     buyLead:
@@ -1403,12 +1402,11 @@ const STRINGS: Record<Lang, Strings> = {
     heroExplore: "Explorar",
     doorsEyebrow: "Dos caminos claros",
     doorsTitle: "Nuestros listados, u obra nueva para explorar.",
-    enclosedTitle: "Listados de Cervantes Realty",
+    enclosedTitle: "Nuestros listados",
     enclosedBody:
-      "Activas y recién cerradas — dirección completa, tours y siguientes pasos claros.",
+      "Activas y recién cerradas — dirección completa y tours.",
     showcaseTitle: "Escaparate de SoCal’s New Homes",
-    showcaseBody:
-      "Obra nueva para inspirarse — no es inventario de Cervantes.",
+    showcaseBody: "Obra nueva para inspirarse.",
     buyTitle: "Comprar, paso a paso",
     buyEyebrow: "Compra con Cervantes",
     buyLead:
