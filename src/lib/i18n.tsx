@@ -621,7 +621,7 @@ const STRINGS: Record<Lang, Strings> = {
     heroExplore: "Explore",
     doorsEyebrow: "Two clear paths",
     doorsTitle: "Our listings, or new construction to explore.",
-    enclosedTitle: "Cervantes Realty listings",
+    enclosedTitle: "Our listings",
     enclosedBody:
       "Active and recently closed — full address and tours.",
     showcaseTitle: "SoCal’s New Homes showcase",
@@ -1402,7 +1402,7 @@ const STRINGS: Record<Lang, Strings> = {
     heroExplore: "Explorar",
     doorsEyebrow: "Dos caminos claros",
     doorsTitle: "Nuestros listados, u obra nueva para explorar.",
-    enclosedTitle: "Listados de Cervantes Realty",
+    enclosedTitle: "Nuestros listados",
     enclosedBody:
       "Activas y recién cerradas — dirección completa y tours.",
     showcaseTitle: "Escaparate de SoCal’s New Homes",
