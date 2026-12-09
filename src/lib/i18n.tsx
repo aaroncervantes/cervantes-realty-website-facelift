@@ -27,6 +27,7 @@ export type Strings = {
   heroSub: string;
   heroEnclosedCta: string;
   heroNewCta: string;
+  heroExplore: string;
   doorsEyebrow: string;
   doorsTitle: string;
   enclosedTitle: string;
@@ -613,10 +614,11 @@ const STRINGS: Record<Lang, Strings> = {
     navSell: "Sell",
     navContact: "Contact",
     heroBrand: "Cervantes Realty",
-    heroTitle: "Find Your Home in the World",
+    heroTitle: "Find your home.",
     heroSub: "Resale you can tour. New builds to study.",
     heroEnclosedCta: "Enclosed inventory",
     heroNewCta: "New construction",
+    heroExplore: "Explore",
     doorsEyebrow: "Two ways to look",
     doorsTitle: "Pick the path that fits.",
     enclosedTitle: "Enclosed inventory",
@@ -1393,10 +1395,11 @@ const STRINGS: Record<Lang, Strings> = {
     navSell: "Vender",
     navContact: "Contacto",
     heroBrand: "Cervantes Realty",
-    heroTitle: "Encuentra tu hogar en el mundo",
+    heroTitle: "Encuentra tu hogar.",
     heroSub: "Reventa para recorrer. Obra nueva para estudiar.",
     heroEnclosedCta: "Inventario cerrado",
     heroNewCta: "Obra nueva",
+    heroExplore: "Explorar",
     doorsEyebrow: "Dos formas de mirar",
     doorsTitle: "Elige el camino que te conviene.",
     enclosedTitle: "Inventario cerrado",
