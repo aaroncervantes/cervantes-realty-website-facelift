@@ -619,13 +619,14 @@ const STRINGS: Record<Lang, Strings> = {
     heroEnclosedCta: "Enclosed inventory",
     heroNewCta: "New construction",
     heroExplore: "Explore",
-    doorsEyebrow: "Two ways to look",
-    doorsTitle: "Pick the path that fits.",
-    enclosedTitle: "Enclosed inventory",
+    doorsEyebrow: "Two clear paths",
+    doorsTitle: "Our listings, or new construction to explore.",
+    enclosedTitle: "Cervantes Realty listings",
     enclosedBody:
-      "Active & recently closed — full address, tour, real next steps.",
-    showcaseTitle: "New construction showcase",
-    showcaseBody: "Browse-only inspiration — kept vague on purpose.",
+      "Active and recently closed — full address, tours, and clear next steps.",
+    showcaseTitle: "SoCal’s New Homes showcase",
+    showcaseBody:
+      "New construction to browse for inspiration — not Cervantes inventory.",
     buyTitle: "Buying, step by step",
     buyEyebrow: "Buy with Cervantes",
     buyLead:
@@ -1400,14 +1401,14 @@ const STRINGS: Record<Lang, Strings> = {
     heroEnclosedCta: "Inventario cerrado",
     heroNewCta: "Obra nueva",
     heroExplore: "Explorar",
-    doorsEyebrow: "Dos formas de mirar",
-    doorsTitle: "Elige el camino que te conviene.",
-    enclosedTitle: "Inventario cerrado",
+    doorsEyebrow: "Dos caminos claros",
+    doorsTitle: "Nuestros listados, u obra nueva para explorar.",
+    enclosedTitle: "Listados de Cervantes Realty",
     enclosedBody:
-      "Activas y recién cerradas — dirección completa, tour y siguientes pasos.",
-    showcaseTitle: "Escaparate de obra nueva",
+      "Activas y recién cerradas — dirección completa, tours y siguientes pasos claros.",
+    showcaseTitle: "Escaparate de SoCal’s New Homes",
     showcaseBody:
-      "Solo exploración — a propósito general.",
+      "Obra nueva para inspirarse — no es inventario de Cervantes.",
     buyTitle: "Comprar, paso a paso",
     buyEyebrow: "Compra con Cervantes",
     buyLead:
