@@ -101,7 +101,7 @@ const Index = () => {
         <div className="absolute inset-0 z-0 overflow-hidden">
           <div
             ref={mediaRef}
-            className={`absolute inset-[-6%] cr-hero-media ${
+            className={`absolute inset-[-8%] cr-hero-media ${
               reduced
                 ? ""
                 : "animate-[cr-kenburns_28s_ease-in-out_infinite_alternate]"
@@ -110,48 +110,68 @@ const Index = () => {
             <img
               src={HERO_IMAGE}
               alt=""
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-[center_40%]"
               fetchPriority="high"
             />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/35 to-black/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/25 to-black/15" />
         </div>
-        <div className="relative z-10 text-center px-6 pb-16 pt-4 md:pb-0 md:pt-0 max-w-4xl">
-          <div
-            className={`cr-hero-copy ${heroIn ? "cr-hero-copy-in" : ""}`}
+        <div className="relative z-10 text-center px-6 pb-14 pt-4 md:pb-0 md:pt-0 max-w-5xl w-full">
+          <h1
+            className={`font-serif text-6xl sm:text-7xl md:text-8xl lg:text-[6.75rem] text-white font-medium tracking-tight drop-shadow-lg cr-hero-brand ${
+              heroIn ? "cr-hero-brand-in" : ""
+            }`}
           >
-            <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-white font-medium tracking-tight drop-shadow-lg">
-              {t.heroBrand}
-            </h1>
-            <p className="mt-5 md:mt-6 font-serif text-xl sm:text-2xl md:text-3xl text-white/90">
-              {t.heroTitle}
-            </p>
-            <p className="mt-3 md:mt-4 text-sm md:text-base text-white/80 max-w-xl mx-auto leading-relaxed">
-              {t.heroSub}
-            </p>
-          </div>
+            {t.heroBrand}
+          </h1>
+          <p
+            className={`mt-4 md:mt-5 font-serif text-lg sm:text-xl md:text-2xl text-white/90 cr-hero-headline ${
+              heroIn ? "cr-hero-headline-in" : ""
+            }`}
+          >
+            {t.heroTitle}
+          </p>
           <div
-            className={`mt-8 md:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center cr-hero-cta ${
+            className={`mt-8 md:mt-10 flex flex-col sm:flex-row items-center gap-4 sm:gap-8 justify-center cr-hero-cta ${
               heroIn ? "cr-hero-cta-in" : ""
             }`}
           >
             <Link
               to="/homes"
-              className="bg-white text-black px-8 py-4 text-sm font-semibold hover:bg-gray-100 transition-colors uppercase tracking-wider"
+              className="bg-[#c9a84c] text-[#1a1a1a] px-8 py-4 text-sm font-semibold hover:bg-[#d4b65e] transition-colors uppercase tracking-wider"
             >
               {t.heroEnclosedCta}
             </Link>
             <Link
               to="/new-homes"
-              className="border border-white text-white px-8 py-4 text-sm font-semibold hover:bg-white/10 transition-colors uppercase tracking-wider"
+              className="text-sm font-medium uppercase tracking-wider text-white/75 hover:text-white transition-colors underline-offset-4 hover:underline"
             >
               {t.heroNewCta}
             </Link>
           </div>
+          <div
+            className={`mt-8 md:mt-10 flex flex-col items-center gap-4 cr-hero-footer ${
+              heroIn ? "cr-hero-footer-in" : ""
+            }`}
+          >
+            <p className="text-sm md:text-base text-white/75 max-w-xl mx-auto leading-relaxed">
+              {t.heroSub}
+            </p>
+            <a
+              href="#home-doors"
+              className="group inline-flex flex-col items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[#c9a84c] hover:text-[#d4b65e] transition-colors"
+            >
+              <span className="block h-px w-10 bg-[#c9a84c]/80 group-hover:w-14 transition-all" />
+              {t.heroExplore}
+            </a>
+          </div>
         </div>
       </section>
 
-      <section className="pt-12 pb-16 md:pt-16 md:pb-24 bg-[#f7f5f2]">
+      <section
+        id="home-doors"
+        className="pt-12 pb-16 md:pt-16 md:pb-24 bg-[#f7f5f2] scroll-mt-20"
+      >
         <div className="container mx-auto px-6 max-w-6xl">
           <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-3 text-center">
             {t.doorsEyebrow}

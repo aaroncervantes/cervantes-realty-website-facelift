@@ -17,8 +17,9 @@ export const SITE_OG_IMAGE =
   "https://assets.cdn.filesafe.space/yvIB8uaPt79VRC8MA1HI/media/69e6c389571cca8e954ff6a8.png";
 
 /** Homepage dual-door images — distinct assets so brands don’t look identical. */
+/** Bright wide exterior (549 E Rhea) — better full-bleed hero plane than the interior shot. */
 export const HERO_IMAGE =
-  "https://vibe.filesafe.space/1781750305487395093/assets/974bb84d-ee43-4e07-9a17-3177229773d8.png";
+  "https://vibe.filesafe.space/1781750305487395093/attachments/293f82cb-43f7-4ff0-80f5-d18cdf464dab.png";
 export const ENCLOSED_DOOR_IMAGE =
   "https://vibe.filesafe.space/1781750305487395093/attachments/30397204-2352-42bc-a0ce-1d14274c5ef3.webp";
 /** Dual-door SNH panel — blank until CMS has a hero; Index falls back gracefully. */
