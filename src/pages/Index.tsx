@@ -144,7 +144,7 @@ const Index = () => {
             </Link>
             <Link
               to="/new-homes"
-              className="text-sm font-medium uppercase tracking-wider text-white/75 hover:text-white transition-colors underline-offset-4 hover:underline"
+              className="text-sm font-medium uppercase tracking-wider text-white/90 hover:text-white transition-colors underline-offset-4 hover:underline drop-shadow-sm"
             >
               {t.heroNewCta}
             </Link>
