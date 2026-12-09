@@ -22,10 +22,11 @@ export type Strings = {
   navBuy: string;
   navSell: string;
   navContact: string;
+  heroBrand: string;
   heroTitle: string;
   heroSub: string;
-  heroBrowse: string;
-  heroSell: string;
+  heroEnclosedCta: string;
+  heroNewCta: string;
   doorsEyebrow: string;
   doorsTitle: string;
   enclosedTitle: string;
@@ -611,12 +612,13 @@ const STRINGS: Record<Lang, Strings> = {
     navBuy: "Buy",
     navSell: "Sell",
     navContact: "Contact",
+    heroBrand: "Cervantes Realty",
     heroTitle: "Find Your Home in the World",
-    heroSub: "Cervantes Realty × SoCal’s New Homes",
-    heroBrowse: "Browse homes",
-    heroSell: "Sell with Concierge",
+    heroSub: "Resale you can tour. New builds to study.",
+    heroEnclosedCta: "Enclosed inventory",
+    heroNewCta: "New construction",
     doorsEyebrow: "Two ways to look",
-    doorsTitle: "Resale you can tour. New builds to study.",
+    doorsTitle: "Pick the path that fits.",
     enclosedTitle: "Enclosed inventory",
     enclosedBody:
       "Active & recently closed — full address, tour, real next steps.",
@@ -1390,12 +1392,13 @@ const STRINGS: Record<Lang, Strings> = {
     navBuy: "Comprar",
     navSell: "Vender",
     navContact: "Contacto",
+    heroBrand: "Cervantes Realty",
     heroTitle: "Encuentra tu hogar en el mundo",
-    heroSub: "Cervantes Realty × SoCal’s New Homes",
-    heroBrowse: "Ver casas",
-    heroSell: "Vende con Concierge",
+    heroSub: "Reventa para recorrer. Obra nueva para estudiar.",
+    heroEnclosedCta: "Inventario cerrado",
+    heroNewCta: "Obra nueva",
     doorsEyebrow: "Dos formas de mirar",
-    doorsTitle: "Reventa para recorrer. Obra nueva para estudiar.",
+    doorsTitle: "Elige el camino que te conviene.",
     enclosedTitle: "Inventario cerrado",
     enclosedBody:
       "Activas y recién cerradas — dirección completa, tour y siguientes pasos.",
