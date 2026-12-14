@@ -114,18 +114,18 @@ const Index = () => {
               fetchPriority="high"
             />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/25 to-black/15" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/10" />
         </div>
-        <div className="relative z-10 text-center px-6 pb-14 pt-4 md:pb-0 md:pt-0 max-w-5xl w-full">
+        <div className="cr-hero-copy relative z-10 text-center px-6 pb-14 pt-4 md:pb-0 md:pt-0 max-w-5xl w-full">
           <h1
-            className={`font-serif text-6xl sm:text-7xl md:text-8xl lg:text-[6.75rem] text-white font-medium tracking-tight drop-shadow-lg cr-hero-brand ${
+            className={`font-serif text-6xl sm:text-7xl md:text-8xl lg:text-[6.75rem] cr-hero-letter cr-hero-letter-shadow font-medium tracking-tight cr-hero-brand ${
               heroIn ? "cr-hero-brand-in" : ""
             }`}
           >
             {t.heroBrand}
           </h1>
           <p
-            className={`mt-4 md:mt-5 font-serif text-lg sm:text-xl md:text-2xl text-white/90 cr-hero-headline ${
+            className={`mt-4 md:mt-5 font-serif text-lg sm:text-xl md:text-2xl cr-hero-letter cr-hero-letter-shadow cr-hero-headline ${
               heroIn ? "cr-hero-headline-in" : ""
             }`}
           >
@@ -144,7 +144,7 @@ const Index = () => {
             </Link>
             <Link
               to="/new-homes"
-              className="text-sm font-medium uppercase tracking-wider text-white/90 hover:text-white transition-colors underline-offset-4 hover:underline drop-shadow-sm"
+              className="bg-[#f7f5f2] text-[#1a1a1a] px-8 py-4 text-sm font-semibold hover:bg-white transition-colors uppercase tracking-wider"
             >
               {t.heroNewCta}
             </Link>
@@ -154,15 +154,15 @@ const Index = () => {
               heroIn ? "cr-hero-footer-in" : ""
             }`}
           >
-            <p className="text-sm md:text-base text-white/75 max-w-xl mx-auto leading-relaxed">
+            <p className="text-sm md:text-base cr-hero-letter cr-hero-letter-shadow max-w-xl mx-auto leading-relaxed">
               {t.heroSub}
             </p>
             <a
               href="#home-doors"
-              className="group inline-flex flex-col items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[#c9a84c] hover:text-[#d4b65e] transition-colors"
+              className="group inline-flex flex-col items-center gap-2 text-[10px] uppercase tracking-[0.2em] transition-colors"
             >
-              <span className="block h-px w-10 bg-[#c9a84c]/80 group-hover:w-14 transition-all" />
-              {t.heroExplore}
+              <span className="block h-px w-10 bg-[#c9a84c] group-hover:w-14 transition-all" />
+              <span className="cr-hero-gold-label">{t.heroExplore}</span>
             </a>
           </div>
         </div>
