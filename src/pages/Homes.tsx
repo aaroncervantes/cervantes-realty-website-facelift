@@ -110,10 +110,10 @@ const Homes = () => {
             <p className="text-gray-500 text-sm py-8">{t.homesEmptyClosed}</p>
           )}
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-16">
+          <div className="grid items-stretch sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-16">
             {(emptyActives && filter === "active" ? closeds : shown).map(
               (listing, i) => (
-                <StaggerItem key={listing.id} index={i}>
+                <StaggerItem key={listing.id} index={i} className="h-full">
                   <ListingCard listing={listing} />
                 </StaggerItem>
               ),

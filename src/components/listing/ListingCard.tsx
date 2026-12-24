@@ -26,17 +26,23 @@ export function ListingCard({ listing }: { listing: Listing }) {
   const { t } = useLang();
   const closed = isClosedListing(listing);
   const price = parsePrice(listing.price);
+  const showEst = !closed && price > 0;
   const est = calcMortgage({
     price,
     downPayment: (price * DEFAULT_DOWN_PERCENT) / 100,
     ratePercent: DEFAULT_RATE,
     termYears: DEFAULT_TERM_YEARS,
   });
+  const estLine = fill(t.cardEstLine, {
+    amount: formatCurrency(est.monthlyPI),
+    down: DEFAULT_DOWN_PERCENT,
+    rate: DEFAULT_RATE,
+  });
 
   return (
-    <Link to={`/listing/${listing.id}`} className="block group">
-      <article className="overflow-hidden border border-gray-200 bg-white hover:border-[#c9a84c]/60 transition-colors">
-        <div className="relative aspect-[4/3] overflow-hidden">
+    <Link to={`/listing/${listing.id}`} className="flex h-full w-full group">
+      <article className="flex h-full w-full flex-col overflow-hidden border border-gray-200 bg-white hover:border-[#c9a84c]/60 transition-colors">
+        <div className="relative aspect-[4/3] shrink-0 overflow-hidden">
           <img
             src={listing.image}
             alt={listing.address}
@@ -58,19 +64,16 @@ export function ListingCard({ listing }: { listing: Listing }) {
             <span>{listing.photosCount}</span>
           </div>
         </div>
-        <div className="p-5">
+        <div className="flex flex-1 flex-col p-5">
           <h3 className="text-2xl font-bold text-[#1a1a1a] group-hover:text-[#c9a84c] transition-colors mb-1">
             {listing.price}
           </h3>
-          {!closed && price > 0 && (
-            <p className="text-xs text-gray-500 mb-2">
-              {fill(t.cardEstLine, {
-                amount: formatCurrency(est.monthlyPI),
-                down: DEFAULT_DOWN_PERCENT,
-                rate: DEFAULT_RATE,
-              })}
-            </p>
-          )}
+          <p
+            className={`text-xs mb-2 min-h-[1.25rem] ${showEst ? "text-gray-500" : "invisible"}`}
+            aria-hidden={!showEst}
+          >
+            {estLine}
+          </p>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-[#1a1a1a] mb-2">
             <span>
               {listing.beds} {t.beds}
@@ -82,7 +85,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
             <span className="text-gray-300">•</span>
             <span>{listing.sqft}</span>
           </div>
-          <p className="text-sm text-gray-600 truncate">
+          <p className="mt-auto text-sm text-gray-600 break-words">
             {listing.address}
             {listing.cityStateZip ? `, ${listing.cityStateZip}` : ""}
           </p>
