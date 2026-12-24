@@ -22,6 +22,7 @@ import {
   HERO_IMAGE,
   SITE_OG_IMAGE,
   SNH_DOOR_IMAGE,
+  SOLD_HOME_IMAGE,
 } from "@/lib/site";
 
 const Index = () => {
@@ -72,21 +73,33 @@ const Index = () => {
     };
   }, [reduced]);
 
+  const newBuildImage = showcase.find((home) => Boolean(home.image))?.image || "";
+  const soldImage =
+    enclosed.find(
+      (listing) => listingStatusKind(listing) === "closed" && listing.image,
+    )?.image || SOLD_HOME_IMAGE;
+
   const tools = [
     {
       to: "/calculator",
       title: t.homeToolCalcTitle,
       copy: t.homeToolCalcCopy,
+      photos: [{ src: HERO_IMAGE, position: "object-[center_42%]" }],
     },
     {
       to: "/compare",
       title: t.homeToolCompareTitle,
       copy: t.homeToolCompareCopy,
+      photos: [
+        { src: ENCLOSED_DOOR_IMAGE, position: "object-center" },
+        { src: newBuildImage, position: "object-[center_40%]" },
+      ],
     },
     {
       to: "/sell",
       title: t.homeToolSellTitle,
       copy: t.homeToolSellCopy,
+      photos: [{ src: soldImage, position: "object-[center_45%]" }],
     },
   ] as const;
 
@@ -351,17 +364,55 @@ const Index = () => {
           <h2 className="font-serif text-3xl md:text-4xl text-center text-[#1a1a1a] mb-12">
             {t.homeToolsTitle}
           </h2>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-6 items-stretch">
             {tools.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="border border-gray-200 p-8 hover:border-[#c9a84c] transition-colors group"
+                className="group flex h-full"
               >
-                <h3 className="font-serif text-2xl mb-3 group-hover:text-[#c9a84c] transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-gray-600">{item.copy}</p>
+                <article className="flex h-full w-full flex-col overflow-hidden border border-gray-200 bg-[#f7f5f2] hover:border-[#c9a84c]/70 transition-colors">
+                  <div
+                    className={`relative h-40 md:h-44 overflow-hidden bg-[#1e1e1e] ${
+                      item.photos.length > 1 ? "grid grid-cols-2" : ""
+                    }`}
+                  >
+                    {item.photos.map((photo, photoIndex) =>
+                      photo.src ? (
+                        <img
+                          key={`${item.to}-${photoIndex}`}
+                          src={photo.src}
+                          alt=""
+                          loading="lazy"
+                          className={`h-full w-full object-cover cr-card-img ${photo.position}`}
+                        />
+                      ) : (
+                        <div
+                          key={`${item.to}-${photoIndex}`}
+                          className="h-full w-full bg-gradient-to-br from-[#2a2a2a] to-[#1a1a1a]"
+                        />
+                      ),
+                    )}
+                    {item.photos.length > 1 ? (
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[#c9a84c]"
+                      />
+                    ) : null}
+                  </div>
+                  <div className="flex flex-1 flex-col p-7 md:p-8">
+                    <span
+                      aria-hidden
+                      className="mb-4 block h-px w-10 bg-[#c9a84c]"
+                    />
+                    <h3 className="font-serif text-2xl mb-3 text-[#1a1a1a] group-hover:text-[#c9a84c] transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                      {item.copy}
+                    </p>
+                  </div>
+                </article>
               </Link>
             ))}
           </div>
