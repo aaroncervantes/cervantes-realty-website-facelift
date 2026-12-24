@@ -268,9 +268,9 @@ const Index = () => {
               {t.homesEmptyClosed}
             </p>
           )}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid items-stretch sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {enclosed.map((listing, i) => (
-              <StaggerItem key={listing.id} index={i}>
+              <StaggerItem key={listing.id} index={i} className="h-full">
                 <ListingCard listing={listing} />
               </StaggerItem>
             ))}
