@@ -469,40 +469,42 @@
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 2px;
+  height: 20px;
   border-radius: 999px;
   background: linear-gradient(
-    to right,
-    #c9a84c 0%,
-    #c9a84c var(--cr-range-pct, 40%),
-    #2a2a2a var(--cr-range-pct, 40%),
-    #2a2a2a 100%
-  );
+      to right,
+      #c9a84c 0%,
+      #c9a84c var(--cr-range-pct, 40%),
+      #2a2a2a var(--cr-range-pct, 40%),
+      #2a2a2a 100%
+    )
+    center / 100% 2px no-repeat;
   outline: none;
   cursor: pointer;
+  touch-action: none;
 }
 
 .cr-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 999px;
   background: #c9a84c;
   border: 2px solid #f7f5f2;
   box-shadow: 0 0 0 1px rgba(201, 168, 76, 0.35);
   cursor: pointer;
-  margin-top: -7px;
+  margin-top: 0;
 }
 
 .cr-range::-webkit-slider-runnable-track {
-  height: 2px;
+  height: 18px;
   background: transparent;
 }
 
 .cr-range::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 999px;
   background: #c9a84c;
   border: 2px solid #f7f5f2;
@@ -513,6 +515,11 @@
 .cr-range::-moz-range-track {
   height: 2px;
   background: transparent;
+}
+
+.cr-range:focus-visible {
+  outline: 2px solid rgba(201, 168, 76, 0.55);
+  outline-offset: 3px;
 }
 
 .cr-check {

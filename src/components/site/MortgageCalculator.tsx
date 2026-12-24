@@ -48,6 +48,66 @@ interface MortgageCalculatorProps {
 
 const TERM_OPTIONS = [30, 20, 15, 10] as const;
 
+const PRICE_SLIDER_MIN = 100_000;
+const PRICE_SLIDER_MAX = 2_500_000;
+/** Step of 1 keeps listing prices such as $429,999; drags snap to $1,000. */
+const PRICE_SLIDER_STEP = 1;
+const PRICE_DRAG_SNAP = 1_000;
+const DOWN_SLIDER_MAX = 50;
+const DOWN_SLIDER_STEP = 0.5;
+
+function priceSliderBounds(startPrice: number) {
+  return {
+    min: Math.min(PRICE_SLIDER_MIN, Math.max(0, startPrice)),
+    max: Math.max(PRICE_SLIDER_MAX, startPrice),
+  };
+}
+
+function formatDownPercent(n: number) {
+  if (!Number.isFinite(n)) return "0";
+  const rounded = Math.round(n * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+function RangeSlider({
+  min,
+  max,
+  step,
+  value,
+  onChange,
+  ariaLabel,
+  ariaValueText,
+}: {
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  onChange: (n: number) => void;
+  ariaLabel: string;
+  ariaValueText: string;
+}) {
+  const clamped = Math.min(max, Math.max(min, value));
+  const span = max - min || 1;
+  const pct = ((clamped - min) / span) * 100;
+  return (
+    <input
+      type="range"
+      min={min}
+      max={max}
+      step={step}
+      value={clamped}
+      onChange={(e) => onChange(Number(e.target.value))}
+      aria-label={ariaLabel}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={clamped}
+      aria-valuetext={ariaValueText}
+      className="cr-range"
+      style={{ "--cr-range-pct": `${pct}%` } as React.CSSProperties}
+    />
+  );
+}
+
 const COLORS = {
   pi: "#1a1a1a",
   tax: "#c9a84c",
@@ -585,14 +645,8 @@ export function MortgageCalculator({
     return () => observer.disconnect();
   }, [reduced]);
 
-  const setDownDollars = (dollars: number) => {
-    if (price <= 0) {
-      setDownPercent(0);
-      return;
-    }
-    const pct = Math.min(50, Math.max(0, (dollars / price) * 100));
-    setDownPercent(Math.round(pct * 10) / 10);
-  };
+  const priceBounds = priceSliderBounds(Math.max(startPrice, price));
+  const downLabel = `${formatCurrency(downPayment)} · ${formatDownPercent(downPercent)}%`;
 
   const pickSite = () => {
     setRateMode("site");
@@ -846,59 +900,59 @@ export function MortgageCalculator({
       <div className="grid gap-4">
         {loanField(
           0,
-          <label className="block">
-            <FieldLabel>{t.homePrice}</FieldLabel>
-            <div className={`mt-1.5 ${inputShell}`}>
-              <span className="pl-3.5 text-sm text-gray-400">$</span>
-              <MoneyDraftInput
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <span className="shrink-0 whitespace-nowrap">
+              <FieldLabel>{t.homePrice}</FieldLabel>
+            </span>
+            <div className="min-w-0 flex-1">
+              <RangeSlider
+                min={priceBounds.min}
+                max={priceBounds.max}
+                step={PRICE_SLIDER_STEP}
                 value={price}
-                onCommit={setPrice}
+                onChange={(n) => {
+                  const snapped =
+                    Math.round(n / PRICE_DRAG_SNAP) * PRICE_DRAG_SNAP;
+                  setPrice(
+                    Math.min(
+                      priceBounds.max,
+                      Math.max(priceBounds.min, snapped),
+                    ),
+                  );
+                }}
                 ariaLabel={t.homePrice}
+                ariaValueText={formatCurrency(price)}
               />
             </div>
-          </label>,
+            <p className="shrink-0 text-sm font-semibold tabular-nums text-[#1a1a1a]">
+              {formatCurrency(price)}
+            </p>
+          </div>,
         )}
 
         {loanField(
           1,
-          <div className="block">
-            <FieldLabel>{t.downPaymentLabel}</FieldLabel>
-            <div className="mt-1.5 grid grid-cols-[1fr_5.75rem] gap-2">
-              <div className={inputShell}>
-                <span className="pl-3.5 text-sm text-gray-400">$</span>
-                <MoneyDraftInput
-                  value={downPayment}
-                  onCommit={setDownDollars}
-                  ariaLabel={`${t.downPaymentLabel} $`}
-                />
-              </div>
-              <div className={inputShell}>
-                <PercentDraftInput
-                  value={downPercent}
-                  onCommit={(n) => setDownPercent(Math.min(50, n))}
-                  max={50}
-                  decimals={1}
-                  ariaLabel={`${t.downPaymentLabel} %`}
-                />
-                <span className="pr-3 text-sm text-gray-400">%</span>
-              </div>
-            </div>
-            {!isPage && (
-              <input
-                type="range"
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <span className="shrink-0 whitespace-nowrap">
+              <FieldLabel>{t.downPaymentLabel}</FieldLabel>
+            </span>
+            <div className="min-w-0 flex-1">
+              <RangeSlider
                 min={0}
-                max={50}
-                step={0.5}
+                max={DOWN_SLIDER_MAX}
+                step={DOWN_SLIDER_STEP}
                 value={downPercent}
-                onChange={(e) => setDownPercent(Number(e.target.value))}
-                className="cr-range mt-3"
-                style={
-                  {
-                    "--cr-range-pct": `${(downPercent / 50) * 100}%`,
-                  } as React.CSSProperties
-                }
+                onChange={(n) => setDownPercent(Math.min(DOWN_SLIDER_MAX, n))}
+                ariaLabel={t.downPaymentLabel}
+                ariaValueText={downLabel}
               />
-            )}
+            </div>
+            <p className="shrink-0 whitespace-nowrap text-right text-sm font-semibold tabular-nums text-[#1a1a1a]">
+              {formatCurrency(downPayment)}
+              <span className="ml-1.5 text-[13px] font-semibold text-gray-500">
+                {formatDownPercent(downPercent)}%
+              </span>
+            </p>
           </div>,
         )}
 
