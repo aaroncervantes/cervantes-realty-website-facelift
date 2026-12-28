@@ -5,12 +5,8 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import {
-  SELL_TYPEFORM,
-  BUY_TYPEFORM,
-  buyTypeform,
-  sellTypeform,
-} from "@/lib/typeform";
+import { SELL_TYPEFORM, BUY_TYPEFORM, sellTypeform } from "@/lib/typeform";
+import { SNH_HEADER_BUY_URL } from "@/lib/site";
 import { LangToggle, useLang } from "@/lib/i18n";
 
 /** Kept for listing pages that still deep-link Typeforms as CTAs */
@@ -22,11 +18,10 @@ const LOGO =
 
 export function SiteHeader({ darkTrigger = false }: { darkTrigger?: boolean }) {
   const { t } = useLang();
-  // Buy / Sell open the Cervantes Typeform questionnaires (English-only forms).
   const NAV: { label: string; to: string; external?: boolean }[] = [
     { label: t.navHomes, to: "/homes" },
     { label: t.navNewHomes, to: "/new-homes" },
-    { label: t.navBuy, to: buyTypeform("header"), external: true },
+    { label: t.navBuy, to: SNH_HEADER_BUY_URL, external: true },
     { label: t.navSell, to: sellTypeform("header"), external: true },
     { label: t.navContact, to: "/contact" },
   ];

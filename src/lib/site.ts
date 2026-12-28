@@ -40,6 +40,9 @@ export const SOLD_HOME_IMAGE =
 export const SNH_QUESTIONNAIRE_URL =
   "https://socalsnewhomes.com/";
 
+/** Header Buy → SoCal’s New Homes, tagged as a cervantesre.com referral. */
+export const SNH_HEADER_BUY_URL = `${SNH_QUESTIONNAIRE_URL}?utm_source=cervantesre&utm_medium=referral&utm_content=header_buy`;
+
 /** Clean bio / ad entry on this site. */
 export const SNH_START_PATH = "/start";
 
