@@ -2,14 +2,13 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { MortgageCalculator } from "@/components/site/MortgageCalculator";
+import { ExampleEstimator } from "@/components/site/payment/ExampleEstimator";
 import {
   findServiceArea,
   loadServiceAreas,
   parseServiceAreaPrice,
   type ServiceAreaFeature,
 } from "@/lib/serviceAreas";
-import { getCityTaxRatePercent } from "@/lib/communityCosts";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang, fill } from "@/lib/i18n";
 import { buyTypeform } from "@/lib/typeform";
@@ -115,15 +114,11 @@ const ServiceAreaCity = () => {
                 </Link>
               </div>
             </div>
-            <MortgageCalculator
+            <ExampleEstimator
               key={p.slug}
-              initialPrice={price}
-              initialTaxRatePercent={getCityTaxRatePercent(p.slug || p.name)}
-              initialIncludeTaxIns
-              variant="sidebar"
-              title={t.estPaymentFrom}
-              showLinkToFull
-              showPreapproval
+              price={price}
+              location={p.name}
+              title={t.estimatePayment}
             />
           </div>
         </div>

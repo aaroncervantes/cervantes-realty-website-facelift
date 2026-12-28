@@ -2,13 +2,10 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import {
-  DEFAULT_DOWN_PERCENT,
-  DEFAULT_RATE,
-  DEFAULT_TERM_YEARS,
-  calcMortgage,
-  formatCurrency,
-} from "@/lib/mortgage";
+import { formatCurrency } from "@/lib/mortgage";
+import { exampleSubject } from "@/lib/finance/subjects";
+import { formatIsoDate, useFinanceCopy } from "@/lib/finance/copy";
+import { useHousingEstimate } from "@/components/site/payment/useHousingEstimate";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang, fill } from "@/lib/i18n";
 
@@ -17,16 +14,11 @@ const RentVsBuy = () => {
   usePageTitle(t.titleRentVsBuy);
   const [rent, setRent] = useState(2800);
   const [price, setPrice] = useState(650000);
-  const pay = useMemo(
-    () =>
-      calcMortgage({
-        price,
-        downPayment: (price * DEFAULT_DOWN_PERCENT) / 100,
-        ratePercent: DEFAULT_RATE,
-        termYears: DEFAULT_TERM_YEARS,
-      }).monthlyPI,
-    [price],
-  );
+  const { c, locale } = useFinanceCopy();
+  const subject = useMemo(() => exampleSubject(price), [price]);
+  const { resolved, total } = useHousingEstimate(subject);
+  // Housing cost without the pending HOA/assessment lines — labeled as such below.
+  const pay = total;
 
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a]">
@@ -70,11 +62,26 @@ const RentVsBuy = () => {
                 className="mt-4 w-full accent-[#c9a84c]"
               />
               <p className="mt-2 font-serif text-3xl">{formatCurrency(price)}</p>
-              <p className="text-sm text-gray-500 mt-1">
-                {t.estPI} {formatCurrency(pay)}
-                {t.perMonth} · {DEFAULT_DOWN_PERCENT}% {t.downWord} ·{" "}
-                {DEFAULT_RATE}%
-              </p>
+              {resolved && (
+                <>
+                  <p className="text-sm text-gray-700 mt-1">
+                    {c.rentHousing}: {formatCurrency(pay)}
+                    {t.perMonth}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    {c.pi}: {formatCurrency(resolved.result.monthlyPI)} ·{" "}
+                    {Math.round(resolved.result.downPercent)}% {t.downWord} ·{" "}
+                    {resolved.rate.used.toFixed(2)}% (
+                    {fill(resolved.rate.stale ? c.rateTagStale : c.rateTagPlanning, {
+                      date: formatIsoDate(resolved.rate.asOf, locale),
+                    })}
+                    )
+                  </p>
+                  <p className="text-[11px] text-gray-400 mt-1 leading-snug">
+                    {c.rentHousingNote}
+                  </p>
+                </>
+              )}
             </label>
           </div>
           <div className="border-t border-gray-200 pt-8 mb-10">

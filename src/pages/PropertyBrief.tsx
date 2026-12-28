@@ -2,14 +2,12 @@ import { Link, useParams } from "react-router-dom";
 import { useMemo } from "react";
 import { useListingDetail } from "@/lib/listings";
 import { StatusPill } from "@/components/listing/StatusPill";
-import {
-  DEFAULT_DOWN_PERCENT,
-  DEFAULT_RATE,
-  DEFAULT_TERM_YEARS,
-  calcMortgage,
-  formatCurrency,
-  parsePrice,
-} from "@/lib/mortgage";
+import { formatCurrency } from "@/lib/mortgage";
+import { isClosedListing } from "@/lib/listings";
+import { listingSubject } from "@/lib/finance/subjects";
+import { formatIsoDate, useFinanceCopy } from "@/lib/finance/copy";
+import { useHousingEstimate } from "@/components/site/payment/useHousingEstimate";
+import { missingText } from "@/components/site/payment/PaymentEstimator";
 import { isVerifiedAgentListing, LICENSE_LINE } from "@/lib/site";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { fill, useLang } from "@/lib/i18n";
@@ -21,6 +19,13 @@ const PropertyBrief = () => {
   usePageTitle(
     data ? `Brief · ${data.address}` : t.titlePropertyBrief,
   );
+
+  const { c, locale } = useFinanceCopy();
+  const subject = useMemo(
+    () => (data && !isClosedListing(data) ? listingSubject(data) : null),
+    [data],
+  );
+  const { resolved, total } = useHousingEstimate(subject);
 
   const gallery = useMemo(() => {
     if (!data) return [] as string[];
@@ -48,13 +53,6 @@ const PropertyBrief = () => {
     );
   }
 
-  const price = parsePrice(data.price);
-  const est = calcMortgage({
-    price,
-    downPayment: (price * DEFAULT_DOWN_PERCENT) / 100,
-    ratePercent: DEFAULT_RATE,
-    termYears: DEFAULT_TERM_YEARS,
-  });
   const hero = gallery[0] || data.image;
   const thumbs = gallery.slice(1, 5);
 
@@ -167,25 +165,38 @@ const PropertyBrief = () => {
           </li>
         </ul>
 
-        {price > 0 && (
+        {resolved && (
           <div className="border border-gray-200 p-6 mb-8 print:break-inside-avoid">
             <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-2">
-              {t.briefPaymentEst}
+              {resolved.result.isSubtotal ? c.subtotal : c.housingCost}
             </p>
             <p className="font-serif text-2xl mb-1">
-              {formatCurrency(est.monthlyPI)}
-              <span className="text-sm text-gray-400 font-sans">
-                {" "}
-                {t.briefPerMoPI}
-              </span>
+              {formatCurrency(total)}
+              <span className="text-sm text-gray-400 font-sans">/{c.mo}</span>
             </p>
             <p className="text-xs text-gray-500">
-              {fill(t.briefAssumes, {
-                down: DEFAULT_DOWN_PERCENT,
-                rate: DEFAULT_RATE,
-                term: DEFAULT_TERM_YEARS,
+              {fill(c.summary, {
+                down: `${Math.round(resolved.result.downPercent)}%`,
+                program: c.programs[resolved.result.program],
+                term: resolved.input.termYears,
+                rate: resolved.rate.used.toFixed(2),
+              })}{" "}
+              ·{" "}
+              {fill(resolved.rate.stale ? c.rateTagStale : c.rateTagPlanning, {
+                date: formatIsoDate(resolved.rate.asOf, locale),
               })}
             </p>
+            <p className="text-xs text-gray-500 mt-1">
+              {c.pi}: {formatCurrency(resolved.result.monthlyPI)}
+            </p>
+            {resolved.result.missing.length > 0 && (
+              <p className="text-xs text-amber-800 mt-1">
+                {resolved.result.missing
+                  .map((l) => missingText(l, resolved.meta, c))
+                  .join(" · ")}
+              </p>
+            )}
+            <p className="text-[10px] text-gray-400 mt-2">{c.disclaimer}</p>
           </div>
         )}
 

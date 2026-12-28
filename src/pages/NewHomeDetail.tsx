@@ -1,18 +1,19 @@
+import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { MortgageCalculator } from "@/components/site/MortgageCalculator";
+import { PaymentEstimator } from "@/components/site/payment/PaymentEstimator";
+import { PaymentSummary } from "@/components/site/payment/PaymentSummary";
+import { usePaymentScenario } from "@/components/site/payment/usePaymentScenario";
+import { showcaseSubject } from "@/lib/finance/subjects";
+import { formatIsoDate, useFinanceCopy, type FinanceCopy } from "@/lib/finance/copy";
+import type { AssessmentInfo, DuesInfo } from "@/lib/finance/types";
 import { HomeSpecsRow } from "@/components/site/HomeSpecsRow";
 import { NewHomeGallery } from "@/components/site/NewHomeGallery";
 import { Reveal } from "@/components/site/Reveal";
 import { useShowcaseDetail } from "@/lib/showcaseHomes";
-import { paymentDefaultsForNewHome } from "@/lib/communityCosts";
-import {
-  formatCurrency,
-  NEW_HOME_DOWN_PERCENT,
-  NEW_HOME_RATE,
-} from "@/lib/mortgage";
+import { formatCurrency } from "@/lib/mortgage";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang } from "@/lib/i18n";
 import { localizeNewHome } from "@/data/publicCopy";
@@ -31,12 +32,65 @@ function Snap({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Public snapshot text derived from the same records the calculator uses. */
+function snapshotDues(
+  dues: DuesInfo | undefined,
+  cmsText: string,
+  c: FinanceCopy,
+  locale: string,
+): string {
+  if (dues?.coverage === "none") return c.snapNone;
+  const items = dues?.coverage === "listed" ? dues.items.filter((d) => d.status !== "unknown" && d.amount !== null) : [];
+  if (items.length) {
+    return items
+      .map((d) => {
+        const amt = d.amountHigh && d.amountHigh !== d.amount
+          ? `${formatCurrency(d.amount ?? 0)}–${formatCurrency(d.amountHigh)}`
+          : formatCurrency(d.amount ?? 0);
+        const per = d.frequency === "monthly" ? `/${c.mo}` : ` (${d.frequency})`;
+        const tag = d.status === "verified" && d.checkedAt
+          ? fillTag(c.snapVerified, formatIsoDate(d.checkedAt, locale))
+          : c.status[d.status];
+        return `${d.label} ${amt}${per} · ${tag}`;
+      })
+      .join("; ");
+  }
+  return cmsText.trim() ? `${cmsText.trim()} (${c.snapUnverified})` : "";
+}
+
+function snapshotAssessments(
+  a: AssessmentInfo | undefined,
+  cmsText: string,
+  c: FinanceCopy,
+  locale: string,
+): string {
+  if (a?.coverage === "none") return c.snapNone;
+  const items = a?.coverage === "listed" ? a.items.filter((i) => i.status !== "unknown" && i.annualAmount !== null) : [];
+  if (items.length)
+    return items
+      .map((i) => {
+        const tag = i.status === "verified" && i.checkedAt
+          ? fillTag(c.snapVerified, formatIsoDate(i.checkedAt, locale))
+          : c.status[i.status];
+        return `${i.label} ${formatCurrency(i.annualAmount ?? 0)}/yr · ${tag}`;
+      })
+      .join("; ");
+  return cmsText.trim() ? `${cmsText.trim()} (${c.snapUnverified})` : "";
+}
+
+function fillTag(template: string, date: string) {
+  return template.replace("{date}", date);
+}
+
 const NewHomeDetail = () => {
   const { slug } = useParams();
   const { t, lang } = useLang();
   const { data: rawHome, isLoading } = useShowcaseDetail(slug);
   const home = rawHome ? localizeNewHome(rawHome, lang) : undefined;
   usePageTitle(home ? home.title : t.titleShowcase);
+  const { c, locale } = useFinanceCopy();
+  const subject = useMemo(() => (rawHome ? showcaseSubject(rawHome) : null), [rawHome]);
+  const payment = usePaymentScenario(subject, { syncUrl: true });
 
   if (isLoading) {
     return (
@@ -63,7 +117,7 @@ const NewHomeDetail = () => {
       ? `${formatCurrency(home.fromPrice)} – ${formatCurrency(home.priceHigh)}`
       : `${t.fromPrice} ${formatCurrency(home.fromPrice)}`);
   const askSnh = snhQuestionnaire("new-homes");
-  const costs = paymentDefaultsForNewHome(home);
+  const fin = rawHome?.financials;
 
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a]">
@@ -102,7 +156,12 @@ const NewHomeDetail = () => {
                   baths={home.baths}
                   sqft={home.sqft}
                   size="detail"
-                  className="mb-8"
+                  className="mb-5"
+                />
+                <PaymentSummary
+                  state={payment}
+                  targetId="payment-estimate"
+                  className="mb-8 max-w-md"
                 />
                 <p className="text-lg text-gray-700 leading-relaxed max-w-2xl mb-10">
                   {home.blurb}
@@ -119,10 +178,18 @@ const NewHomeDetail = () => {
                     <Snap label={t.labelBaths} value={home.baths} />
                     <Snap label={t.labelSqft} value={home.sqft} />
                     <Snap label={t.labelStyle} value={home.style} />
-                    <Snap label={t.labelHoa} value={home.hoa} />
+                    <Snap
+                      label={t.labelHoa}
+                      value={snapshotDues(fin?.hoa, home.hoa, c, locale)}
+                    />
                     <Snap
                       label={t.labelAssessments}
-                      value={home.specialAssessments}
+                      value={snapshotAssessments(
+                        fin?.assessments,
+                        home.specialAssessments,
+                        c,
+                        locale,
+                      )}
                     />
                     <Snap label={t.labelIncentives} value={home.incentives} />
                   </dl>
@@ -176,18 +243,16 @@ const NewHomeDetail = () => {
               </div>
             </div>
             <div className="lg:sticky lg:top-36">
-              <MortgageCalculator
-                key={home.slug}
-                initialPrice={home.fromPrice}
-                initialDownPercent={NEW_HOME_DOWN_PERCENT}
-                initialRate={NEW_HOME_RATE}
-                initialIncludeTaxIns
-                initialTaxRatePercent={costs.taxRatePercent}
-                includeMip={Boolean(costs.includeMip)}
-                hoaMonthly={costs.hoaMonthly}
+              <PaymentEstimator
+                id="payment-estimate"
+                state={payment}
                 variant="sidebar"
-                title={t.estPaymentFrom}
+                title={t.estimatePayment}
                 showLinkToFull
+                showCompare
+                verifyHref={askSnh}
+                verifyExternal
+                className="scroll-mt-40"
               />
             </div>
           </div>

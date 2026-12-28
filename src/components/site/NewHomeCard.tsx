@@ -1,8 +1,12 @@
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import type { NewHome } from "@/data/newHomes";
 import { HomeSpecsRow } from "@/components/site/HomeSpecsRow";
 import { formatCurrency } from "@/lib/mortgage";
-import { useLang } from "@/lib/i18n";
+import { fill, useLang } from "@/lib/i18n";
+import { showcaseSubject } from "@/lib/finance/subjects";
+import { useFinanceCopy } from "@/lib/finance/copy";
+import { useHousingEstimate } from "@/components/site/payment/useHousingEstimate";
 import { localizeNewHome } from "@/data/publicCopy";
 
 export function NewHomeCard({ home }: { home: NewHome }) {
@@ -12,6 +16,9 @@ export function NewHomeCard({ home }: { home: NewHome }) {
     ? localized.priceLabel
     : `${t.fromPrice} ${formatCurrency(localized.fromPrice)}`;
   const hasPhoto = Boolean(localized.image);
+  const { c } = useFinanceCopy();
+  const subject = useMemo(() => showcaseSubject(home), [home]);
+  const { resolved, total } = useHousingEstimate(subject);
 
   return (
     <Link to={`/new-homes/${localized.slug}`} className="block group">
@@ -47,6 +54,16 @@ export function NewHomeCard({ home }: { home: NewHome }) {
           <p className="font-serif text-lg font-medium tracking-tight tabular-nums text-[#1a1a1a]">
             {priceLine}
           </p>
+          {resolved && (
+            <p className="mt-1 text-xs text-gray-500" data-testid="card-estimate">
+              {fill(c.exampleAt, { price: formatCurrency(resolved.price) })} ·{" "}
+              {fill(resolved.result.isSubtotal ? c.cardSubtotal : c.cardEst, {
+                amount: formatCurrency(total),
+                down: Math.round(resolved.result.downPercent),
+                rate: resolved.rate.used.toFixed(2),
+              })}
+            </p>
+          )}
           <HomeSpecsRow
             beds={localized.beds}
             baths={localized.baths}

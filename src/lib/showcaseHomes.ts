@@ -5,6 +5,9 @@ import {
   getNewHome,
   type NewHome,
 } from "@/data/newHomes";
+import { normalizeFinancials } from "@/lib/finance/normalize";
+import { prepareFinancialsWrite } from "@/lib/finance/store";
+import type { PropertyFinancials } from "@/lib/finance/types";
 
 /** Flat row matching public.showcase_homes */
 export interface ShowcaseHomeRow {
@@ -32,6 +35,8 @@ export interface ShowcaseHomeRow {
   is_published: boolean;
   created_at: string;
   updated_at: string;
+  /** Present once supabase/mortgage_financials.sql has run. */
+  financials?: PropertyFinancials | null;
 }
 
 /** Prefer CMS text unless it is empty or a legacy placeholder. */
@@ -76,6 +81,7 @@ export function fromShowcaseRow(r: ShowcaseHomeRow): NewHome {
     image: r.image || "",
     gallery: r.gallery || [],
     videoUrl: r.video_url || undefined,
+    financials: normalizeFinancials(r.financials),
   };
 }
 
@@ -219,9 +225,10 @@ export function useAdminShowcaseHome(id: string | undefined) {
 export function useCreateShowcaseHome() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (row: Partial<ShowcaseHomeRow>) => {
+    mutationFn: async (input: Partial<ShowcaseHomeRow>) => {
       const supabase = getSupabase();
       if (!supabase) throw new Error("Supabase is not configured yet.");
+      const { row } = await prepareFinancialsWrite("showcase_homes", input);
       const { data, error } = await supabase
         .from("showcase_homes")
         .insert(row)
@@ -241,7 +248,8 @@ export function useUpdateShowcaseHome() {
       const supabase = getSupabase();
       if (!supabase) throw new Error("Supabase is not configured yet.");
       // Identity `id` cannot appear in SET; timestamps are DB-managed.
-      const { id, created_at: _c, updated_at: _u, ...payload } = row;
+      const { id, created_at: _c, updated_at: _u, ...fields } = row;
+      const { row: payload } = await prepareFinancialsWrite("showcase_homes", fields);
       const { data, error } = await supabase
         .from("showcase_homes")
         .update(payload)

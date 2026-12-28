@@ -3,15 +3,13 @@ import { Link } from "react-router-dom";
 import type { Listing } from "@/data/listings";
 import { isClosedListing } from "@/lib/listings";
 import { StatusPill } from "@/components/listing/StatusPill";
-import {
-  DEFAULT_DOWN_PERCENT,
-  DEFAULT_RATE,
-  DEFAULT_TERM_YEARS,
-  calcMortgage,
-  formatCurrency,
-  parsePrice,
-} from "@/lib/mortgage";
+import { useMemo } from "react";
+import { formatCurrency } from "@/lib/mortgage";
 import { fill, useLang, type Strings } from "@/lib/i18n";
+import { listingSubject } from "@/lib/finance/subjects";
+import { useFinanceCopy } from "@/lib/finance/copy";
+import { missingText } from "@/components/site/payment/PaymentEstimator";
+import { useHousingEstimate } from "@/components/site/payment/useHousingEstimate";
 
 function localizeBadge(badge: string, t: Strings): string {
   const key = badge.trim().toLowerCase();
@@ -24,20 +22,19 @@ function localizeBadge(badge: string, t: Strings): string {
 
 export function ListingCard({ listing }: { listing: Listing }) {
   const { t } = useLang();
+  const { c } = useFinanceCopy();
   const closed = isClosedListing(listing);
-  const price = parsePrice(listing.price);
-  const showEst = !closed && price > 0;
-  const est = calcMortgage({
-    price,
-    downPayment: (price * DEFAULT_DOWN_PERCENT) / 100,
-    ratePercent: DEFAULT_RATE,
-    termYears: DEFAULT_TERM_YEARS,
-  });
-  const estLine = fill(t.cardEstLine, {
-    amount: formatCurrency(est.monthlyPI),
-    down: DEFAULT_DOWN_PERCENT,
-    rate: DEFAULT_RATE,
-  });
+  const subject = useMemo(() => (closed ? null : listingSubject(listing)), [closed, listing]);
+  const { resolved, total } = useHousingEstimate(subject);
+  const showEst = !!resolved;
+  const estLine = resolved
+    ? fill(resolved.result.isSubtotal ? c.cardSubtotal : c.cardEst, {
+        amount: formatCurrency(total),
+        down: Math.round(resolved.result.downPercent),
+        rate: resolved.rate.used.toFixed(2),
+      })
+    : "";
+  const estTitle = resolved?.result.missing.map((l) => missingText(l, resolved.meta, c)).join(" · ");
 
   return (
     <Link to={`/listing/${listing.id}`} className="flex h-full w-full group">
@@ -71,6 +68,8 @@ export function ListingCard({ listing }: { listing: Listing }) {
           <p
             className={`text-xs mb-2 min-h-[1.25rem] ${showEst ? "text-gray-500" : "invisible"}`}
             aria-hidden={!showEst}
+            title={estTitle || undefined}
+            data-testid="card-estimate"
           >
             {estLine}
           </p>

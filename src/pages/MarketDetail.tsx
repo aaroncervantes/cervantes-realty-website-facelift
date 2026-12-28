@@ -1,8 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { MortgageCalculator } from "@/components/site/MortgageCalculator";
-import { getCityTaxRatePercent } from "@/lib/communityCosts";
+import { ExampleEstimator } from "@/components/site/payment/ExampleEstimator";
 import { getMarket } from "@/data/markets";
 import { localizeMarket } from "@/data/publicCopy";
 import { buyTypeform } from "@/lib/typeform";
@@ -105,17 +104,11 @@ const MarketDetail = () => {
               </div>
             </div>
             <div className="lg:sticky lg:top-36">
-              <MortgageCalculator
+              <ExampleEstimator
                 key={market.slug}
-                initialPrice={market.samplePrice}
-                initialTaxRatePercent={getCityTaxRatePercent(
-                  market.slug || market.name,
-                )}
-                initialIncludeTaxIns
-                variant="sidebar"
+                price={market.samplePrice}
+                location={market.name}
                 title={fill(t.samplePayment, { name: market.name })}
-                showLinkToFull
-                showPreapproval
               />
             </div>
           </div>
