@@ -57,7 +57,7 @@ export interface Listing {
   agent: ListingAgent;
   /** Optional walkthrough embed URL — only render when present */
   videoUrl?: string;
-  /** Per-listing payment assumptions (Admin → Listing → Payment assumptions). */
+  /** Per-listing payment assumptions (Admin → Listing → Financial Information). */
   financials?: PropertyFinancials;
 }
 

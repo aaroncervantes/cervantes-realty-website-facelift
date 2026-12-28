@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useFinanceSettings } from "@/lib/finance/store";
 import {
+  defaultFinancing,
   defaultScenario,
   resolvePayment,
   type FinanceSubject,
@@ -39,8 +40,9 @@ function initialFor(
   subject: FinanceSubject | null,
   params: URLSearchParams,
   syncUrl: boolean,
+  settings: FinanceSettings,
 ): Scenario {
-  const base = defaultScenario(subject);
+  const base = defaultScenario(subject, settings);
   if (!syncUrl || !subject) return base;
   const decoded = decodeScenario(params);
   if (!decoded.hasScenario) return base;
@@ -54,6 +56,34 @@ function initialFor(
 }
 
 /**
+ * Re-apply the price-based default financing (plan price, buyer price edit)
+ * until the buyer has chosen a program or down payment themselves.
+ */
+function reevaluate(
+  subject: FinanceSubject | null,
+  s: Scenario,
+  prevPlanId: string | null,
+  settings: FinanceSettings,
+): Scenario {
+  if (!subject || subject.financials.defaults?.program || subject.financials.defaults?.downPercent)
+    return s;
+  let next = s;
+  if (s.planId !== prevPlanId) next = { ...next, financingChosen: false };
+  if (next.financingChosen) return next;
+  const price =
+    typeof next.edits.price === "number" && next.edits.price > 0
+      ? next.edits.price
+      : subject.financials.plans?.find((p) => p.id === next.planId)
+        ? (subject.financials.plans.find((p) => p.id === next.planId)!.price.value ?? 0) +
+          (subject.financials.plans.find((p) => p.id === next.planId)!.lotPremium ?? 0) +
+          (subject.financials.plans.find((p) => p.id === next.planId)!.options ?? 0)
+        : subject.price ?? 0;
+  const d = defaultFinancing({ ...subject, price }, price, settings, new Date());
+  if (d.program === next.program && d.downPercent === next.downValue && next.downMode === "percent") return next;
+  return { ...next, program: d.program, downMode: "percent", downValue: d.downPercent, offerId: null };
+}
+
+/**
  * One scenario per property: buyer edits live here (and optionally in the
  * URL) and are discarded when the property changes.
  */
@@ -64,22 +94,37 @@ export function usePaymentScenario(
   const { settings, ready } = useFinanceSettings();
   const [params, setParams] = useSearchParams();
   const [scenario, setScenarioState] = useState<Scenario>(() =>
-    initialFor(subject, params, syncUrl),
+    initialFor(subject, params, syncUrl, settings),
   );
+  const settingsArrived = useRef(ready);
   const ref = subject?.ref ?? null;
   const lastRef = useRef(ref);
 
   useEffect(() => {
     if (lastRef.current === ref) return;
     lastRef.current = ref;
-    setScenarioState(initialFor(subject, params, syncUrl));
+    setScenarioState(initialFor(subject, params, syncUrl, settings));
     // Reset only when the property itself changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);
 
+  // Saved settings can arrive after first paint; recompute an untouched default once.
+  useEffect(() => {
+    if (settingsArrived.current || !ready) return;
+    settingsArrived.current = true;
+    setScenarioState((cur) =>
+      sameScenario(cur, defaultScenario(subject, settings)) ? initialFor(subject, params, syncUrl, settings) : cur,
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
   const isDefault = useMemo(
-    () => sameScenario(scenario, defaultScenario(subject)),
-    [scenario, subject],
+    () => {
+      const d = defaultScenario(subject, settings);
+      // financingChosen is bookkeeping, not part of the visible scenario.
+      return sameScenario({ ...scenario, financingChosen: false }, d);
+    },
+    [scenario, subject, settings],
   );
 
   const shareQuery = useMemo(
@@ -103,10 +148,19 @@ export function usePaymentScenario(
 
   const setScenario = useCallback((next: Scenario) => setScenarioState(next), []);
   const update = useCallback(
-    (patch: Partial<Scenario>) => setScenarioState((s) => ({ ...s, ...patch })),
-    [],
+    (patch: Partial<Scenario>) =>
+      setScenarioState((s) => {
+        const chosen =
+          patch.financingChosen ??
+          (patch.program !== undefined || patch.downValue !== undefined || patch.downMode !== undefined
+            ? true
+            : s.financingChosen);
+        const next = { ...s, ...patch, financingChosen: chosen };
+        return reevaluate(subject, next, s.planId, settings);
+      }),
+    [subject, settings],
   );
-  const reset = useCallback(() => setScenarioState(defaultScenario(subject)), [subject]);
+  const reset = useCallback(() => setScenarioState(defaultScenario(subject, settings)), [subject, settings]);
 
   return {
     subject,

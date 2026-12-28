@@ -11,6 +11,8 @@ import { missingText } from "@/components/site/payment/PaymentEstimator";
 import { isVerifiedAgentListing, LICENSE_LINE } from "@/lib/site";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { fill, useLang } from "@/lib/i18n";
+import { formatRatePercent } from "@/lib/finance/rates";
+import { formatDownPercent } from "@/components/site/payment/controls";
 
 const PropertyBrief = () => {
   const { id } = useParams();
@@ -176,10 +178,10 @@ const PropertyBrief = () => {
             </p>
             <p className="text-xs text-gray-500">
               {fill(c.summary, {
-                down: `${Math.round(resolved.result.downPercent)}%`,
+                down: `${formatDownPercent(resolved.result.downPercent)}%`,
                 program: c.programs[resolved.result.program],
                 term: resolved.input.termYears,
-                rate: resolved.rate.used.toFixed(2),
+                rate: formatRatePercent(resolved.rate.used),
               })}{" "}
               ·{" "}
               {fill(resolved.rate.stale ? c.rateTagStale : c.rateTagPlanning, {

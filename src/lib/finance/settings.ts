@@ -42,17 +42,40 @@ export interface FhaMipRow {
   annualPercent: number;
 }
 
+/** Conventional PMI planning rate for an LTV band (percent). */
+export interface PmiRow {
+  /** Upper LTV bound, inclusive. */
+  maxLtvPercent: number;
+  annualPercent: number;
+}
+
+export interface DownPaymentDefaults {
+  /** Prices at or below this default to FHA at its minimum down when FHA-eligible. */
+  fhaThresholdPrice: number;
+  /** FHA otherwise uses its minimum down; this is that minimum. */
+  fhaDownPercent: number;
+  /** Above the threshold: conventional at this down payment. */
+  conventionalDownPercent: number;
+}
+
 export interface FinanceSettings {
   version: 1;
   rates: PlanningRate[];
+  /** Website planning preferences for the first view — not lending requirements. */
+  downPaymentDefaults: DownPaymentDefaults;
   /** Rates older than this are labeled as a dated illustration, never "today's". */
   rateFreshnessDays: number;
   taxBenchmark: Benchmark;
   insuranceBenchmark: Benchmark;
   conventional: {
     minDownPercent: number;
-    /** Annual PMI as % of loan. null = lender quote needed (shown as missing). */
+    /**
+     * Legacy flat annual PMI % of loan. Kept for saved settings; used only
+     * when `pmiTable` is empty. null with an empty table = PMI pending.
+     */
     pmiAnnualPercent: number | null;
+    /** LTV-banded PMI planning rates. Empty = no supported estimate. */
+    pmiTable: PmiRow[];
     pmiSource: string;
   };
   fha: {
@@ -92,6 +115,11 @@ export const DEFAULT_FINANCE_SETTINGS: FinanceSettings = {
     checkedAt: "2026-12-27",
     sourceConfirmed: false,
   },
+  downPaymentDefaults: {
+    fhaThresholdPrice: 700_000,
+    fhaDownPercent: 3.5,
+    conventionalDownPercent: 5,
+  },
   insuranceBenchmark: {
     ratePercent: 0.64,
     source:
@@ -102,8 +130,14 @@ export const DEFAULT_FINANCE_SETTINGS: FinanceSettings = {
   conventional: {
     minDownPercent: 3,
     pmiAnnualPercent: null,
+    pmiTable: [
+      { maxLtvPercent: 85, annualPercent: 0.38 },
+      { maxLtvPercent: 90, annualPercent: 0.52 },
+      { maxLtvPercent: 95, annualPercent: 0.78 },
+      { maxLtvPercent: 97, annualPercent: 1.05 },
+    ],
     pmiSource:
-      "PMI varies by credit score, LTV and insurer — enter a lender quote in Admin to include it",
+      "Planning estimate for a borrower with good credit (about 740+), based on typical published borrower-paid PMI rate cards for 30-year loans. Actual PMI depends on credit score, LTV, coverage and insurer — confirm with a lender. Use the flat rate below to replace the table, or clear both to show PMI as pending.",
   },
   fha: {
     minDownPercent: 3.5,
@@ -212,6 +246,13 @@ export function normalizeFinanceSettings(raw: unknown): FinanceSettings {
     rateFreshnessDays: num(raw.rateFreshnessDays, d.rateFreshnessDays),
     taxBenchmark: bench(raw.taxBenchmark, d.taxBenchmark),
     insuranceBenchmark: bench(raw.insuranceBenchmark, d.insuranceBenchmark),
+    downPaymentDefaults: isObj(raw.downPaymentDefaults)
+      ? {
+          fhaThresholdPrice: num(raw.downPaymentDefaults.fhaThresholdPrice, d.downPaymentDefaults.fhaThresholdPrice),
+          fhaDownPercent: num(raw.downPaymentDefaults.fhaDownPercent, d.downPaymentDefaults.fhaDownPercent),
+          conventionalDownPercent: num(raw.downPaymentDefaults.conventionalDownPercent, d.downPaymentDefaults.conventionalDownPercent),
+        }
+      : d.downPaymentDefaults,
     conventional: {
       minDownPercent: num(
         (conv as Record<string, unknown>).minDownPercent,
@@ -223,6 +264,14 @@ export function normalizeFinanceSettings(raw: unknown): FinanceSettings {
           : num(pmi, NaN) >= 0
             ? Number(pmi)
             : null,
+      pmiTable: Array.isArray((conv as Record<string, unknown>).pmiTable)
+        ? ((conv as Record<string, unknown>).pmiTable as PmiRow[])
+            .filter((r) => isObj(r) && Number.isFinite(Number(r.maxLtvPercent)) && Number.isFinite(Number(r.annualPercent)) && Number(r.annualPercent) >= 0)
+            .map((r) => ({ maxLtvPercent: Number(r.maxLtvPercent), annualPercent: Number(r.annualPercent) }))
+        : // A saved flat rate from before the table existed keeps working as-is.
+          pmi !== null && pmi !== undefined && pmi !== ""
+          ? []
+          : d.conventional.pmiTable,
       pmiSource:
         typeof (conv as Record<string, unknown>).pmiSource === "string"
           ? String((conv as Record<string, unknown>).pmiSource)

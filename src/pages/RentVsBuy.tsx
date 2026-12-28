@@ -8,6 +8,7 @@ import { formatIsoDate, useFinanceCopy } from "@/lib/finance/copy";
 import { useHousingEstimate } from "@/components/site/payment/useHousingEstimate";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang, fill } from "@/lib/i18n";
+import { formatRatePercent } from "@/lib/finance/rates";
 
 const RentVsBuy = () => {
   const { t } = useLang();
@@ -65,13 +66,13 @@ const RentVsBuy = () => {
               {resolved && (
                 <>
                   <p className="text-sm text-gray-700 mt-1">
-                    {c.rentHousing}: {formatCurrency(pay)}
+                    {resolved.result.isSubtotal ? c.subtotal : c.housingCost}: {formatCurrency(pay)}
                     {t.perMonth}
                   </p>
                   <p className="text-xs text-gray-500 mt-0.5">
                     {c.pi}: {formatCurrency(resolved.result.monthlyPI)} ·{" "}
-                    {Math.round(resolved.result.downPercent)}% {t.downWord} ·{" "}
-                    {resolved.rate.used.toFixed(2)}% (
+                    {Math.round(resolved.result.downPercent * 10) / 10}% {t.downWord} ·{" "}
+                    {formatRatePercent(resolved.rate.used)}% (
                     {fill(resolved.rate.stale ? c.rateTagStale : c.rateTagPlanning, {
                       date: formatIsoDate(resolved.rate.asOf, locale),
                     })}

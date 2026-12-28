@@ -16,7 +16,7 @@ export function useHousingEstimate(subject: FinanceSubject | null): {
   const { settings, ready } = useFinanceSettings();
   return useMemo(() => {
     if (!subject || !ready || !subject.price) return { resolved: null, total: 0 };
-    const resolved = resolvePayment(subject, defaultScenario(subject), settings, new Date());
+    const resolved = resolvePayment(subject, defaultScenario(subject, settings), settings, new Date());
     return { resolved, total: reconcileDisplay(resolved.result).total };
   }, [subject, ready, settings]);
 }

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Home } from "lucide-react";
 import { useMemo } from "react";
 import { useFinanceSettings } from "@/lib/finance/store";
-import { resolvePlanningRate } from "@/lib/finance/rates";
+import { formatRatePercent, resolvePlanningRate } from "@/lib/finance/rates";
 import { formatIsoDate, useFinanceCopy } from "@/lib/finance/copy";
 import { useLang, fill } from "@/lib/i18n";
 import { REPLY_HOURS, agentEmailLink } from "@/lib/site";
@@ -69,7 +69,7 @@ export function ProofStrip() {
 
             <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
               <p className="font-serif text-3xl sm:text-[2rem] leading-none tracking-tight text-[#1a1a1a] tabular-nums">
-                {rate.ratePercent !== null ? `${rate.ratePercent.toFixed(2)}%` : c.proofRateNone}
+                {rate.ratePercent !== null ? `${formatRatePercent(rate.ratePercent)}%` : c.proofRateNone}
               </p>
               <span className="inline-flex items-center rounded-full bg-[#c9a84c]/15 px-2.5 py-1 text-[11px] font-semibold text-[#8a6f28]">
                 {c.proofRateBadge}
@@ -79,7 +79,7 @@ export function ProofStrip() {
             {rate.ratePercent !== null && (
               <p className="mt-2 text-xs text-gray-500">
                 {rate.stale
-                  ? fill(c.rateStale, { rate: rate.ratePercent.toFixed(2), date: formatIsoDate(rate.asOf, locale) })
+                  ? fill(c.rateStale, { rate: formatRatePercent(rate.ratePercent), date: formatIsoDate(rate.asOf, locale) })
                   : fill(c.rateFresh, { date: formatIsoDate(rate.asOf, locale) })}
               </p>
             )}

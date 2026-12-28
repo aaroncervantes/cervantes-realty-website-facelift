@@ -109,7 +109,7 @@ export interface FinancingOffer {
   termYears: number;
   /** Contractual note rate used for amortization. */
   noteRatePercent: number;
-  buydown: "none" | "2-1" | "1-0";
+  buydown: "none" | "3-2-1" | "2-1" | "1-0";
   points?: number | null;
   lender?: string;
   startsAt?: string;
@@ -134,11 +134,24 @@ export type County =
   | "los_angeles"
   | "orange";
 
+/** A collection or phase inside a community; its values sit between plan and community. */
+export interface CollectionFinancials {
+  id: string;
+  name: string;
+  hoa?: DuesInfo;
+  assessments?: AssessmentInfo;
+  tax?: TaxInfo;
+  insurance?: InsuranceInfo;
+  offers?: FinancingOffer[];
+}
+
 /** A floor plan or a specific homesite inside a showcase community. */
 export interface PlanFinancials {
   id: string;
   name: string;
   kind: "plan" | "homesite";
+  /** Collection or phase this plan/homesite belongs to (see `collections`). */
+  collectionId?: string;
   price: Fact;
   lotPremium?: number | null;
   options?: number | null;
@@ -171,7 +184,12 @@ export interface PropertyFinancials {
     termYears?: number;
   };
   offers?: FinancingOffer[];
+  collections?: CollectionFinancials[];
   plans?: PlanFinancials[];
+  /** Conventional PMI annual % of loan for this property; overrides the site PMI table. */
+  pmiRatePercent?: Fact;
+  /** Other recurring charges paid directly (e.g. monthly HOA transfer fee), shown under "other". */
+  otherCosts?: { id: string; label: string; monthly: number | null; status: FactStatus; source?: string; checkedAt?: string }[];
   review?: {
     status: ReviewStatus;
     notes?: string;

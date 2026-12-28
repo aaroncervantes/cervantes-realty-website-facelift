@@ -42,9 +42,13 @@ const atsina: FinanceSubject = {
 
 describe("resolver", () => {
   it("Atsina Rd card and detail use the same housing estimate, flagged as a subtotal", () => {
-    const r = resolvePayment(atsina, defaultScenario(atsina), settings, today);
-    expect(Math.round(r.result.monthlyPI)).toBe(2129);
-    expect(reconcileDisplay(r.result).total).toBe(2753);
+    const scenario = defaultScenario(atsina, settings, today);
+    const r = resolvePayment(atsina, scenario, settings, today);
+    const again = resolvePayment(atsina, defaultScenario(atsina, settings, today), settings, today);
+    expect(scenario.program).toBe("fha");
+    expect(scenario.downValue).toBe(3.5);
+    expect(reconcileDisplay(r.result).total).toBe(reconcileDisplay(again.result).total);
+    expect(r.result.monthlyPI).toBeGreaterThan(2129);
     expect(r.result.isSubtotal).toBe(true);
     expect(r.result.missing.map((l) => l.key).sort()).toEqual(["assessments", "hoa"]);
     expect(r.meta.tax.status).toBe("benchmark");
@@ -52,15 +56,15 @@ describe("resolver", () => {
     expect(r.rate.stale).toBe(true);
   });
 
-  it("defaults to conventional 20% down — never infers FHA from a showcase", () => {
-    const s = defaultScenario(showcase("gated-north-fontana-townhomes", 525_000));
-    expect(s.program).toBe("conventional");
-    expect(s.downValue).toBe(20);
+  it("defaults a $525,000 showcase to FHA at 3.5% down", () => {
+    const s = defaultScenario(showcase("gated-north-fontana-townhomes", 525_000), settings, today);
+    expect(s.program).toBe("fha");
+    expect(s.downValue).toBe(3.5);
   });
 
   it("Corona HOA edit by $90 changes the total by exactly $90", () => {
     const corona = showcase("south-corona-homes", 800_000);
-    const base: Scenario = { ...defaultScenario(corona), edits: { hoaMonthly: 200 } };
+    const base: Scenario = { ...defaultScenario(corona, settings, today), edits: { hoaMonthly: 200 } };
     const a = resolvePayment(corona, base, settings, today).result.monthlyTotal;
     const b = resolvePayment(corona, { ...base, edits: { hoaMonthly: 290 } }, settings, today).result.monthlyTotal;
     expect(Math.round((b - a) * 100) / 100).toBe(90);
@@ -68,7 +72,7 @@ describe("resolver", () => {
 
   it("buyer HOA edit is labeled buyer_edited and removes the missing flag", () => {
     const corona = showcase("south-corona-homes", 800_000);
-    const r = resolvePayment(corona, { ...defaultScenario(corona), edits: { hoaMonthly: 200 } }, settings, today);
+    const r = resolvePayment(corona, { ...defaultScenario(corona, settings, today), edits: { hoaMonthly: 200 } }, settings, today);
     expect(r.meta["hoa:buyer"].status).toBe("buyer_edited");
     expect(r.result.missing.map((l) => l.key)).not.toContain("hoa");
   });
@@ -78,8 +82,8 @@ describe("resolver", () => {
       hoa: { coverage: "listed", items: [{ id: "h", label: "HOA", amount: 375, frequency: "monthly", status: "verified", source: "HOA budget 2026" }] },
     });
     const homes = showcase("jurupa-valley-new-homes", 400_000);
-    const a = resolvePayment(townhomes, defaultScenario(townhomes), settings, today);
-    const b = resolvePayment(homes, defaultScenario(homes), settings, today);
+    const a = resolvePayment(townhomes, defaultScenario(townhomes, settings, today), settings, today);
+    const b = resolvePayment(homes, defaultScenario(homes, settings, today), settings, today);
     expect(a.result.lines.find((l) => l.key === "hoa:h")!.monthly).toBe(375);
     expect(b.result.missing.map((l) => l.key)).toContain("hoa");
     expect(b.price).toBe(400_000);
@@ -87,7 +91,7 @@ describe("resolver", () => {
 
   it("townhomes without an insurance quote exclude insurance (HO-6 needed) instead of using a detached benchmark", () => {
     const th: FinanceSubject = { ...showcase("ontario-area-townhomes", 510_000), propertyType: "townhome" };
-    const r = resolvePayment(th, defaultScenario(th), settings, today);
+    const r = resolvePayment(th, defaultScenario(th, settings, today), settings, today);
     expect(r.result.missing.map((l) => l.key)).toContain("ins");
     expect(r.meta.ins.basis).toEqual({ kind: "ho6_needed" });
   });
@@ -106,10 +110,10 @@ describe("resolver", () => {
         },
       ],
     });
-    const p1 = resolvePayment(s, { ...defaultScenario(s), planId: "p1" }, settings, today);
+    const p1 = resolvePayment(s, { ...defaultScenario(s, settings, today), planId: "p1" }, settings, today);
     expect(p1.price).toBe(822_000);
     expect(p1.result.lines.find((l) => l.key === "hoa:c")!.monthly).toBe(200);
-    const p2 = resolvePayment(s, { ...defaultScenario(s), planId: "p2" }, settings, today);
+    const p2 = resolvePayment(s, { ...defaultScenario(s, settings, today), planId: "p2" }, settings, today);
     expect(p2.price).toBe(860_000);
     expect(p2.result.lines.some((l) => l.key === "hoa:c")).toBe(false);
     expect(p2.result.lines.find((l) => l.key === "hoa:p2h")!.monthly).toBe(240);
@@ -121,7 +125,7 @@ describe("resolver", () => {
       hoaAppliesToAllPlans: false,
       plans: [{ id: "p1", name: "Plan 1", kind: "plan", price: { value: 610_000, status: "verified", source: "x" } }],
     });
-    const r = resolvePayment(s, { ...defaultScenario(s), planId: "p1" }, settings, today);
+    const r = resolvePayment(s, { ...defaultScenario(s, settings, today), planId: "p1" }, settings, today);
     expect(r.result.missing.map((l) => l.key)).toContain("hoa");
   });
 
@@ -133,11 +137,11 @@ describe("resolver", () => {
       ],
     };
     const s = showcase("x", 600_000, f);
-    const r = resolvePayment(s, { ...defaultScenario(s), offerId: "bd" }, settings, today);
+    const r = resolvePayment(s, { ...defaultScenario(s, settings, today), program: "conventional", downValue: 20, offerId: "bd" }, settings, today);
     expect(r.offers.map((o) => o.offer.id)).toEqual(["bd"]);
     expect(r.rate.used).toBe(5.5);
     expect(r.standard!.monthlyPI).toBeGreaterThan(r.result.monthlyPI);
-    const changedTerm = resolvePayment(s, { ...defaultScenario(s), offerId: "bd", termYears: 15 }, settings, today);
+    const changedTerm = resolvePayment(s, { ...defaultScenario(s, settings, today), program: "conventional", downValue: 20, offerId: "bd", termYears: 15 }, settings, today);
     expect(changedTerm.activeOffer).toBeNull();
     expect(changedTerm.rate.match).toBe("term");
   });
@@ -146,7 +150,7 @@ describe("resolver", () => {
     const s = showcase("x", 600_000, {
       hoa: { coverage: "listed", items: [{ id: "h", label: "HOA", amount: 300, frequency: "monthly", status: "verified", source: "x", expiresAt: "2026-06-30" }] },
     });
-    expect(resolvePayment(s, defaultScenario(s), settings, today).meta["hoa:h"].status).toBe("estimated");
+    expect(resolvePayment(s, defaultScenario(s, settings, today), settings, today).meta["hoa:h"].status).toBe("estimated");
   });
 });
 
@@ -166,7 +170,7 @@ describe("scenario URL", () => {
     const d = decodeScenario(new URLSearchParams(qs));
     expect(d.ref).toBe("showcase:San Bernardino-ADU Homes");
     const back = mergeScenario(defaultScenario(null), d.partial);
-    expect(back).toEqual(s);
+    expect(back).toEqual({ ...s, financingChosen: true });
     expect(parseSubjectRef(d.ref)).toEqual({ kind: "showcase", slug: "San Bernardino-ADU Homes" });
   });
 

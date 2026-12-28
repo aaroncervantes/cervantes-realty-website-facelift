@@ -28,6 +28,7 @@ import {
   usePaymentCountUp,
 } from "./controls";
 import type { PaymentScenarioState } from "./usePaymentScenario";
+import { formatRatePercent } from "@/lib/finance/rates";
 
 const GROUP_COLORS: Record<LineGroup, string> = {
   mi: COLORS.mip,
@@ -41,6 +42,8 @@ const GROUP_COLORS: Record<LineGroup, string> = {
 export function lineLabel(line: PaymentLine, c: FinanceCopy, program: LoanProgram): string {
   if (line.key === "mi") return program === "fha" ? c.miFha : c.miConv;
   if (line.label && line.key !== "hoa:buyer" && line.key !== "assess:buyer") return line.label;
+  if (line.group === "assessment" && line.key.startsWith("assess:"))
+    return line.kind === "mello_roos" || line.kind === "cfd" || !line.kind ? c.melloRoos : c.otherAssessment;
   return c.groups[line.group];
 }
 
@@ -77,13 +80,13 @@ function basisText(meta: LineMeta | undefined, c: FinanceCopy): string {
   if (!b) return "";
   switch (b.kind) {
     case "rate_of_price":
-      return `${fill(c.basisRate, { rate: b.ratePercent.toFixed(2), base: formatCurrency(b.base) })}${b.proxy ? ` · ${c.basisProxy}` : ""}`;
+      return `${fill(c.basisRate, { rate: formatRatePercent(b.ratePercent), base: formatCurrency(b.base) })}${b.proxy ? ` · ${c.basisProxy}` : ""}`;
     case "fixed_annual":
       return fill(c.basisAnnual, { amount: formatCurrency(b.annual) });
     case "fixed_monthly":
       return fill(c.basisMonthly, { amount: formatCurrency(b.monthly) });
     case "program":
-      return fill(c.basisProgram, { rate: b.ratePercent.toFixed(2), base: formatCurrency(b.base) });
+      return fill(c.basisProgram, { rate: formatRatePercent(b.ratePercent), base: formatCurrency(b.base) });
     case "pmi_quote_needed":
       return c.basisPmiQuote;
     case "ho6_needed":
@@ -137,6 +140,8 @@ export function PaymentEstimator({
   const isPage = variant === "page";
   const { subject, scenario, update, reset, resolved, isDefault, shareQuery } = state;
   const [open, setOpen] = useState(isPage);
+  const [advanced, setAdvanced] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const total = resolved ? resolved.result.monthlyTotal : 0;
   const shown = usePaymentCountUp(total, reduced);
@@ -183,7 +188,7 @@ export function PaymentEstimator({
           down: `${formatCurrency(r.downPayment)} (${formatDownPercent(downPercentShown)}%)`,
           program: c.programs[program],
           term: scenario.termYears,
-          rate: resolved.rate.used.toFixed(2),
+          rate: formatRatePercent(resolved.rate.used),
         });
 
   const visibleLines = r.lines.filter((l) => !l.missing && !l.excluded && l.monthly > 0);
@@ -205,7 +210,7 @@ export function PaymentEstimator({
         matched: rate.matchedTerm ?? "",
       });
     if (rate.stale)
-      return fill(c.rateStale, { rate: (rate.ratePercent ?? 0).toFixed(2), date: formatIsoDate(rate.asOf, locale) });
+      return fill(c.rateStale, { rate: formatRatePercent(rate.ratePercent ?? 0), date: formatIsoDate(rate.asOf, locale) });
     return null;
   })();
 
@@ -382,6 +387,30 @@ export function PaymentEstimator({
             {c.pi}: {formatCurrency(display.pi)}
           </p>
         )}
+        {r.mipDuration && (
+          <p className="mt-1 text-[11px] leading-snug text-gray-500" data-testid="fha-mip-duration">
+            {r.mipDuration === "eleven_years" ? c.mipEleven : c.mipTerm}
+          </p>
+        )}
+
+        <div className="mt-4">
+          <FieldLabel>{c.inputs.program}</FieldLabel>
+          <div className="mt-1.5 grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={c.inputs.program}>
+            {PROGRAMS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                role="radio"
+                aria-checked={scenario.program === p}
+                className={chip(scenario.program === p)}
+                onClick={() => update({ program: p, offerId: null })}
+                data-testid={`program-${p}`}
+              >
+                {c.programs[p]}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {(r.missing.length > 0 || r.excluded.length > 0) && (
           <div className="mt-3 rounded-xl bg-amber-50/70 px-3 py-2.5 text-[12px] text-amber-900" data-testid="payment-missing">
@@ -421,9 +450,30 @@ export function PaymentEstimator({
               min: "minPercent" in w ? w.minPercent : "",
               year: "year" in w ? w.year : "",
               limit: "limit" in w ? formatCurrency(w.limit) : "",
+              down: "downPercent" in w ? w.downPercent : "",
             })}
           </p>
         ))}
+
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#8a6f28] hover:text-[#1a1a1a]"
+          data-testid="payment-toggle"
+        >
+          {open ? c.hideBreakdown : c.showBreakdown}
+          <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+        </button>
+        <a
+          href={paymentContextUrl(buyTypeform(subject.kind === "listing" ? "listing" : "calculator"), subject.ref, resolved)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 flex w-full items-center justify-center rounded-xl bg-[#1a1a1a] px-5 py-3.5 text-center text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#c9a84c]"
+          data-testid="payment-cta"
+        >
+          {c.ctaBreakdown}
+        </a>
 
         {resolved.offers.length > 0 && (
           <div className="mt-4 rounded-xl border border-[#c9a84c]/40 bg-[#c9a84c]/[0.06] p-3.5 text-[12px]">
@@ -435,7 +485,7 @@ export function PaymentEstimator({
                   <p className="text-gray-700">
                     {fill(c.offerLine, {
                       label: offer.label,
-                      rate: offer.noteRatePercent.toFixed(3).replace(/0$/, ""),
+                      rate: formatRatePercent(offer.noteRatePercent),
                       term: offer.termYears,
                       program: offer.program === "any" ? "" : c.programs[offer.program],
                       date: formatIsoDate(offer.expiresAt, locale),
@@ -447,21 +497,22 @@ export function PaymentEstimator({
                     <ul className="mt-1.5 space-y-0.5 tabular-nums">
                       {schedule.map((row) => (
                         <li key={row.label}>
-                          {c.buydown[row.label]}: {formatCurrency(row.payment)} @ {row.ratePercent.toFixed(2)}%
+                          {c.buydown[row.label]}: {formatCurrency(row.payment)} @ {formatRatePercent(row.ratePercent)}%
                         </li>
                       ))}
                       <li className="text-gray-500">
-                        {fill(c.buydownNote, { rate: offer.noteRatePercent.toFixed(2) })}
+                        {fill(c.buydownNote, { rate: formatRatePercent(offer.noteRatePercent) })}
                       </li>
                     </ul>
                   )}
                   {active && resolved.standard && (
                     <p className="mt-1 text-gray-600">
                       {fill(c.standardAt, {
-                        rate: (resolved.input.noteRatePercent === offer.noteRatePercent
-                          ? scenario.rateOverride ?? resolved.rate.ratePercent ?? 0
-                          : resolved.input.noteRatePercent
-                        ).toFixed(2),
+                        rate: formatRatePercent(
+                          resolved.input.noteRatePercent === offer.noteRatePercent
+                            ? scenario.rateOverride ?? resolved.rate.ratePercent ?? 0
+                            : resolved.input.noteRatePercent,
+                        ),
                         amount: formatCurrency(resolved.standard.monthlyTotal),
                       })}
                     </p>
@@ -525,16 +576,6 @@ export function PaymentEstimator({
           </ul>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#8a6f28] hover:text-[#1a1a1a]"
-          data-testid="payment-toggle"
-        >
-          {open ? c.hideBreakdown : c.showBreakdown}
-          <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
-        </button>
       </div>
 
       {open && (
@@ -554,25 +595,6 @@ export function PaymentEstimator({
                 />
               </div>
               <p className="shrink-0 text-sm font-semibold tabular-nums">{formatCurrency(price)}</p>
-            </div>
-
-            <div>
-              <FieldLabel>{c.inputs.program}</FieldLabel>
-              <div className="mt-1.5 grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={c.inputs.program}>
-                {PROGRAMS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    role="radio"
-                    aria-checked={program === p || scenario.program === p}
-                    className={chip(scenario.program === p)}
-                    onClick={() => update({ program: p, offerId: null })}
-                    data-testid={`program-${p}`}
-                  >
-                    {c.programs[p]}
-                  </button>
-                ))}
-              </div>
             </div>
 
             {scenario.program !== "cash" && (
@@ -629,19 +651,6 @@ export function PaymentEstimator({
 
             {scenario.program !== "cash" && (
               <div>
-                <FieldLabel>{c.inputs.term}</FieldLabel>
-                <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-                  {TERM_OPTIONS.map((y) => (
-                    <button key={y} type="button" className={chip(scenario.termYears === y)} onClick={() => update({ termYears: y, offerId: null })}>
-                      {y} {c.inputs.years}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {scenario.program !== "cash" && (
-              <div>
                 <FieldLabel>{c.inputs.rate}</FieldLabel>
                 <div className="mt-1.5 grid grid-cols-2 gap-2">
                   <button
@@ -650,7 +659,7 @@ export function PaymentEstimator({
                     className={`rounded-xl px-3 py-2.5 text-left ${scenario.rateOverride === null ? "bg-[#c9a84c]/15 ring-2 ring-[#c9a84c]" : "bg-white ring-1 ring-black/10"}`}
                   >
                     <span className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500">{c.inputs.planningRate}</span>
-                    <span className="block text-base font-bold tabular-nums">{(resolved.rate.ratePercent ?? 0).toFixed(2)}%</span>
+                    <span className="block text-base font-bold tabular-nums">{formatRatePercent(resolved.rate.ratePercent ?? 0)}%</span>
                     <span className="block text-[10px] text-gray-500">{formatIsoDate(resolved.rate.asOf, locale)}</span>
                   </button>
                   <div className={`rounded-xl px-3 py-2.5 ${scenario.rateOverride !== null ? "bg-[#c9a84c]/15 ring-2 ring-[#c9a84c]" : "bg-white ring-1 ring-black/10"}`}>
@@ -667,6 +676,35 @@ export function PaymentEstimator({
                       <span className="text-xs text-gray-400">%</span>
                     </span>
                   </div>
+                </div>
+              </div>
+            )}
+
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setAdvanced((a) => !a)}
+            aria-expanded={advanced}
+            className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#8a6f28] hover:text-[#1a1a1a]"
+            data-testid="advanced-toggle"
+          >
+            {advanced ? c.hideAdvanced : c.advancedSettings}
+            <ChevronDown className={`h-4 w-4 transition-transform ${advanced ? "rotate-180" : ""}`} />
+          </button>
+
+          {advanced && (
+            <div data-testid="advanced-settings">
+              <div className="mt-4 grid gap-4">
+            {scenario.program !== "cash" && (
+              <div>
+                <FieldLabel>{c.inputs.term}</FieldLabel>
+                <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                  {TERM_OPTIONS.map((y) => (
+                    <button key={y} type="button" className={chip(scenario.termYears === y)} onClick={() => update({ termYears: y, offerId: null })}>
+                      {y} {c.inputs.years}
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
@@ -781,6 +819,8 @@ export function PaymentEstimator({
               </dd>
             </div>
           </dl>
+              </div>
+          )}
         </div>
       )}
 
@@ -812,6 +852,36 @@ export function PaymentEstimator({
             <Link to={`/compare?a=${encodeURIComponent(subject.ref)}`} className="hover:text-[#c9a84c]" data-testid="compare-link">
               {c.compare}
             </Link>
+          )}
+          {!isDefault && (
+            <button
+              type="button"
+              className="hover:text-[#c9a84c]"
+              data-testid="share-link"
+              onClick={() => {
+                const path =
+                  subject.kind === "listing"
+                    ? `/listing/${subject.ref.slice(8)}`
+                    : subject.kind === "showcase"
+                      ? `/new-homes/${encodeURIComponent(subject.ref.slice(9))}`
+                      : "/calculator";
+                const url = `${window.location.origin}${path}?${shareQuery}`;
+                const clip = navigator.clipboard;
+                if (!clip) {
+                  window.prompt(c.shareLink, url);
+                  return;
+                }
+                clip.writeText(url).then(
+                  () => {
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 2000);
+                  },
+                  () => window.prompt(c.shareLink, url),
+                );
+              }}
+            >
+              {copied ? c.linkCopied : c.shareLink}
+            </button>
           )}
           {!isDefault && subject.kind !== "example" && (
             <button type="button" onClick={reset} className="inline-flex items-center gap-1 hover:text-[#c9a84c]" data-testid="reset-home">

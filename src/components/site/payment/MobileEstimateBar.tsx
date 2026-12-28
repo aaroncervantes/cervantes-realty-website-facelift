@@ -3,6 +3,7 @@ import { fill } from "@/lib/i18n";
 import { formatCurrency } from "@/lib/mortgage";
 import { useFinanceCopy } from "@/lib/finance/copy";
 import type { PaymentScenarioState } from "./usePaymentScenario";
+import { formatRatePercent } from "@/lib/finance/rates";
 
 /** One-line scenario under the mobile total: "20% down · Conventional · 30-yr · 6.30%". */
 export function useScenarioLine(state: PaymentScenarioState): string {
@@ -14,7 +15,7 @@ export function useScenarioLine(state: PaymentScenarioState): string {
     down: `${Math.round(r.result.downPercent * 10) / 10}%`,
     program: c.programs[r.result.program],
     term: r.input.termYears,
-    rate: r.rate.used.toFixed(2),
+    rate: formatRatePercent(r.rate.used),
   });
 }
 

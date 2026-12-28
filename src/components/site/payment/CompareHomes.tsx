@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { usePublicListings, isClosedListing } from "@/lib/listings";
 import { usePublicShowcaseHomes } from "@/lib/showcaseHomes";
@@ -19,10 +19,12 @@ import { listingSubject, showcaseSubject } from "@/lib/finance/subjects";
 import type { LoanProgram } from "@/lib/finance/types";
 import { PercentDraftInput } from "./controls";
 import { lineLabel, missingText } from "./PaymentEstimator";
+import { formatRatePercent } from "@/lib/finance/rates";
 
 type Financing = Pick<Scenario, "program" | "downValue" | "termYears" | "rateOverride">;
 
-function readFinancing(p: URLSearchParams): Financing {
+function readFinancing(p: URLSearchParams): Financing | null {
+  if (!p.get("prog") && p.get("dp") === null) return null;
   const prog = p.get("prog");
   const program = (PROGRAMS as string[]).includes(prog || "") ? (prog as LoanProgram) : "conventional";
   const dp = Number(p.get("dp"));
@@ -30,7 +32,7 @@ function readFinancing(p: URLSearchParams): Financing {
   const rate = p.get("rate");
   return {
     program,
-    downValue: Number.isFinite(dp) && dp >= 0 && dp <= 100 && p.get("dp") !== null ? dp : 20,
+    downValue: Number.isFinite(dp) && dp >= 0 && dp <= 100 && p.get("dp") !== null ? dp : 5,
     termYears: (TERM_OPTIONS as readonly number[]).includes(term) ? term : 30,
     rateOverride: rate !== null && Number.isFinite(Number(rate)) && Number(rate) <= 20 ? Number(rate) : null,
   };
@@ -45,7 +47,8 @@ export function CompareHomes() {
   const { settings, ready } = useFinanceSettings();
   const [a, setA] = useState(params.get("a") || "");
   const [b, setB] = useState(params.get("b") || "");
-  const [fin, setFin] = useState<Financing>(() => readFinancing(params));
+  const [fin, setFin] = useState<Financing>(() => readFinancing(params) ?? { program: "conventional", downValue: 5, termYears: 30, rateOverride: null });
+  const financingFromUrl = useMemo(() => readFinancing(params) !== null, [params]);
   const today = useMemo(() => new Date(), []);
 
   const subjects = useMemo(() => {
@@ -61,14 +64,26 @@ export function CompareHomes() {
     return map;
   }, [listings.data, showcases.data]);
 
+  const appliedDefault = useRef(financingFromUrl);
+  useEffect(() => {
+    if (appliedDefault.current || !ready) return;
+    const subject = subjects.get(a) ?? subjects.get(b);
+    if (!subject) return;
+    const d = defaultScenario(subject, settings);
+    appliedDefault.current = true;
+    setFin({ program: d.program, downValue: d.downValue, termYears: d.termYears, rateOverride: null });
+  }, [a, b, ready, settings, subjects]);
+
   useEffect(() => {
     const next = new URLSearchParams();
     if (a) next.set("a", a);
     if (b) next.set("b", b);
-    next.set("prog", fin.program);
-    next.set("dp", String(fin.downValue));
-    next.set("term", String(fin.termYears));
-    if (fin.rateOverride !== null) next.set("rate", String(fin.rateOverride));
+    if (appliedDefault.current || a || b) {
+      next.set("prog", fin.program);
+      next.set("dp", String(fin.downValue));
+      next.set("term", String(fin.termYears));
+      if (fin.rateOverride !== null) next.set("rate", String(fin.rateOverride));
+    }
     if (next.toString() !== params.toString()) setParams(next, { replace: true, preventScrollReset: true });
   }, [a, b, fin, params, setParams]);
 
@@ -79,7 +94,7 @@ export function CompareHomes() {
       subject,
       r: resolvePayment(
         subject,
-        { ...defaultScenario(subject), ...fin, downMode: "percent" },
+        { ...defaultScenario(subject, settings), ...fin, downMode: "percent" },
         settings,
         today,
       ),
@@ -197,7 +212,7 @@ export function CompareHomes() {
         {planning && fin.rateOverride === null && (
           <p className="mt-2 text-[11px] text-gray-500">
             {planning.stale
-              ? fill(c.rateStale, { rate: (planning.ratePercent ?? 0).toFixed(2), date: formatIsoDate(planning.asOf, locale) })
+              ? fill(c.rateStale, { rate: formatRatePercent(planning.ratePercent ?? 0), date: formatIsoDate(planning.asOf, locale) })
               : fill(c.rateFresh, { date: formatIsoDate(planning.asOf, locale) })}
           </p>
         )}

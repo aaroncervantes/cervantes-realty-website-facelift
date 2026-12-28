@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { AlertTriangle, Plus, Trash2 } from "lucide-react";
 import { formatCurrency } from "@/lib/mortgage";
+import { formatRatePercent } from "@/lib/finance/rates";
 import { reconcileDisplay } from "@/lib/finance/engine";
 import { defaultScenario, resolvePayment, type FinanceSubject } from "@/lib/finance/resolve";
 import { reviewSubject, type ReviewFlag } from "@/lib/finance/review";
@@ -17,6 +18,7 @@ import type {
   FinancingOffer,
   Frequency,
   LoanProgram,
+  CollectionFinancials,
   PlanFinancials,
   PropertyFinancials,
   PropertyType,
@@ -257,6 +259,18 @@ function TaxEditor({ tax, assessments, onChange }: { tax: TaxInfo | undefined; a
             <input type="checkbox" checked={!!t.combinedCoverageConfirmed} onChange={(e) => onChange({ ...t, combinedCoverageConfirmed: e.target.checked })} />
             The source states exactly which assessments are included
           </label>
+          <label className="flex items-center gap-2 text-xs text-gray-600">
+            <input
+              type="checkbox"
+              checked={(assessments?.items ?? []).filter((it) => it.kind === "mello_roos" || it.kind === "cfd").every((it) => (t.combinedIncludes ?? []).includes(it.id)) && (assessments?.items ?? []).some((it) => it.kind === "mello_roos" || it.kind === "cfd")}
+              onChange={(e) => {
+                const ids = (assessments?.items ?? []).filter((it) => it.kind === "mello_roos" || it.kind === "cfd").map((it) => it.id);
+                const kept = (t.combinedIncludes ?? []).filter((id) => !ids.includes(id));
+                onChange({ ...t, combinedIncludes: e.target.checked ? [...kept, ...ids] : kept });
+              }}
+            />
+            Property tax estimate includes Mello-Roos
+          </label>
         </>
       )}
     </div>
@@ -280,7 +294,7 @@ function OffersEditor({ offers, onChange }: { offers: FinancingOffer[] | undefin
           <L label="Note rate (%)"><input className={input} inputMode="decimal" value={o.noteRatePercent} onChange={(e) => setItem(i, { noteRatePercent: Number(e.target.value) || 0 })} /></L>
           <L label="Buydown">
             <select className={input} value={o.buydown} onChange={(e) => setItem(i, { buydown: e.target.value as FinancingOffer["buydown"] })}>
-              <option value="none">None</option><option value="2-1">2-1</option><option value="1-0">1-0</option>
+              <option value="none">None</option><option value="3-2-1">3-2-1</option><option value="2-1">2-1</option><option value="1-0">1-0</option>
             </select>
           </L>
           <L label="Points"><input className={input} inputMode="decimal" value={o.points ?? ""} onChange={(e) => setItem(i, { points: numOrNull(e.target.value) })} /></L>
@@ -306,9 +320,44 @@ function OffersEditor({ offers, onChange }: { offers: FinancingOffer[] | undefin
   );
 }
 
-function PlansEditor({ plans, onChange }: { plans: PlanFinancials[] | undefined; onChange: (p: PlanFinancials[]) => void }) {
+function CollectionsEditor({ collections, onChange }: { collections: CollectionFinancials[] | undefined; onChange: (c: CollectionFinancials[]) => void }) {
+  const list = collections ?? [];
+  const setItem = (i: number, patch: Partial<CollectionFinancials>) => onChange(list.map((c, j) => (j === i ? { ...c, ...patch } : c)));
+  return (
+    <div className="space-y-3">
+      {list.map((c, i) => (
+        <div key={c.id} className="rounded-lg bg-gray-50 p-3 space-y-2">
+          <L label="Collection or phase name"><input className={input} value={c.name} onChange={(e) => setItem(i, { name: e.target.value })} /></L>
+          <p className="text-[11px] text-gray-500">Values here apply to plans in this collection unless the plan overrides them. Leave a group unknown to inherit the community.</p>
+          <DuesEditor dues={c.hoa} onChange={(hoa) => setItem(i, { hoa })} />
+          <AssessmentsEditor a={c.assessments} onChange={(assessments) => setItem(i, { assessments })} />
+          <TaxEditor tax={c.tax} assessments={c.assessments} onChange={(tax) => setItem(i, { tax })} />
+          <button type="button" className="text-xs text-red-600 inline-flex items-center gap-1" onClick={() => onChange(list.filter((_, j) => j !== i))}>
+            <Trash2 className="w-3.5 h-3.5" /> Remove collection
+          </button>
+        </div>
+      ))}
+      <button type="button" className="text-xs font-semibold inline-flex items-center gap-1 hover:text-[#c9a84c]"
+        onClick={() => onChange([...list, { id: newId("col"), name: "Collection" }])}>
+        <Plus className="w-3.5 h-3.5" /> Add collection or phase
+      </button>
+    </div>
+  );
+}
+
+function PlansEditor({ plans, collections, onChange }: { plans: PlanFinancials[] | undefined; collections: CollectionFinancials[] | undefined; onChange: (p: PlanFinancials[]) => void }) {
   const list = plans ?? [];
   const setItem = (i: number, patch: Partial<PlanFinancials>) => onChange(list.map((p, j) => (j === i ? { ...p, ...patch } : p)));
+  const clearOverrides = (i: number) => {
+    const p = list[i];
+    const next = { ...p };
+    delete next.hoa;
+    delete next.assessments;
+    delete next.tax;
+    delete next.insurance;
+    delete next.offers;
+    onChange(list.map((row, j) => (j === i ? next : row)));
+  };
   return (
     <div className="space-y-3">
       {list.map((p, i) => (
@@ -320,6 +369,12 @@ function PlansEditor({ plans, onChange }: { plans: PlanFinancials[] | undefined;
                 <option value="plan">Floor plan</option><option value="homesite">Homesite</option>
               </select>
             </L>
+            <L label="Collection / phase">
+              <select className={input} value={p.collectionId ?? ""} onChange={(e) => setItem(i, { collectionId: e.target.value || undefined })}>
+                <option value="">Community</option>
+                {(collections ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </L>
             <L label="Lot premium ($)"><input className={input} inputMode="decimal" value={p.lotPremium ?? ""} onChange={(e) => setItem(i, { lotPremium: numOrNull(e.target.value) })} /></L>
             <L label="Options ($)"><input className={input} inputMode="decimal" value={p.options ?? ""} onChange={(e) => setItem(i, { options: numOrNull(e.target.value) })} /></L>
             <label className="flex items-center gap-2 text-xs text-gray-600">
@@ -327,9 +382,20 @@ function PlansEditor({ plans, onChange }: { plans: PlanFinancials[] | undefined;
             </label>
           </div>
           <FactRow label="Base price" unit="$" fact={p.price} onChange={(f) => setItem(i, { price: f ?? { value: null, status: "unknown" } })} />
-          <button type="button" className="text-xs text-red-600 inline-flex items-center gap-1" onClick={() => onChange(list.filter((_, j) => j !== i))}>
-            <Trash2 className="w-3.5 h-3.5" /> Remove
-          </button>
+          <details className="text-xs">
+            <summary className="cursor-pointer font-semibold">Plan overrides (blank inherits)</summary>
+            <div className="mt-2 space-y-3">
+              <DuesEditor dues={p.hoa} onChange={(hoa) => setItem(i, { hoa })} />
+              <AssessmentsEditor a={p.assessments} onChange={(assessments) => setItem(i, { assessments })} />
+              <TaxEditor tax={p.tax} assessments={p.assessments} onChange={(tax) => setItem(i, { tax })} />
+            </div>
+          </details>
+          <div className="flex gap-4">
+            <button type="button" className="text-xs font-semibold hover:text-[#c9a84c]" onClick={() => clearOverrides(i)}>Reset to inherited</button>
+            <button type="button" className="text-xs text-red-600 inline-flex items-center gap-1" onClick={() => onChange(list.filter((_, j) => j !== i))}>
+              <Trash2 className="w-3.5 h-3.5" /> Remove
+            </button>
+          </div>
         </div>
       ))}
       <button type="button" className="text-xs font-semibold inline-flex items-center gap-1 text-[#1a1a1a] hover:text-[#c9a84c]"
@@ -385,7 +451,7 @@ export function FinancialsEditor({
   const flags = useMemo(() => reviewSubject(subject, today, snapshot), [subject, today, snapshot]);
   const preview = useMemo(() => {
     if (!ready || !subject.price) return null;
-    const r = resolvePayment(subject, defaultScenario(subject), settings, today);
+    const r = resolvePayment(subject, defaultScenario(subject, settings), settings, today);
     return { r, d: reconcileDisplay(r.result) };
   }, [subject, settings, ready, today]);
   const disabled = schemaReady === false;
@@ -393,7 +459,7 @@ export function FinancialsEditor({
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4" data-testid="financials-editor">
       <div>
-        <h3 className="font-serif text-lg font-bold text-[#1a1a1a]">Payment assumptions</h3>
+        <h3 className="font-serif text-lg font-bold text-[#1a1a1a]">Financial Information</h3>
         <p className="text-xs text-gray-500 mt-1">
           Drives every payment estimate for this home. Unknown values are shown to buyers as “not included · amount pending”, never as $0.
         </p>
@@ -428,7 +494,8 @@ export function FinancialsEditor({
         </div>
 
         <Box title="Price used for estimates">
-          <FactRow label="Price" unit="$" fact={value.price} onChange={(price) => set({ price })} hint="Blank = the listed price above" />
+          <FactRow label="Default calculator price" unit="$" fact={value.price} onChange={(price) => set({ price })} hint="Blank = the listed or starting price" />
+          <FactRow label="Maximum price" unit="$" fact={value.priceHigh} onChange={(priceHigh) => set({ priceHigh })} hint="Optional published high end" />
         </Box>
 
         <Box title="HOA dues" aside={allowPlans ? (
@@ -463,10 +530,10 @@ export function FinancialsEditor({
           <div className="grid grid-cols-3 gap-3">
             <L label="Program">
               <select className={input} value={value.defaults?.program ?? ""} onChange={(e) => set({ defaults: { ...value.defaults, program: (e.target.value || undefined) as LoanProgram | undefined } })}>
-                <option value="">Conventional (site default)</option><option value="conventional">Conventional</option><option value="fha">FHA</option><option value="va">VA</option><option value="cash">Cash</option>
+                <option value="">Price-based default (FHA 3.5% at or below $700,000, otherwise conventional 5%)</option><option value="conventional">Conventional</option><option value="fha">FHA</option><option value="va">VA</option><option value="cash">Cash</option>
               </select>
             </L>
-            <L label="Down (%)"><input className={input} inputMode="decimal" value={value.defaults?.downPercent ?? ""} placeholder="20" onChange={(e) => set({ defaults: { ...value.defaults, downPercent: numOrNull(e.target.value) ?? undefined } })} /></L>
+            <L label="Down (%)" hint="Blank uses the price-based default"><input className={input} inputMode="decimal" value={value.defaults?.downPercent ?? ""} placeholder="Auto" onChange={(e) => set({ defaults: { ...value.defaults, downPercent: numOrNull(e.target.value) ?? undefined } })} /></L>
             <L label="Term (yrs)"><input className={input} inputMode="numeric" value={value.defaults?.termYears ?? ""} placeholder="30" onChange={(e) => set({ defaults: { ...value.defaults, termYears: numOrNull(e.target.value) ?? undefined } })} /></L>
           </div>
         </Box>
@@ -475,9 +542,34 @@ export function FinancialsEditor({
           <OffersEditor offers={value.offers} onChange={(offers) => set({ offers })} />
         </Box>
 
+        <Box title="Conventional PMI for this property" >
+          <FactRow label="PMI rate" unit="% of loan per year" fact={value.pmiRatePercent} onChange={(pmiRatePercent) => set({ pmiRatePercent })} hint="Blank uses the site PMI table. This is an estimate, not a quote." />
+        </Box>
+
+        <Box title="Other recurring costs">
+          {(value.otherCosts ?? []).map((o, i) => (
+            <div key={o.id} className="grid grid-cols-2 md:grid-cols-4 gap-2 items-end mb-2">
+              <L label="Label"><input className={input} value={o.label} onChange={(e) => set({ otherCosts: (value.otherCosts ?? []).map((row, j) => j === i ? { ...row, label: e.target.value } : row) })} /></L>
+              <L label="Monthly ($)"><input className={input} inputMode="decimal" value={o.monthly ?? ""} onChange={(e) => set({ otherCosts: (value.otherCosts ?? []).map((row, j) => j === i ? { ...row, monthly: numOrNull(e.target.value) } : row) })} /></L>
+              <L label="Status"><StatusSelect value={o.status} onChange={(status) => set({ otherCosts: (value.otherCosts ?? []).map((row, j) => j === i ? { ...row, status } : row) })} /></L>
+              <button type="button" className="text-xs text-red-600" onClick={() => set({ otherCosts: (value.otherCosts ?? []).filter((_, j) => j !== i) })}>Remove</button>
+            </div>
+          ))}
+          <button type="button" className="text-xs font-semibold inline-flex items-center gap-1 hover:text-[#c9a84c]"
+            onClick={() => set({ otherCosts: [...(value.otherCosts ?? []), { id: newId("other"), label: "Other cost", monthly: null, status: "unknown" }] })}>
+            <Plus className="w-3.5 h-3.5" /> Add recurring cost
+          </button>
+        </Box>
+
+        {allowPlans && (
+          <Box title="Collections and phases">
+            <CollectionsEditor collections={value.collections} onChange={(collections) => set({ collections })} />
+          </Box>
+        )}
+
         {allowPlans && (
           <Box title="Plans and homesites">
-            <PlansEditor plans={value.plans} onChange={(plans) => set({ plans })} />
+            <PlansEditor plans={value.plans} collections={value.collections} onChange={(plans) => set({ plans })} />
           </Box>
         )}
       </fieldset>
@@ -491,7 +583,7 @@ export function FinancialsEditor({
               </p>
               <p className="font-serif text-2xl tabular-nums">{formatCurrency(preview.d.total)}/mo</p>
               <p className="text-xs text-gray-500">
-                {Math.round(preview.r.result.downPercent)}% down · {preview.r.result.program} · {preview.r.input.termYears} yr · {preview.r.rate.used.toFixed(2)}%
+                {Math.round(preview.r.result.downPercent * 10) / 10}% down · {preview.r.result.program} · {preview.r.input.termYears} yr · {formatRatePercent(preview.r.rate.used)}%
               </p>
               <ul className="mt-2 space-y-0.5 text-xs">
                 <li className="flex justify-between"><span>Principal & interest</span><span>{formatCurrency(preview.d.pi)}</span></li>

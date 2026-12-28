@@ -11,7 +11,7 @@ export type LineGroup = "mi" | "tax" | "assessment" | "insurance" | "hoa" | "oth
 
 export interface AssessmentInput {
   coverage: Coverage;
-  items: { id: string; label: string; annualAmount: number | null }[];
+  items: { id: string; label: string; annualAmount: number | null; kind?: string }[];
 }
 
 export type TaxInput =
@@ -75,6 +75,8 @@ export interface PaymentLine {
   group: LineGroup;
   /** Record-provided label (dues/assessment names); UI localizes groups. */
   label?: string;
+  /** For assessments: mello_roos | cfd | special | other. */
+  kind?: string;
   monthly: number;
   missing: boolean;
   excluded: boolean;
@@ -88,7 +90,8 @@ export type PaymentWarning =
   | { code: "exceeds_fha_limit"; limit: number; year: number }
   | { code: "no_county_limits" }
   | { code: "combined_coverage_unclear" }
-  | { code: "range_used" };
+  | { code: "range_used" }
+  | { code: "jumbo_down_low"; downPercent: number };
 
 export interface PaymentResult {
   valid: boolean;
@@ -115,6 +118,8 @@ export interface PaymentResult {
   warnings: PaymentWarning[];
   paymentCount: number;
   totalInterest: number;
+  /** How long FHA annual MIP is charged. Null when the loan is not FHA. */
+  mipDuration: "eleven_years" | "mortgage_term" | null;
 }
 
 const PERIODS: Record<Frequency, number> = {
@@ -192,6 +197,7 @@ function assessmentLines(
       key: `assess:${item.id}`,
       group: "assessment",
       label: item.label,
+      kind: item.kind,
       monthly: known ? (item.annualAmount as number) / 12 : 0,
       missing: !known,
       excluded: false,
@@ -254,12 +260,15 @@ export function calculatePayment(input: PaymentInput): PaymentResult {
         program,
         minPercent: rules.conventional.minDownPercent,
       });
-    if (input.limits?.conforming && baseLoan > input.limits.conforming)
+    if (input.limits?.conforming && baseLoan > input.limits.conforming) {
       warnings.push({
         code: "exceeds_conforming",
         limit: input.limits.conforming,
         year: input.limits.year,
       });
+      if (downPercent < 20 - 1e-9)
+        warnings.push({ code: "jumbo_down_low", downPercent: Math.round(downPercent * 10) / 10 });
+    }
   }
   if ((program === "fha" || program === "conventional") && input.limits === null)
     warnings.push({ code: "no_county_limits" });
@@ -400,6 +409,12 @@ export function calculatePayment(input: PaymentInput): PaymentResult {
     excluded,
     warnings,
     paymentCount,
+    mipDuration:
+      program === "fha"
+        ? ltvPercent <= 90 + 1e-9
+          ? "eleven_years"
+          : "mortgage_term"
+        : null,
     totalInterest: Math.max(0, monthlyPI * paymentCount - loanAmount),
   };
 }

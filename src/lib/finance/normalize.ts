@@ -137,7 +137,7 @@ function offers(v: unknown): FinancingOffer[] | undefined {
       : "any") as FinancingOffer["program"],
     termYears: num(o.termYears) ?? 30,
     noteRatePercent: num(o.noteRatePercent) ?? NaN,
-    buydown: (["none", "2-1", "1-0"].includes(o.buydown as string)
+    buydown: (["none", "3-2-1", "2-1", "1-0"].includes(o.buydown as string)
       ? o.buydown
       : "none") as FinancingOffer["buydown"],
     points: num(o.points),
@@ -152,12 +152,38 @@ function offers(v: unknown): FinancingOffer[] | undefined {
   }));
 }
 
+function collections(v: unknown): PropertyFinancials["collections"] {
+  if (!Array.isArray(v)) return undefined;
+  return v.filter(isObj).map((c, i) => ({
+    id: id(c.id, i),
+    name: str(c.name) || `Collection ${i + 1}`,
+    hoa: dues(c.hoa),
+    assessments: assessments(c.assessments),
+    tax: tax(c.tax),
+    insurance: insurance(c.insurance),
+    offers: offers(c.offers),
+  }));
+}
+
+function otherCosts(v: unknown): PropertyFinancials["otherCosts"] {
+  if (!Array.isArray(v)) return undefined;
+  return v.filter(isObj).map((o, i) => ({
+    id: id(o.id, i),
+    label: str(o.label) || "Other cost",
+    monthly: num(o.monthly),
+    status: status(o.status),
+    source: str(o.source),
+    checkedAt: date(o.checkedAt),
+  }));
+}
+
 function plans(v: unknown): PlanFinancials[] | undefined {
   if (!Array.isArray(v)) return undefined;
   return v.filter(isObj).map((p, i) => ({
     id: id(p.id, i),
     name: str(p.name) || `Plan ${i + 1}`,
     kind: p.kind === "homesite" ? "homesite" : "plan",
+    collectionId: str(p.collectionId)?.slice(0, 60),
     price: fact(p.price) ?? { value: null, status: "unknown" },
     lotPremium: num(p.lotPremium),
     options: num(p.options),
@@ -202,7 +228,10 @@ export function normalizeFinancials(raw: unknown): PropertyFinancials {
         }
       : undefined,
     offers: offers(raw.offers),
+    collections: collections(raw.collections),
     plans: plans(raw.plans),
+    pmiRatePercent: fact(raw.pmiRatePercent),
+    otherCosts: otherCosts(raw.otherCosts),
     review: r
       ? {
           status: (["needs_review", "in_progress", "reviewed"].includes(r.status as string)

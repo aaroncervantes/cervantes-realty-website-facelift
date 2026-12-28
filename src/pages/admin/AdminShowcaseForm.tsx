@@ -310,7 +310,7 @@ export default function AdminShowcaseForm({
           value={form.hoa}
           onChange={(v) => set("hoa", v)}
           placeholder="e.g. Typically ~$280–$400+/mo — confirm current"
-          hint="Marketing text, shown as “not yet verified” until structured HOA values are entered under Payment assumptions."
+          hint="Marketing text only. The calculator uses Financial Information, and this text is labeled as not used in the estimate until those values are entered."
         />
         <Field
           label="Special assessments / Mello-Roos"

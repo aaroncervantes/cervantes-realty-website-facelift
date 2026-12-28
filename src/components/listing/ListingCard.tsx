@@ -10,6 +10,8 @@ import { listingSubject } from "@/lib/finance/subjects";
 import { useFinanceCopy } from "@/lib/finance/copy";
 import { missingText } from "@/components/site/payment/PaymentEstimator";
 import { useHousingEstimate } from "@/components/site/payment/useHousingEstimate";
+import { formatDownPercent } from "@/components/site/payment/controls";
+import { formatRatePercent } from "@/lib/finance/rates";
 
 function localizeBadge(badge: string, t: Strings): string {
   const key = badge.trim().toLowerCase();
@@ -28,10 +30,10 @@ export function ListingCard({ listing }: { listing: Listing }) {
   const { resolved, total } = useHousingEstimate(subject);
   const showEst = !!resolved;
   const estLine = resolved
-    ? fill(resolved.result.isSubtotal ? c.cardSubtotal : c.cardEst, {
+    ? fill(resolved.result.isSubtotal ? c.cardSubtotal : c.cardHousing, {
         amount: formatCurrency(total),
-        down: Math.round(resolved.result.downPercent),
-        rate: resolved.rate.used.toFixed(2),
+        down: formatDownPercent(resolved.result.downPercent),
+        rate: formatRatePercent(resolved.rate.used),
       })
     : "";
   const estTitle = resolved?.result.missing.map((l) => missingText(l, resolved.meta, c)).join(" · ");

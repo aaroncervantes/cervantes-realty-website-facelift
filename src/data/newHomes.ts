@@ -26,7 +26,7 @@ export interface NewHome {
   image: string;
   gallery: string[];
   videoUrl?: string;
-  /** Community payment assumptions (Admin → New Homes → Payment assumptions). */
+  /** Community payment assumptions (Admin → New Homes → Financial Information). */
   financials?: PropertyFinancials;
 }
 

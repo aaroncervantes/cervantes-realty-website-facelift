@@ -16,7 +16,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { useShowcaseDetail } from "@/lib/showcaseHomes";
 import { formatCurrency } from "@/lib/mortgage";
 import { usePageTitle } from "@/hooks/use-page-title";
-import { useLang } from "@/lib/i18n";
+import { fill, useLang } from "@/lib/i18n";
 import { localizeNewHome } from "@/data/publicCopy";
 import { snhQuestionnaire } from "@/lib/site";
 
@@ -56,7 +56,8 @@ function snapshotDues(
       })
       .join("; ");
   }
-  return cmsText.trim() ? `${cmsText.trim()} (${c.snapUnverified})` : "";
+  if (cmsText.trim()) return `${c.snapPending}. ${fill(c.snapMarketing, { text: cmsText.trim() })}`;
+  return c.snapPending;
 }
 
 function snapshotAssessments(
@@ -76,7 +77,8 @@ function snapshotAssessments(
         return `${i.label} ${formatCurrency(i.annualAmount ?? 0)}/yr · ${tag}`;
       })
       .join("; ");
-  return cmsText.trim() ? `${cmsText.trim()} (${c.snapUnverified})` : "";
+  if (cmsText.trim()) return `${c.snapPending}. ${fill(c.snapMarketing, { text: cmsText.trim() })}`;
+  return c.snapPending;
 }
 
 function fillTag(template: string, date: string) {
@@ -118,7 +120,7 @@ const NewHomeDetail = () => {
       ? `${formatCurrency(home.fromPrice)} – ${formatCurrency(home.priceHigh)}`
       : `${t.fromPrice} ${formatCurrency(home.fromPrice)}`);
   const askSnh = snhQuestionnaire("new-homes");
-  const fin = rawHome?.financials;
+  const fin = payment.resolved?.record ?? rawHome?.financials;
 
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a] pb-20 md:pb-0">

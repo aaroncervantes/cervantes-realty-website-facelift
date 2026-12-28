@@ -6,7 +6,7 @@ import {
   type PaymentResult,
   type TaxInput,
 } from "./engine";
-import { limitsFor, type FinanceSettings } from "./settings";
+import { DEFAULT_FINANCE_SETTINGS, limitsFor, type FinanceSettings } from "./settings";
 import {
   buydownSchedule,
   daysBetween,
@@ -59,6 +59,8 @@ export interface BuyerEdits {
 
 export interface Scenario {
   program: LoanProgram;
+  /** True once the buyer chose the program or down payment; defaults then stop re-evaluating. */
+  financingChosen?: boolean;
   downMode: "percent" | "amount";
   downValue: number;
   termYears: number;
@@ -75,13 +77,44 @@ export interface Scenario {
 export const TERM_OPTIONS = [30, 20, 15, 10] as const;
 export const PROGRAMS: LoanProgram[] = ["conventional", "fha", "va", "cash"];
 
-export function defaultScenario(subject: FinanceSubject | null): Scenario {
+/**
+ * Website planning preference for the first view (not a lending rule):
+ * price at or below the threshold → FHA at its minimum down when the FHA
+ * loan fits the county limit; otherwise conventional at the higher default.
+ * The loan-limit warnings still apply to whatever is shown.
+ */
+export function defaultFinancing(
+  subject: FinanceSubject | null,
+  price: number,
+  settings: FinanceSettings,
+  today: Date,
+): { program: LoanProgram; downPercent: number } {
+  const dd = settings.downPaymentDefaults;
+  const limits = limitsFor(settings, subject?.county ?? subject?.financials.county, today);
+  const fhaDown = Math.max(dd.fhaDownPercent, settings.fha.minDownPercent);
+  const fhaFits =
+    price > 0 &&
+    (subject?.propertyType !== "manufactured") &&
+    (!limits?.fha || price * (1 - fhaDown / 100) <= limits.fha);
+  if (price > 0 && price <= dd.fhaThresholdPrice && fhaFits)
+    return { program: "fha", downPercent: fhaDown };
+  return { program: "conventional", downPercent: dd.conventionalDownPercent };
+}
+
+export function defaultScenario(
+  subject: FinanceSubject | null,
+  settings?: FinanceSettings,
+  today: Date = new Date(),
+): Scenario {
   const d = subject?.financials.defaults;
+  const price = subject ? effectiveRecord(subject, null).price ?? 0 : 0;
+  const auto = defaultFinancing(subject, price, settings ?? DEFAULT_FINANCE_SETTINGS, today);
   return {
-    program: d?.program ?? "conventional",
+    program: d?.program ?? auto.program,
     downMode: "percent",
-    downValue: d?.downPercent ?? 20,
+    downValue: d?.downPercent ?? (d?.program ? 20 : auto.downPercent),
     termYears: d?.termYears ?? 30,
+    financingChosen: false,
     rateOverride: null,
     vaFirstUse: true,
     vaExempt: false,
@@ -108,6 +141,8 @@ export interface LineMeta {
     | { kind: "combined"; includes: string[] };
 }
 
+export type InheritanceLevel = "homesite" | "plan" | "collection" | "community" | "local" | "fallback";
+
 export interface EffectiveRecord {
   price: number | null;
   priceKind: FinanceSubject["priceKind"] | "plan";
@@ -120,6 +155,10 @@ export interface EffectiveRecord {
   tax: TaxInfo | undefined;
   insurance: InsuranceInfo | undefined;
   offers: FinancingOffer[];
+  /** Where each cost group came from. */
+  inherited: { hoa: InheritanceLevel; assessments: InheritanceLevel; tax: InheritanceLevel; insurance: InheritanceLevel; offers: InheritanceLevel };
+  pmi: Fact | undefined;
+  otherCosts: NonNullable<PropertyFinancials["otherCosts"]>;
 }
 
 function usable(f: Fact | undefined, _today: Date): f is Fact & { value: number } {
@@ -143,48 +182,75 @@ function displayStatus(status: FactStatus, expiresAt: string | undefined, today:
   return status;
 }
 
+/**
+ * Resolve each cost group in order: homesite → floor plan → collection/phase
+ * → community → (local estimate / disclosed fallback happen in resolvePayment).
+ * A plan value is used only when it is set; community values reach plans only
+ * when the community says they apply to every plan.
+ */
 export function effectiveRecord(
   subject: FinanceSubject,
   planId: string | null,
 ): EffectiveRecord {
   const f = subject.financials;
   const plan = planId ? f.plans?.find((p) => p.id === planId) ?? null : null;
+  const level: InheritanceLevel = plan?.kind === "homesite" ? "homesite" : "plan";
+  const collection = plan?.collectionId ? f.collections?.find((c) => c.id === plan.collectionId) : undefined;
+
+  const pick = <K extends "hoa" | "assessments" | "tax" | "insurance" | "offers">(
+    key: K,
+    communityApplies: boolean,
+  ): [EffectiveRecord[K], InheritanceLevel] => {
+    if (plan && plan[key] !== undefined) return [plan[key] as EffectiveRecord[K], level];
+    if (collection && collection[key] !== undefined) return [collection[key] as EffectiveRecord[K], "collection"];
+    if (communityApplies && f[key] !== undefined) return [f[key] as EffectiveRecord[K], "community"];
+    return [(key === "offers" ? [] : undefined) as EffectiveRecord[K], "fallback"];
+  };
+
+  let price: number | null;
+  let priceKind: EffectiveRecord["priceKind"];
+  let priceStatus: FactStatus;
+  let priceSource: string | undefined;
+  let priceCheckedAt: string | undefined;
   if (plan) {
     const base = typeof plan.price.value === "number" ? plan.price.value : null;
-    const extras = (plan.lotPremium ?? 0) + (plan.options ?? 0);
-    return {
-      price: base === null ? null : base + extras,
-      priceKind: "plan",
-      priceStatus: plan.price.status,
-      priceSource: plan.price.source,
-      priceCheckedAt: plan.price.checkedAt,
-      plan,
-      hoa: plan.hoa ?? (f.hoaAppliesToAllPlans === false ? undefined : f.hoa),
-      assessments:
-        plan.assessments ??
-        (f.assessmentsApplyToAllPlans === false ? undefined : f.assessments),
-      tax: plan.tax ?? f.tax,
-      insurance: plan.insurance ?? f.insurance,
-      offers: plan.offers ?? f.offers ?? [],
-    };
+    price = base === null ? null : base + (plan.lotPremium ?? 0) + (plan.options ?? 0);
+    priceKind = "plan";
+    priceStatus = plan.price.status;
+    priceSource = plan.price.source;
+    priceCheckedAt = plan.price.checkedAt;
+  } else {
+    const priceFact = f.price;
+    const priceFromFact =
+      priceFact && priceFact.status !== "unknown" && typeof priceFact.value === "number"
+        ? priceFact.value
+        : null;
+    price = priceFromFact ?? subject.price;
+    priceKind = subject.priceKind;
+    priceStatus = priceFact?.status ?? (subject.kind === "listing" ? "verified" : "estimated");
+    priceSource = priceFact?.source;
+    priceCheckedAt = priceFact?.checkedAt;
   }
-  const priceFact = f.price;
-  const priceFromFact =
-    priceFact && priceFact.status !== "unknown" && typeof priceFact.value === "number"
-      ? priceFact.value
-      : null;
+  const [hoa, hoaL] = pick("hoa", !plan || f.hoaAppliesToAllPlans !== false);
+  const [assessments, assessL] = pick("assessments", !plan || f.assessmentsApplyToAllPlans !== false);
+  const [tax, taxL] = pick("tax", true);
+  const [insurance, insL] = pick("insurance", true);
+  const [offers, offL] = pick("offers", true);
   return {
-    price: priceFromFact ?? subject.price,
-    priceKind: subject.priceKind,
-    priceStatus: priceFact?.status ?? (subject.kind === "listing" ? "verified" : "estimated"),
-    priceSource: priceFact?.source,
-    priceCheckedAt: priceFact?.checkedAt,
-    plan: null,
-    hoa: f.hoa,
-    assessments: f.assessments,
-    tax: f.tax,
-    insurance: f.insurance,
-    offers: f.offers ?? [],
+    price,
+    priceKind,
+    priceStatus,
+    priceSource,
+    priceCheckedAt,
+    plan,
+    hoa,
+    assessments,
+    tax,
+    insurance,
+    offers: offers ?? [],
+    inherited: { hoa: hoaL, assessments: assessL, tax: taxL, insurance: insL, offers: offL },
+    pmi: f.pmiRatePercent,
+    otherCosts: f.otherCosts ?? [],
   };
 }
 
@@ -206,6 +272,24 @@ export interface ResolvedPayment {
   activeOffer: ApplicableOffer | null;
 }
 
+/** Property PMI rate, else the site's LTV table, else a legacy flat rate, else none. */
+export function pmiRateFor(
+  settings: FinanceSettings,
+  propertyRate: Fact | undefined,
+  ltvPercent: number,
+): { rate: number | null; status: LineStatus; source?: string; checkedAt?: string } {
+  if (usable(propertyRate, new Date()))
+    return { rate: propertyRate.value, status: propertyRate.status === "verified" ? "verified" : "estimated", source: propertyRate.source, checkedAt: propertyRate.checkedAt };
+  const table = [...settings.conventional.pmiTable].sort((a, b) => a.maxLtvPercent - b.maxLtvPercent);
+  if (table.length) {
+    const row = table.find((r) => ltvPercent <= r.maxLtvPercent + 1e-9) ?? table[table.length - 1];
+    return { rate: row.annualPercent, status: "estimated", source: settings.conventional.pmiSource };
+  }
+  if (typeof settings.conventional.pmiAnnualPercent === "number")
+    return { rate: settings.conventional.pmiAnnualPercent, status: "estimated", source: settings.conventional.pmiSource };
+  return { rate: null, status: "unknown", source: settings.conventional.pmiSource };
+}
+
 function assessmentsFor(
   info: AssessmentInfo | undefined,
   today: Date,
@@ -225,6 +309,7 @@ function assessmentsFor(
     items: info.items.map((i) => ({
       id: i.id,
       label: i.label,
+      kind: i.kind,
       annualAmount:
         i.status === "included_elsewhere"
           ? 0
@@ -399,6 +484,15 @@ export function resolvePayment(
     dues = { coverage: "unknown", items: [] };
   }
 
+  // Other recurring costs from the record (paid directly, outside escrow).
+  const other = record.otherCosts.map((o) => ({
+    id: o.id,
+    label: o.label,
+    monthly: o.status === "unknown" ? null : o.monthly,
+  }));
+  for (const o of record.otherCosts)
+    meta[`other:${o.id}`] = { status: displayStatus(o.status, undefined, today), source: o.source, checkedAt: o.checkedAt };
+
   // Rate
   const planning = resolvePlanningRate(settings, scenario.program, scenario.termYears, today);
   const offers: ApplicableOffer[] = [];
@@ -421,8 +515,9 @@ export function resolvePayment(
     typeof scenario.rateOverride === "number" ? scenario.rateOverride : planning.ratePercent ?? 0;
   const used = activeOffer ? activeOffer.offer.noteRatePercent : ownRate;
 
-  const pmiPercent =
-    typeof edits.pmiPercent === "number" ? edits.pmiPercent : settings.conventional.pmiAnnualPercent;
+  const pmiLtv = price > 0 ? ((price - downPayment) / price) * 100 : 0;
+  const pmiEstimate = pmiRateFor(settings, record.pmi, pmiLtv);
+  const pmiPercent = typeof edits.pmiPercent === "number" ? edits.pmiPercent : pmiEstimate.rate;
 
   const input: PaymentInput = {
     price,
@@ -437,6 +532,7 @@ export function resolvePayment(
     tax,
     insurance,
     dues,
+    other,
     exclude: scenario.exclude,
     rules: settings,
     limits: limitsFor(settings, subject.county ?? subject.financials.county, today),
@@ -460,8 +556,9 @@ export function resolvePayment(
           : result.miAnnualPercent === null
             ? { status: "unknown", source: settings.conventional.pmiSource, basis: { kind: "pmi_quote_needed" } }
             : {
-                status: "estimated",
-                source: settings.conventional.pmiSource,
+                status: pmiEstimate.status,
+                source: pmiEstimate.source,
+                checkedAt: pmiEstimate.checkedAt,
                 basis: { kind: "program", ratePercent: result.miAnnualPercent, base: result.baseLoan },
               };
   }

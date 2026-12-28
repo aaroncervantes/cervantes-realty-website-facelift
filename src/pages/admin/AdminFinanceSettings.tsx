@@ -148,14 +148,35 @@ export default function AdminFinanceSettings() {
           ))}
         </Card>
 
-        <Card title="Conventional">
+        <Card title="Down-payment defaults">
+          <p className="text-xs text-gray-500">Website planning preferences, not lending rules. A buyer’s own choice is kept when the price changes.</p>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+            <L label="FHA threshold price ($)"><input className={input} inputMode="decimal" value={form.downPaymentDefaults.fhaThresholdPrice} onChange={(e) => setForm((f) => ({ ...f, downPaymentDefaults: { ...f.downPaymentDefaults, fhaThresholdPrice: num(e.target.value, 700000) } }))} /></L>
+            <L label="FHA down %"><input className={input} inputMode="decimal" value={form.downPaymentDefaults.fhaDownPercent} onChange={(e) => setForm((f) => ({ ...f, downPaymentDefaults: { ...f.downPaymentDefaults, fhaDownPercent: num(e.target.value, 3.5) } }))} /></L>
+            <L label="Conventional down % above the threshold"><input className={input} inputMode="decimal" value={form.downPaymentDefaults.conventionalDownPercent} onChange={(e) => setForm((f) => ({ ...f, downPaymentDefaults: { ...f.downPaymentDefaults, conventionalDownPercent: num(e.target.value, 5) } }))} /></L>
+          </div>
+        </Card>
+
+        <Card title="Conventional PMI (planning estimate)">
+          <p className="text-xs text-gray-500">Used when loan-to-value is above 80%. Cleared automatically at 20% down. If the table and the flat rate are both empty, PMI shows as pending and is left out of the subtotal.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 items-end">
             <L label="Minimum down %"><input className={input} inputMode="decimal" value={form.conventional.minDownPercent} onChange={(e) => setForm((f) => ({ ...f, conventional: { ...f.conventional, minDownPercent: num(e.target.value, 3) } }))} /></L>
-            <L label="PMI annual % of loan" hint="Blank = lender quote needed (shown as pending)">
+            <L label="Flat PMI annual % (only if the table is empty)" hint="Blank with an empty table = PMI pending">
               <input className={input} inputMode="decimal" value={form.conventional.pmiAnnualPercent ?? ""} onChange={(e) => setForm((f) => ({ ...f, conventional: { ...f.conventional, pmiAnnualPercent: e.target.value.trim() === "" ? null : num(e.target.value, 0) } }))} />
             </L>
             <div className="md:col-span-2"><L label="PMI source"><input className={input} value={form.conventional.pmiSource} onChange={(e) => setForm((f) => ({ ...f, conventional: { ...f.conventional, pmiSource: e.target.value } }))} /></L></div>
           </div>
+          {form.conventional.pmiTable.map((row, i) => (
+            <div key={i} className="grid grid-cols-3 gap-2 items-end">
+              <L label="LTV up to %"><input className={input} inputMode="decimal" value={row.maxLtvPercent} onChange={(e) => setForm((f) => ({ ...f, conventional: { ...f.conventional, pmiTable: f.conventional.pmiTable.map((r, j) => j === i ? { ...r, maxLtvPercent: num(e.target.value, r.maxLtvPercent) } : r) } }))} /></L>
+              <L label="Annual PMI %"><input className={input} inputMode="decimal" value={row.annualPercent} onChange={(e) => setForm((f) => ({ ...f, conventional: { ...f.conventional, pmiTable: f.conventional.pmiTable.map((r, j) => j === i ? { ...r, annualPercent: num(e.target.value, r.annualPercent) } : r) } }))} /></L>
+              <button type="button" className="text-xs text-red-600" onClick={() => setForm((f) => ({ ...f, conventional: { ...f.conventional, pmiTable: f.conventional.pmiTable.filter((_, j) => j !== i) } }))}>Remove band</button>
+            </div>
+          ))}
+          <button type="button" className="text-xs font-semibold inline-flex items-center gap-1 hover:text-[#c9a84c]"
+            onClick={() => setForm((f) => ({ ...f, conventional: { ...f.conventional, pmiTable: [...f.conventional.pmiTable, { maxLtvPercent: 97, annualPercent: 0 }] } }))}>
+            <Plus className="w-3.5 h-3.5" /> Add PMI band
+          </button>
         </Card>
 
         <Card title="Advanced: FHA MIP, VA funding fee, loan limits">

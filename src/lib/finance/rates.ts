@@ -89,7 +89,7 @@ export function evaluateOffer(
 }
 
 export interface BuydownRow {
-  label: "year1" | "year2" | "year2plus" | "year3plus" | "all";
+  label: "year1" | "year2" | "year3" | "year2plus" | "year3plus" | "year4plus" | "all";
   ratePercent: number;
   payment: number;
   /** Seller/builder-funded difference vs. the note-rate payment. */
@@ -109,6 +109,14 @@ export function buydownSchedule(
 ): BuydownRow[] {
   const note = amortizedPayment(loanAmount, noteRatePercent, termYears);
   const at = (r: number) => amortizedPayment(loanAmount, Math.max(0, r), termYears);
+  if (buydown === "3-2-1") {
+    const rows: BuydownRow[] = [3, 2, 1].map((off, i) => {
+      const r = Math.max(0, noteRatePercent - off);
+      const payment = at(r);
+      return { label: (["year1", "year2", "year3"] as const)[i], ratePercent: r, payment, monthlySubsidy: note - payment };
+    });
+    return [...rows, { label: "year4plus", ratePercent: noteRatePercent, payment: note, monthlySubsidy: 0 }];
+  }
   if (buydown === "2-1") {
     const y1 = at(noteRatePercent - 2);
     const y2 = at(noteRatePercent - 1);
@@ -126,4 +134,11 @@ export function buydownSchedule(
     ];
   }
   return [{ label: "all", ratePercent: noteRatePercent, payment: note, monthlySubsidy: 0 }];
+}
+
+/** Rates keep up to three decimals (6.125 stays 6.125) and at least two (6.30). */
+export function formatRatePercent(n: number): string {
+  if (!Number.isFinite(n)) return "0.00";
+  const three = n.toFixed(3);
+  return three.endsWith("0") ? three.slice(0, -1) : three;
 }

@@ -136,9 +136,11 @@ export function stripScenario(params: URLSearchParams): URLSearchParams {
 }
 
 export function mergeScenario(base: Scenario, partial: Partial<Scenario>): Scenario {
+  const chosen = partial.program !== undefined || partial.downValue !== undefined || partial.downMode !== undefined;
   return {
     ...base,
     ...partial,
+    financingChosen: chosen || base.financingChosen,
     edits: { ...(partial.edits ?? {}) },
     exclude: partial.exclude ?? base.exclude,
   };

@@ -160,6 +160,12 @@ export function reviewSubject(
   }
 
   duesFlags(out, "HOA / association dues", f.hoa, today, snapshot.hoa);
+  if ((!f.hoa || f.hoa.coverage === "unknown") && dollarsInText(snapshot.hoa).length)
+    out.push({
+      severity: "unverified",
+      field: "HOA / association dues",
+      message: `Public marketing text mentions ${snapshot.hoa} — not loaded into the estimate until a dated source is entered`,
+    });
   assessmentFlags(out, f.assessments, today, snapshot.assessments);
 
   const tax = f.tax;
@@ -248,8 +254,10 @@ export function reviewSettings(settings: FinanceSettings, today: Date): ReviewFl
     out.push({ severity: "unverified", field: "Tax benchmark", message: `Tax benchmark ${settings.taxBenchmark.ratePercent}% needs a confirmed source` });
   if (!settings.insuranceBenchmark.sourceConfirmed)
     out.push({ severity: "unverified", field: "Insurance benchmark", message: `Insurance benchmark ${settings.insuranceBenchmark.ratePercent}% needs a confirmed source` });
-  if (settings.conventional.pmiAnnualPercent === null)
-    out.push({ severity: "missing", field: "PMI", message: "No conventional PMI rate — PMI shows as 'lender quote needed' under 20% down" });
+  if (settings.conventional.pmiAnnualPercent === null && !settings.conventional.pmiTable.length)
+    out.push({ severity: "missing", field: "PMI", message: "No PMI table or flat rate — PMI shows as pending and is excluded under 20% down" });
+  else if (/Planning estimate/.test(settings.conventional.pmiSource))
+    out.push({ severity: "unverified", field: "PMI", message: "PMI uses the built-in planning table — confirm rates with a lender or replace them" });
   const year = today.getFullYear();
   if (!settings.loanLimits.some((l) => l.year === year))
     out.push({ severity: "stale", field: "Loan limits", message: `No ${year} loan limits entered` });

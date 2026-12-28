@@ -8,6 +8,8 @@ import { showcaseSubject } from "@/lib/finance/subjects";
 import { useFinanceCopy } from "@/lib/finance/copy";
 import { useHousingEstimate } from "@/components/site/payment/useHousingEstimate";
 import { localizeNewHome } from "@/data/publicCopy";
+import { formatRatePercent } from "@/lib/finance/rates";
+import { formatDownPercent } from "@/components/site/payment/controls";
 
 export function NewHomeCard({ home }: { home: NewHome }) {
   const { t, lang } = useLang();
@@ -57,10 +59,10 @@ export function NewHomeCard({ home }: { home: NewHome }) {
           {resolved && (
             <p className="mt-1 text-xs text-gray-500" data-testid="card-estimate">
               {fill(c.exampleAt, { price: formatCurrency(resolved.price) })} ·{" "}
-              {fill(resolved.result.isSubtotal ? c.cardSubtotal : c.cardEst, {
+              {fill(resolved.result.isSubtotal ? c.cardSubtotal : c.cardHousing, {
                 amount: formatCurrency(total),
-                down: Math.round(resolved.result.downPercent),
-                rate: resolved.rate.used.toFixed(2),
+                down: formatDownPercent(resolved.result.downPercent),
+                rate: formatRatePercent(resolved.rate.used),
               })}
             </p>
           )}
