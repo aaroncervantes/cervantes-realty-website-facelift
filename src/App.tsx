@@ -39,6 +39,8 @@ import AdminListingEdit from "./pages/admin/AdminListingEdit";
 import AdminShowcase from "./pages/admin/AdminShowcase";
 import AdminShowcaseNew from "./pages/admin/AdminShowcaseNew";
 import AdminShowcaseEdit from "./pages/admin/AdminShowcaseEdit";
+import AdminFinance from "./pages/admin/AdminFinance";
+import AdminFinanceSettings from "./pages/admin/AdminFinanceSettings";
 
 const queryClient = new QueryClient();
 
@@ -97,6 +99,11 @@ const App = () => (
                     <Route
                       path="showcase/:id/edit"
                       element={<AdminShowcaseEdit />}
+                    />
+                    <Route path="finance" element={<AdminFinance />} />
+                    <Route
+                      path="finance/settings"
+                      element={<AdminFinanceSettings />}
                     />
                   </Route>
                   <Route path="*" element={<NotFound />} />
