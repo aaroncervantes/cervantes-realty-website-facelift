@@ -2,6 +2,9 @@ import { publicListingPhone } from "@/lib/site";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSupabase } from "./supabaseClient";
 import { FALLBACK_LISTINGS, type Listing } from "@/data/listings";
+import { normalizeFinancials } from "@/lib/finance/normalize";
+import { prepareFinancialsWrite } from "@/lib/finance/store";
+import type { PropertyFinancials } from "@/lib/finance/types";
 
 export type ListingStatusKind = "active" | "pending" | "closed";
 
@@ -101,6 +104,8 @@ export interface ListingRow {
   is_published: boolean;
   created_at: string;
   updated_at: string;
+  /** Present once supabase/mortgage_financials.sql has run. */
+  financials?: PropertyFinancials | null;
 }
 
 export function fromRow(e: ListingRow): Listing {
@@ -158,6 +163,7 @@ export function fromRow(e: ListingRow): Listing {
       image: e.agent_image,
     },
     videoUrl: (e as ListingRow & { video_url?: string }).video_url || undefined,
+    financials: normalizeFinancials(e.financials),
   };
 }
 
@@ -285,9 +291,10 @@ export function useAdminListing(id: string | undefined) {
 export function useCreateListing() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (row: Partial<ListingRow>) => {
+    mutationFn: async (input: Partial<ListingRow>) => {
       const supabase = getSupabase();
       if (!supabase) throw new Error("Supabase is not configured yet.");
+      const { row } = await prepareFinancialsWrite("listings", input);
       const { data, error } = await supabase
         .from("listings")
         .insert(row)
@@ -303,13 +310,14 @@ export function useCreateListing() {
 export function useUpdateListing() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (row: ListingRow) => {
+    mutationFn: async (input: ListingRow) => {
       const supabase = getSupabase();
       if (!supabase) throw new Error("Supabase is not configured yet.");
+      const { row } = await prepareFinancialsWrite("listings", input);
       const { data, error } = await supabase
         .from("listings")
         .update(row)
-        .eq("id", row.id)
+        .eq("id", input.id)
         .select()
         .single();
       if (error) throw error;
@@ -367,6 +375,8 @@ export function useDuplicateListing() {
         .single();
       if (s) throw s;
       const { id: _id, created_at, updated_at, ...rest } = n as ListingRow;
+      // A copy is a different home: never carry over its HOA, taxes or offers.
+      if ("financials" in rest) rest.financials = { version: 1 };
       const { data, error } = await supabase
         .from("listings")
         .insert({

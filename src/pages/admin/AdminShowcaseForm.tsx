@@ -1,11 +1,16 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
 import { GalleryMediaUploader } from "@/components/admin/GalleryMediaUploader";
 import {
   ensureSlug,
+  fromShowcaseRow,
   type ShowcaseHomeRow,
 } from "@/lib/showcaseHomes";
+import { FinancialsEditor } from "@/components/admin/FinancialsEditor";
+import { normalizeFinancials } from "@/lib/finance/normalize";
+import { showcaseSubject } from "@/lib/finance/subjects";
+import { useFinancialsSchema } from "@/lib/finance/store";
 
 function Field({
   label,
@@ -79,7 +84,19 @@ export default function AdminShowcaseForm({
   submitting: boolean;
   error: string | null;
 }) {
-  const [form, setForm] = useState<ShowcaseHomeRow>(initial);
+  const [form, setForm] = useState<ShowcaseHomeRow>(() => ({
+    ...initial,
+    financials: normalizeFinancials(initial.financials),
+  }));
+  const schema = useFinancialsSchema("showcase_homes");
+  const financeSubject = useMemo(
+    () => showcaseSubject(fromShowcaseRow({ ...form, from_price: Number(form.from_price) || 0 })),
+    [form],
+  );
+  const snapshot = useMemo(
+    () => ({ hoa: form.hoa, assessments: form.special_assessments }),
+    [form.hoa, form.special_assessments],
+  );
 
   const set = <K extends keyof ShowcaseHomeRow>(key: K, value: ShowcaseHomeRow[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -293,7 +310,7 @@ export default function AdminShowcaseForm({
           value={form.hoa}
           onChange={(v) => set("hoa", v)}
           placeholder="e.g. Typically ~$280–$400+/mo — confirm current"
-          hint="Shown on the public snapshot. Leave blank to hide the row."
+          hint="Marketing text only. The calculator uses Financial Information, and this text is labeled as not used in the estimate until those values are entered."
         />
         <Field
           label="Special assessments / Mello-Roos"
@@ -310,6 +327,15 @@ export default function AdminShowcaseForm({
           hint="Leave blank to hide the row. Prefer volatile/monthly wording — incentives change often."
         />
       </Section>
+
+      <FinancialsEditor
+        value={form.financials ?? { version: 1 }}
+        onChange={(v) => set("financials", v)}
+        subject={financeSubject}
+        snapshot={snapshot}
+        schemaReady={schema.data}
+        allowPlans
+      />
     </form>
   );
 }

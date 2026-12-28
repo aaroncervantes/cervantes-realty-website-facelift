@@ -2,32 +2,30 @@ import { useEffect, useState } from "react";
 import type { Listing } from "@/data/listings";
 import { buyTypeform } from "@/lib/typeform";
 import { agentEmailLink } from "@/lib/site";
-import {
-  DEFAULT_DOWN_PERCENT,
-  DEFAULT_RATE,
-  DEFAULT_TERM_YEARS,
-  calcMortgage,
-  formatCurrency,
-  parsePrice,
-} from "@/lib/mortgage";
+import { formatCurrency } from "@/lib/mortgage";
 import { fill, useLang } from "@/lib/i18n";
+import { reconcileDisplay } from "@/lib/finance/engine";
+import { useFinanceCopy } from "@/lib/finance/copy";
+import type { PaymentScenarioState } from "@/components/site/payment/usePaymentScenario";
+import { useScenarioLine } from "@/components/site/payment/MobileEstimateBar";
 
 export function MobileListingBar({
   listing,
   isClosed,
+  payment,
 }: {
   listing: Listing;
   isClosed: boolean;
+  payment: PaymentScenarioState;
 }) {
   const { t } = useLang();
+  const { c } = useFinanceCopy();
   const [show, setShow] = useState(false);
-  const price = parsePrice(listing.price);
-  const est = calcMortgage({
-    price,
-    downPayment: (price * DEFAULT_DOWN_PERCENT) / 100,
-    ratePercent: DEFAULT_RATE,
-    termYears: DEFAULT_TERM_YEARS,
-  });
+  const resolved = payment.resolved;
+  const total = resolved ? reconcileDisplay(resolved.result).total : 0;
+  const scenarioLine = useScenarioLine(payment);
+  // With a live estimate the bar is always on, so the payment is above the fold on mobile.
+  const alwaysOn = !isClosed && !!resolved;
 
   useEffect(() => {
     const onScroll = () => setShow(window.scrollY > 700);
@@ -39,19 +37,24 @@ export function MobileListingBar({
   return (
     <div
       className={`md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur border-t border-gray-200 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] transition-transform duration-300 ${
-        show ? "translate-y-0" : "translate-y-full"
+        show || alwaysOn ? "translate-y-0" : "translate-y-full"
       }`}
     >
       <div className="min-w-0">
         <p className="font-serif text-lg font-bold leading-none text-[#1a1a1a]">
           {listing.price}
         </p>
-        {!isClosed && price > 0 ? (
+        {!isClosed && resolved ? (
           <a
-            href="#schedule-tour"
-            className="text-[11px] text-[#c9a84c] font-semibold"
+            href="#payment-estimate"
+            className="block"
+            data-testid="mobile-estimate-bar"
           >
-            {fill(t.estMoAdjust, { amount: formatCurrency(est.monthlyPI) })}
+            <span className="block text-[11px] text-[#8a6f28] font-semibold">
+              {resolved.result.isSubtotal ? c.subtotal : c.housingCost}:{" "}
+              {formatCurrency(total)}/{c.mo}
+            </span>
+            <span className="block truncate text-[10px] text-gray-500">{scenarioLine}</span>
           </a>
         ) : (
           <p className="text-[11px] text-gray-500 truncate">{listing.address}</p>

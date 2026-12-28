@@ -72,7 +72,6 @@ export function publicListingPhone(phone: string | null | undefined): string {
   return digits === "6618394931" || digits === "16618394931" ? "" : value;
 }
 
-export const MORTGAGE_RATE_UPDATED = "Nov 20, 2026";
 
 export function agentEmailLink(subject: string, body: string): string {
   return `mailto:${AGENT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

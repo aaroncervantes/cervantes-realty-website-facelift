@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
 import { Home } from "lucide-react";
-import { DEFAULT_RATE } from "@/lib/mortgage";
+import { useMemo } from "react";
+import { useFinanceSettings } from "@/lib/finance/store";
+import { formatRatePercent, resolvePlanningRate } from "@/lib/finance/rates";
+import { formatIsoDate, useFinanceCopy } from "@/lib/finance/copy";
 import { useLang, fill } from "@/lib/i18n";
 import { REPLY_HOURS, agentEmailLink } from "@/lib/site";
 import { proofQuotes } from "@/data/publicCopy";
@@ -24,6 +27,12 @@ export function ProofStrip() {
   const { t, lang } = useLang();
   const quotes = proofQuotes(lang, QUOTES);
   const weeklyEmail = agentEmailLink(t.weeklyRateSubject, t.weeklyRateBody);
+  const { c, locale } = useFinanceCopy();
+  const { settings } = useFinanceSettings();
+  const rate = useMemo(
+    () => resolvePlanningRate(settings, "conventional", 30, new Date()),
+    [settings],
+  );
 
   return (
     <section className="py-20 md:py-24 bg-[#f7f5f2]">
@@ -44,7 +53,7 @@ export function ProofStrip() {
           ))}
         </div>
 
-        {/* Live rate card — layout matches reference; Cervantes palette + type */}
+        {/* Planning-rate card: never labeled live or "today's" rate */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6 bg-white rounded-2xl px-5 py-5 sm:px-6 sm:py-5 shadow-[0_16px_40px_-24px_rgba(26,26,26,0.45)] border border-black/[0.04]">
           <div
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#c9a84c]/20 text-[#1a1a1a]"
@@ -54,26 +63,26 @@ export function ProofStrip() {
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold uppercase tracking-[0.12em]">
-              <span className="inline-flex items-center gap-1.5 text-emerald-600">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                {t.rateLiveLabel}
-              </span>
-              <span className="text-[#1a1a1a]/80">{t.rateLiveTitle}</span>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#1a1a1a]/80" data-testid="proof-rate-title">
+              {rate.stale ? c.proofRateStaleTitle : c.proofRateTitle}
             </p>
 
             <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
               <p className="font-serif text-3xl sm:text-[2rem] leading-none tracking-tight text-[#1a1a1a] tabular-nums">
-                {DEFAULT_RATE.toFixed(2)}%
+                {rate.ratePercent !== null ? `${formatRatePercent(rate.ratePercent)}%` : c.proofRateNone}
               </p>
               <span className="inline-flex items-center rounded-full bg-[#c9a84c]/15 px-2.5 py-1 text-[11px] font-semibold text-[#8a6f28]">
-                {t.rateEstimateBadge}
+                {c.proofRateBadge}
               </span>
             </div>
 
-            <p className="mt-2 text-xs text-gray-500">
-              {fill(t.rateMetaLine, { date: t.rateUpdatedDate })}
-            </p>
+            {rate.ratePercent !== null && (
+              <p className="mt-2 text-xs text-gray-500">
+                {rate.stale
+                  ? fill(c.rateStale, { rate: formatRatePercent(rate.ratePercent), date: formatIsoDate(rate.asOf, locale) })
+                  : fill(c.rateFresh, { date: formatIsoDate(rate.asOf, locale) })}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col sm:items-end gap-3 shrink-0 w-full sm:w-auto">

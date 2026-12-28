@@ -12,6 +12,8 @@ import {
 import type { Listing } from "@/data/listings";
 import { StatusPill } from "@/components/listing/StatusPill";
 import { useLang } from "@/lib/i18n";
+import { PaymentSummary } from "@/components/site/payment/PaymentSummary";
+import type { PaymentScenarioState } from "@/components/site/payment/usePaymentScenario";
 
 function ShareButton({ listing }: { listing: Listing }) {
   const { t } = useLang();
@@ -54,9 +56,11 @@ function ShareButton({ listing }: { listing: Listing }) {
 
 export function ListingHeader({
   listing,
+  payment,
 }: {
   listing: Listing;
   isClosed?: boolean;
+  payment?: PaymentScenarioState;
 }) {
   const { t } = useLang();
   return (
@@ -110,6 +114,13 @@ export function ListingHeader({
                 </span>
               </div>
             </div>
+            {payment && (
+              <PaymentSummary
+                state={payment}
+                targetId="payment-estimate"
+                className="mt-5 max-w-md"
+              />
+            )}
           </div>
           <ShareButton listing={listing} />
         </div>

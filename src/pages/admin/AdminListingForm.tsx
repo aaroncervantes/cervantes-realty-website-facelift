@@ -1,8 +1,12 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
-import type { ListingRow } from "@/lib/listings";
+import { fromRow, type ListingRow } from "@/lib/listings";
 import { GalleryMediaUploader } from "@/components/admin/GalleryMediaUploader";
+import { FinancialsEditor } from "@/components/admin/FinancialsEditor";
+import { normalizeFinancials } from "@/lib/finance/normalize";
+import { listingSubject } from "@/lib/finance/subjects";
+import { useFinancialsSchema } from "@/lib/finance/store";
 
 const STATUS_OPTIONS = [
   "For Sale",
@@ -120,8 +124,13 @@ export default function AdminListingForm({
   submitting,
   error,
 }: AdminListingFormProps) {
-  const [form, setForm] = useState<ListingRow>(initial);
+  const [form, setForm] = useState<ListingRow>(() => ({
+    ...initial,
+    financials: normalizeFinancials(initial.financials),
+  }));
   const [localError, setLocalError] = useState<string | null>(null);
+  const schema = useFinancialsSchema("listings");
+  const financeSubject = useMemo(() => listingSubject(fromRow(form)), [form]);
 
   const set = <K extends keyof ListingRow>(key: K, value: ListingRow[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -535,6 +544,14 @@ export default function AdminListingForm({
           />
         </label>
       </Section>
+
+      <FinancialsEditor
+        value={form.financials ?? { version: 1 }}
+        onChange={(v) => set("financials", v)}
+        subject={financeSubject}
+        schemaReady={schema.data}
+        allowPlans={false}
+      />
 
       <Section title="Admin Controls">
         <label className="block">

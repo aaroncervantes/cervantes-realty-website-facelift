@@ -3,11 +3,10 @@ import { ArrowRight, Mail, Phone } from "lucide-react";
 import type { Listing } from "@/data/listings";
 import { Reveal } from "@/components/site/Reveal";
 import { ScheduleTour } from "@/components/site/ScheduleTour";
-import { MortgageCalculator } from "@/components/site/MortgageCalculator";
+import { PaymentEstimator } from "@/components/site/payment/PaymentEstimator";
+import type { PaymentScenarioState } from "@/components/site/payment/usePaymentScenario";
 import { DecisionNotes } from "@/components/listing/DecisionNotes";
-import { getCityTaxRatePercent } from "@/lib/communityCosts";
 import { buyTypeform } from "@/lib/typeform";
-import { parsePrice } from "@/lib/mortgage";
 import { fill, useLang } from "@/lib/i18n";
 
 function Meta({
@@ -204,9 +203,11 @@ function AgentCard({ listing }: { listing: Listing }) {
 export function ListingBody({
   listing,
   isClosed,
+  payment,
 }: {
   listing: Listing;
   isClosed: boolean;
+  payment: PaymentScenarioState;
 }) {
   const { t } = useLang();
   return (
@@ -338,16 +339,15 @@ export function ListingBody({
           >
             <SidebarCTA listing={listing} isClosed={isClosed} />
             {!isClosed && (
-              <MortgageCalculator
-                key={listing.id}
-                initialPrice={parsePrice(listing.price)}
-                initialTaxRatePercent={getCityTaxRatePercent(
-                  listing.cityStateZip || listing.overview.location,
-                )}
-                initialIncludeTaxIns
+              <PaymentEstimator
+                id="payment-estimate"
+                state={payment}
                 variant="sidebar"
                 title={t.paymentForHome}
                 showLinkToFull
+                showCompare
+                verifyHref="#schedule-tour"
+                className="scroll-mt-40"
               />
             )}
             <AgentCard listing={listing} />

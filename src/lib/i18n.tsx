@@ -136,14 +136,12 @@ export type Strings = {
   notCervantesListing: string;
   notCervantesBody: string;
   newVsResale: string;
-  estPaymentFrom: string;
   /** Luxury specs row labels (uppercase in UI) */
   specsBeds: string;
   specsBaths: string;
   specsFullBaths: string;
   specsHalfBaths: string;
   specsSqft: string;
-  estPaymentLabel: string;
 
   // Markets
   marketsFourEyebrow: string;
@@ -176,9 +174,6 @@ export type Strings = {
   // Compare
   compareTitle: string;
   compareLead: string;
-  sampleResalePrice: string;
-  sampleNewPrice: string;
-  estPI: string;
   compareTopic: string;
   compareResaleCol: string;
   compareNewCol: string;
@@ -191,7 +186,6 @@ export type Strings = {
   calcEyebrow: string;
   calcTitle: string;
   calcLead: string;
-  calcYourEstimate: string;
   calcBrowseHomes: string;
 
   // Rent vs buy
@@ -229,15 +223,9 @@ export type Strings = {
 
   // Proof strip labels
   proofEyebrow: string;
-  rateChip: string;
-  thirtyYrEstimate: string;
   calcLink: string;
   caseStudyLink: string;
   googleReview: string;
-  rateLiveLabel: string;
-  rateLiveTitle: string;
-  rateEstimateBadge: string;
-  rateMetaLine: string;
   rateWeeklyCta: string;
   rateWeeklySub: string;
 
@@ -252,52 +240,18 @@ export type Strings = {
   copied: string;
   beds: string;
   baths: string;
-  estMoAdjust: string;
   emailBtn: string;
   likeThis: string;
   tourBtn: string;
 
   // Mortgage calculator
-  mortgageEstimate: string;
   estimatePayment: string;
-  thirtyYrUpdated: string;
   downPayment: string;
-  interestRate: string;
-  loanTerm: string;
-  yrSuffix: string;
-  addTaxIns: string;
-  estMonthlyTotal: string;
-  estMonthlyPI: string;
   perMonth: string;
   loanAmount: string;
   totalInterest: string;
-  mortgageDisclaimer: string;
-  openFullCalc: string;
-  getPreapproval: string;
-  piTaxIns: string;
-  loanDetails: string;
-  downPaymentLabel: string;
-  siteRateLabel: string;
-  enterOwnRate: string;
-  editTaxInsHoa: string;
-  hoaMonthlyLabel: string;
-  taxRateAnnualLabel: string;
-  insuranceRateAnnualLabel: string;
-  monthlyPaymentLabel: string;
-  atRateTerm: string;
-  principalInterest: string;
-  propertyTaxes: string;
-  homeInsurance: string;
-  payoffDate: string;
   getMyRateCta: string;
   noCreditImpact: string;
-  yearsWord: string;
-  promoRateLabel: string;
-  totalInterestPaid: string;
-  assumptionsLabel: string;
-  assumeRateShort: string;
-  assumeTaxShort: string;
-  assumeHoaShort: string;
 
   // Buy steps / FAQs / CTAs
   buySteps: Step[];
@@ -526,9 +480,6 @@ export type Strings = {
   briefGarage: string;
   briefNeighborhood: string;
   briefArchitecture: string;
-  briefPaymentEst: string;
-  briefPerMoPI: string;
-  briefAssumes: string;
   briefDisclaimer: string;
 
   // Page document titles
@@ -567,9 +518,6 @@ export type Strings = {
   showcaseBrowseOnlyBadge: string;
   showcasePhotosAsk: string;
 
-  cardEstLine: string;
-  mipLabel: string;
-  rateUpdatedDate: string;
   sellerNetEyebrow: string;
   sellerNetTitle: string;
   sellerNetListPrice: string;
@@ -740,13 +688,11 @@ const STRINGS: Record<Lang, Strings> = {
     notCervantesBody:
       "Featured for market awareness — not a Cervantes Realty listing. Ask SoCal’s New Homes for availability, incentives, and a private tour. Want strategy help comparing new vs resale? Use the compare tool or talk with Cervantes generally.",
     newVsResale: "New vs resale",
-    estPaymentFrom: "Est. payment from",
     specsBeds: "Beds",
     specsBaths: "Baths",
     specsFullBaths: "Full Baths",
     specsHalfBaths: "Half Baths",
     specsSqft: "Sq.Ft.",
-    estPaymentLabel: "Est. Payment",
 
     marketsFourEyebrow: "Four markets · on purpose",
     marketsLead:
@@ -783,9 +729,6 @@ const STRINGS: Record<Lang, Strings> = {
     compareTitle: "New construction vs. resale",
     compareLead:
       "An editorial comparison — not a quiz. Adjust sample prices to see payment shape using the same mortgage math we use sitewide ({down}% down · {rate}% · {term}-yr). HOA and Mello-Roos are separate.",
-    sampleResalePrice: "Sample resale price",
-    sampleNewPrice: "Sample new-construction from-price",
-    estPI: "Est. P&I",
     compareTopic: "Topic",
     compareResaleCol: "Resale · Cervantes",
     compareNewCol: "New · SoCal’s New Homes lens",
@@ -845,7 +788,6 @@ const STRINGS: Record<Lang, Strings> = {
     calcTitle: "What will your mortgage cost?",
     calcLead:
       "Adjust the numbers — including an optional tax & insurance estimate. Then get pre-approval help when you’re ready.",
-    calcYourEstimate: "Your estimate",
     calcBrowseHomes: "Browse homes",
 
     rentEyebrow: "Education",
@@ -917,15 +859,9 @@ const STRINGS: Record<Lang, Strings> = {
       "Bilingual guidance · Cervantes Concierge for sellers · Resale you can tour + SoCal’s New Homes to study",
 
     proofEyebrow: "Proof · pinned Google voices",
-    rateChip: "Rate chip",
-    thirtyYrEstimate: "30-yr estimate",
     calcLink: "Calculator →",
     caseStudyLink: "Case study →",
     googleReview: "Google review",
-    rateLiveLabel: "Live",
-    rateLiveTitle: "Today’s mortgage rate",
-    rateEstimateBadge: "Site estimate",
-    rateMetaLine: "30-yr fixed · As of {date} · Planning estimate",
     rateWeeklyCta: "Get Weekly Email",
     rateWeeklySub: "Email · ~{hours}h reply",
 
@@ -938,52 +874,17 @@ const STRINGS: Record<Lang, Strings> = {
     copied: "Copied",
     beds: "Beds",
     baths: "Baths",
-    estMoAdjust: "Est. {amount}/mo · Adjust",
     emailBtn: "Email",
     likeThis: "Like this",
     tourBtn: "Tour",
 
-    mortgageEstimate: "Mortgage estimate",
     estimatePayment: "Estimate your payment",
-    thirtyYrUpdated: "30-yr · Updated {date}",
     downPayment: "Down payment ({pct}%)",
-    interestRate: "Interest rate (%)",
-    loanTerm: "Loan term",
-    yrSuffix: "yr",
-    addTaxIns: "Include property taxes & homeowners insurance",
-    estMonthlyTotal: "Estimated monthly total",
-    estMonthlyPI: "Estimated monthly P&I",
     perMonth: "/mo",
     loanAmount: "Loan amount",
     totalInterest: "Interest total",
-    mortgageDisclaimer:
-      "Estimate only — not a lender quote. Special assessments and Mello-Roos may apply.",
-    openFullCalc: "Open full calculator →",
-    getPreapproval: "Ready? Get pre-approval help →",
-    piTaxIns: "P&I {pi} · Tax {tax} · Ins {ins}",
-    loanDetails: "Loan details",
-    downPaymentLabel: "Down payment",
-    siteRateLabel: "Site estimate",
-    enterOwnRate: "Enter own",
-    editTaxInsHoa: "Edit taxes, insurance & HOA",
-    hoaMonthlyLabel: "HOA (monthly)",
-    taxRateAnnualLabel: "Tax rate (annual %)",
-    insuranceRateAnnualLabel: "Insurance rate (annual %)",
-    monthlyPaymentLabel: "Monthly payment",
-    atRateTerm: "at {rate}% · {term}-year fixed",
-    principalInterest: "Principal & interest",
-    propertyTaxes: "Property taxes",
-    homeInsurance: "Homeowners insurance",
-    payoffDate: "Payoff date",
     getMyRateCta: "Get pre-approval help",
     noCreditImpact: "Strategy call — no credit pull from us",
-    yearsWord: "years",
-    promoRateLabel: "New homes",
-    totalInterestPaid: "Interest total",
-    assumptionsLabel: "Assumptions",
-    assumeRateShort: "rate",
-    assumeTaxShort: "tax",
-    assumeHoaShort: "HOA",
 
     buySteps: [
       {
@@ -1309,10 +1210,6 @@ const STRINGS: Record<Lang, Strings> = {
     briefGarage: "Garage",
     briefNeighborhood: "Neighborhood",
     briefArchitecture: "Architecture",
-    briefPaymentEst: "Payment estimate",
-    briefPerMoPI: "/mo P&I",
-    briefAssumes:
-      "Assumes {down}% down · {rate}% · {term}-yr. Estimate only — not a lender quote.",
     briefDisclaimer:
       "Information believed accurate but not guaranteed. Buyers should verify all facts. Cervantes Realty.",
 
@@ -1348,9 +1245,6 @@ const STRINGS: Record<Lang, Strings> = {
 
     showcaseBrowseOnlyBadge: "SoCal’s New Homes · Browse only",
     showcasePhotosAsk: "Photos coming soon — ask SoCal’s New Homes for a private look.",
-    cardEstLine: "Est. {amount}/mo · {down}% down · {rate}%",
-    mipLabel: "MIP",
-    rateUpdatedDate: "Nov 20, 2026",
     sellerNetEyebrow: "Rough seller net",
     sellerNetTitle: "What might you walk away with?",
     sellerNetListPrice: "Expected list price",
@@ -1521,13 +1415,11 @@ const STRINGS: Record<Lang, Strings> = {
     notCervantesBody:
       "Destacado para conciencia de mercado — no es un listado de Cervantes Realty. Pregunta a SoCal’s New Homes por disponibilidad, incentivos y un tour privado. ¿Quieres ayuda estratégica nueva vs reventa? Usa la herramienta de comparación o habla con Cervantes en general.",
     newVsResale: "Nueva vs reventa",
-    estPaymentFrom: "Pago est. desde",
     specsBeds: "Rec.",
     specsBaths: "Baños",
     specsFullBaths: "Baños completos",
     specsHalfBaths: "Medios baños",
     specsSqft: "Pies²",
-    estPaymentLabel: "Pago est.",
 
     marketsFourEyebrow: "Cuatro mercados · a propósito",
     marketsLead:
@@ -1564,9 +1456,6 @@ const STRINGS: Record<Lang, Strings> = {
     compareTitle: "Obra nueva vs. reventa",
     compareLead:
       "Una comparación editorial — no un quiz. Ajusta precios de ejemplo para ver la forma del pago con la misma matemática hipotecaria del sitio ({down}% de enganche · {rate}% · {term} años). HOA y Mello-Roos van aparte.",
-    sampleResalePrice: "Precio de reventa de ejemplo",
-    sampleNewPrice: "Precio desde de obra nueva de ejemplo",
-    estPI: "P&I est.",
     compareTopic: "Tema",
     compareResaleCol: "Reventa · Cervantes",
     compareNewCol: "Nueva · lente SoCal’s New Homes",
@@ -1626,7 +1515,6 @@ const STRINGS: Record<Lang, Strings> = {
     calcTitle: "¿Cuánto costará tu hipoteca?",
     calcLead:
       "Ajusta los números — incluyendo un estimado opcional de impuestos y seguro. Luego pide ayuda de preaprobación cuando estés listo.",
-    calcYourEstimate: "Tu estimado",
     calcBrowseHomes: "Ver casas",
 
     rentEyebrow: "Educación",
@@ -1699,15 +1587,9 @@ const STRINGS: Record<Lang, Strings> = {
       "Guía bilingüe · Cervantes Concierge para vendedores · Reventa que puedes recorrer + SoCal’s New Homes para estudiar",
 
     proofEyebrow: "Prueba · voces de Google fijadas",
-    rateChip: "Tasa de referencia",
-    thirtyYrEstimate: "estimado a 30 años",
     calcLink: "Calculadora →",
     caseStudyLink: "Caso de estudio →",
     googleReview: "Reseña de Google",
-    rateLiveLabel: "En vivo",
-    rateLiveTitle: "Tasa hipotecaria de hoy",
-    rateEstimateBadge: "Estimado del sitio",
-    rateMetaLine: "Fija a 30 años · Al {date} · Estimado de planeación",
     rateWeeklyCta: "Recibe un correo semanal",
     rateWeeklySub: "Correo · ~{hours}h respuesta",
 
@@ -1720,52 +1602,17 @@ const STRINGS: Record<Lang, Strings> = {
     copied: "Copiado",
     beds: "Rec.",
     baths: "Baños",
-    estMoAdjust: "Est. {amount}/mes · Ajustar",
     emailBtn: "Correo",
     likeThis: "Como esta",
     tourBtn: "Tour",
 
-    mortgageEstimate: "Estimado hipotecario",
     estimatePayment: "Estima tu pago",
-    thirtyYrUpdated: "30 años · Actualizado {date}",
     downPayment: "Enganche ({pct}%)",
-    interestRate: "Tasa de interés (%)",
-    loanTerm: "Plazo del préstamo",
-    yrSuffix: "años",
-    addTaxIns: "Incluir impuestos prediales y seguro de vivienda",
-    estMonthlyTotal: "Total mensual estimado",
-    estMonthlyPI: "P&I mensual estimado",
     perMonth: "/mes",
     loanAmount: "Préstamo",
     totalInterest: "Interés total",
-    mortgageDisclaimer:
-      "Solo estimado — no es cotización de prestamista. Pueden aplicar evaluaciones especiales y Mello-Roos.",
-    openFullCalc: "Abrir calculadora completa →",
-    getPreapproval: "¿Listo? Ayuda de preaprobación →",
-    piTaxIns: "P&I {pi} · Imp. {tax} · Seg. {ins}",
-    loanDetails: "Detalles del préstamo",
-    downPaymentLabel: "Enganche",
-    siteRateLabel: "Estimado del sitio",
-    enterOwnRate: "Ingresar propia",
-    editTaxInsHoa: "Editar impuestos, seguro y HOA",
-    hoaMonthlyLabel: "HOA (mensual)",
-    taxRateAnnualLabel: "Tasa de impuesto (anual %)",
-    insuranceRateAnnualLabel: "Tasa de seguro (anual %)",
-    monthlyPaymentLabel: "Pago mensual",
-    atRateTerm: "a {rate}% · fija a {term} años",
-    principalInterest: "Capital e interés",
-    propertyTaxes: "Impuestos prediales",
-    homeInsurance: "Seguro de vivienda",
-    payoffDate: "Liquidación",
     getMyRateCta: "Ayuda de preaprobación",
     noCreditImpact: "Llamada de estrategia — sin revisar tu crédito",
-    yearsWord: "años",
-    promoRateLabel: "Obra nueva",
-    totalInterestPaid: "Interés total",
-    assumptionsLabel: "Supuestos",
-    assumeRateShort: "tasa",
-    assumeTaxShort: "imp.",
-    assumeHoaShort: "HOA",
 
     buySteps: [
       {
@@ -2093,10 +1940,6 @@ const STRINGS: Record<Lang, Strings> = {
     briefGarage: "Garage",
     briefNeighborhood: "Vecindario",
     briefArchitecture: "Arquitectura",
-    briefPaymentEst: "Estimado de pago",
-    briefPerMoPI: "/mes P&I",
-    briefAssumes:
-      "Asume {down}% de enganche · {rate}% · {term} años. Solo estimado — no es cotización de prestamista.",
     briefDisclaimer:
       "Información creída precisa pero no garantizada. Los compradores deben verificar todos los datos. Cervantes Realty.",
 
@@ -2133,9 +1976,6 @@ const STRINGS: Record<Lang, Strings> = {
 
     showcaseBrowseOnlyBadge: "SoCal’s New Homes · Solo explorar",
     showcasePhotosAsk: "Fotos pronto — pregunta a SoCal’s New Homes por una vista privada.",
-    cardEstLine: "Est. {amount}/mes · {down}% enganche · {rate}%",
-    mipLabel: "MIP",
-    rateUpdatedDate: "20 nov 2026",
     sellerNetEyebrow: "Neto aproximado del vendedor",
     sellerNetTitle: "¿Con cuánto podrías salir?",
     sellerNetListPrice: "Precio de lista esperado",

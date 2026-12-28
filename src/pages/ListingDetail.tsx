@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { useListingDetail } from "@/lib/listings";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -10,11 +11,19 @@ import { MobileListingBar } from "@/components/listing/MobileListingBar";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { isVerifiedAgentListing } from "@/lib/site";
 import { useLang } from "@/lib/i18n";
+import { listingSubject } from "@/lib/finance/subjects";
+import { usePaymentScenario } from "@/components/site/payment/usePaymentScenario";
 
 const ListingDetail = () => {
   const { id } = useParams();
   const { t } = useLang();
   const { data, isLoading } = useListingDetail(id);
+  const isClosed = data ? /closed|sold/i.test(data.status) : false;
+  const subject = useMemo(
+    () => (data && !isClosed ? listingSubject(data) : null),
+    [data, isClosed],
+  );
+  const payment = usePaymentScenario(subject, { syncUrl: true });
 
   usePageTitle(
     data
@@ -42,8 +51,6 @@ const ListingDetail = () => {
     );
   }
 
-  const isClosed = /closed|sold/i.test(data.status);
-
   return (
     <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a] font-sans selection:bg-black selection:text-white">
       <SiteHeader />
@@ -64,11 +71,11 @@ const ListingDetail = () => {
           </div>
         </div>
       )}
-      <ListingHeader listing={data} isClosed={isClosed} />
+      <ListingHeader listing={data} isClosed={isClosed} payment={subject ? payment : undefined} />
       <ListingNav listing={data} isClosed={isClosed} />
-      <ListingBody listing={data} isClosed={isClosed} />
+      <ListingBody listing={data} isClosed={isClosed} payment={payment} />
       <SiteFooter showLicense={isVerifiedAgentListing(data.overview.mlsId)} />
-      <MobileListingBar listing={data} isClosed={isClosed} />
+      <MobileListingBar listing={data} isClosed={isClosed} payment={payment} />
     </div>
   );
 };
