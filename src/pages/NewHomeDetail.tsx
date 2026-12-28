@@ -149,10 +149,7 @@ const NewHomeDetail = () => {
                   <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-2">
                     {t.notCervantesListing}
                   </p>
-                  <p className="text-sm text-white/80 leading-relaxed">
-                    {t.notCervantesBody}
-                  </p>
-                  <p className="mt-4 text-xs text-white/50 leading-relaxed">
+                  <p className="text-xs text-white/50 leading-relaxed">
                     {t.showcasePriceNote}
                   </p>
                   <div className="mt-6 flex flex-wrap gap-4">

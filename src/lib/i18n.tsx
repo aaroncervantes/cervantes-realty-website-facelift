@@ -101,8 +101,6 @@ export type Strings = {
   newHomesFromIg: string;
   newHomesFromIgBody: string;
   newHomesTitle: string;
-  newHomesLead: string;
-  newHomesBrowseOnly: string;
   newHomesCompareLink: string;
   newHomesOr: string;
   newHomesBuyLink: string;
@@ -134,7 +132,6 @@ export type Strings = {
   whyBuyersTitle: string;
   whyCompareTitle: string;
   notCervantesListing: string;
-  notCervantesBody: string;
   newVsResale: string;
   estPaymentFrom: string;
   /** Luxury specs row labels (uppercase in UI) */
@@ -700,10 +697,6 @@ const STRINGS: Record<Lang, Strings> = {
     newHomesFromIgBody:
       "Welcome — browse the SoCal’s New Homes showcase. Discovery only; contact SoCal’s New Homes for community details.",
     newHomesTitle: "New construction showcase",
-    newHomesLead:
-      "Common new-build patterns we post about — kept intentionally vague. These are not Cervantes listings.",
-    newHomesBrowseOnly:
-      "Browse only — not Cervantes listings. Contact SoCal’s New Homes for details.",
     newHomesCompareLink: "Compare new vs resale",
     newHomesOr: "or",
     newHomesBuyLink: "start a buy conversation",
@@ -736,8 +729,6 @@ const STRINGS: Record<Lang, Strings> = {
     whyBuyersTitle: "Next step",
     whyCompareTitle: "Why buyers compare this to resale",
     notCervantesListing: "SoCal’s New Homes",
-    notCervantesBody:
-      "Featured for market awareness — not a Cervantes Realty listing. Ask SoCal’s New Homes for availability, incentives, and a private tour. Want strategy help comparing new vs resale? Use the compare tool or talk with Cervantes generally.",
     newVsResale: "New vs resale",
     estPaymentFrom: "Est. payment from",
     specsBeds: "Beds",
@@ -1479,10 +1470,6 @@ const STRINGS: Record<Lang, Strings> = {
     newHomesFromIgBody:
       "Bienvenido — explora el escaparate de SoCal’s New Homes. Solo descubrimiento; contacta a SoCal’s New Homes para detalles de comunidad.",
     newHomesTitle: "Escaparate de obra nueva",
-    newHomesLead:
-      "Patrones comunes de obra nueva de los que hablamos — a propósito generales. No son listados de Cervantes.",
-    newHomesBrowseOnly:
-      "Solo exploración — no son listados de Cervantes. Contacta a SoCal’s New Homes para detalles.",
     newHomesCompareLink: "Compara nueva vs reventa",
     newHomesOr: "o",
     newHomesBuyLink: "inicia una conversación de compra",
@@ -1515,8 +1502,6 @@ const STRINGS: Record<Lang, Strings> = {
     whyBuyersTitle: "Siguiente paso",
     whyCompareTitle: "Por qué la comparan con reventa",
     notCervantesListing: "SoCal’s New Homes",
-    notCervantesBody:
-      "Destacado para conciencia de mercado — no es un listado de Cervantes Realty. Pregunta a SoCal’s New Homes por disponibilidad, incentivos y un tour privado. ¿Quieres ayuda estratégica nueva vs reventa? Usa la herramienta de comparación o habla con Cervantes en general.",
     newVsResale: "Nueva vs reventa",
     estPaymentFrom: "Pago est. desde",
     specsBeds: "Rec.",
