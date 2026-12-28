@@ -24,6 +24,9 @@ export const ENCLOSED_DOOR_IMAGE =
   "https://vibe.filesafe.space/1781750305487395093/attachments/30397204-2352-42bc-a0ce-1d14274c5ef3.webp";
 /** Dual-door SNH panel — blank until CMS has a hero; Index falls back gracefully. */
 export const SNH_DOOR_IMAGE = "";
+/** Closed Long Beach listing photo already shown on the homepage inventory row. */
+export const SOLD_HOME_IMAGE =
+  "https://vibe.filesafe.space/1781750305487395093/attachments/293f82cb-43f7-4ff0-80f5-d18cdf464dab.png";
 
 /**
  * Live SoCal’s New Homes questionnaire (custom domain on Railway).
