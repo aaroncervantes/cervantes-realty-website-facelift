@@ -33,6 +33,15 @@ const STATUS_LABEL: Record<FactStatus, string> = {
   included_elsewhere: "Included elsewhere",
 };
 
+const GROUP_LABEL: Record<string, string> = {
+  mi: "Mortgage insurance",
+  tax: "Property tax",
+  assessment: "Assessments",
+  insurance: "Insurance",
+  hoa: "HOA",
+  other: "Other",
+};
+
 const newId = (p: string) => `${p}-${Math.random().toString(36).slice(2, 8)}`;
 const numOrNull = (v: string) => (v.trim() === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 
@@ -488,7 +497,7 @@ export function FinancialsEditor({
                 <li className="flex justify-between"><span>Principal & interest</span><span>{formatCurrency(preview.d.pi)}</span></li>
                 {preview.r.result.lines.map((l) => (
                   <li key={l.key} className="flex justify-between gap-2">
-                    <span>{l.label ?? l.key} <span className="text-gray-400">({preview.r.meta[l.key]?.status ?? "—"})</span></span>
+                    <span>{l.label ?? GROUP_LABEL[l.group] ?? l.key} <span className="text-gray-400">({preview.r.meta[l.key]?.status ?? "—"})</span></span>
                     <span>{l.missing ? "pending" : formatCurrency(preview.d.lines[l.key] ?? l.monthly)}</span>
                   </li>
                 ))}

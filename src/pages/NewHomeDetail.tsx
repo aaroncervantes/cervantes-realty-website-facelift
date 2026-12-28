@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { PaymentEstimator } from "@/components/site/payment/PaymentEstimator";
 import { PaymentSummary } from "@/components/site/payment/PaymentSummary";
+import { MobileEstimateBar } from "@/components/site/payment/MobileEstimateBar";
 import { usePaymentScenario } from "@/components/site/payment/usePaymentScenario";
 import { showcaseSubject } from "@/lib/finance/subjects";
 import { formatIsoDate, useFinanceCopy, type FinanceCopy } from "@/lib/finance/copy";
@@ -120,7 +121,7 @@ const NewHomeDetail = () => {
   const fin = rawHome?.financials;
 
   return (
-    <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a]">
+    <div className="min-h-screen bg-[#f7f5f2] text-[#1a1a1a] pb-20 md:pb-0">
       <SiteHeader />
       <NewHomeGallery home={home} />
       <section className="pt-5 pb-12 md:pt-6 md:pb-16">
@@ -259,6 +260,11 @@ const NewHomeDetail = () => {
         </div>
       </section>
       <SiteFooter showLicense={false} />
+      <MobileEstimateBar
+        state={payment}
+        targetId="payment-estimate"
+        cta={{ href: askSnh, label: c.askBuilderShort, external: true }}
+      />
     </div>
   );
 };

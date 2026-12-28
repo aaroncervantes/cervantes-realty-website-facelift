@@ -5,6 +5,7 @@ import type { LoanProgram } from "./types";
 const en = {
   housingCost: "Estimated monthly housing cost",
   mo: "mo",
+  askBuilderShort: "Ask SNH",
   proofRateTitle: "30-yr fixed · planning rate",
   proofRateStaleTitle: "30-yr fixed · illustration rate",
   proofRateBadge: "Estimate, not a quote",
@@ -165,6 +166,7 @@ export type FinanceCopy = typeof en;
 const es: FinanceCopy = {
   housingCost: "Costo mensual estimado de vivienda",
   mo: "mes",
+  askBuilderShort: "Preguntar",
   proofRateTitle: "Fijo a 30 años · tasa de referencia",
   proofRateStaleTitle: "Fijo a 30 años · tasa ilustrativa",
   proofRateBadge: "Estimado, no es cotización",
