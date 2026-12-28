@@ -1,3 +1,5 @@
+import type { PropertyFinancials } from "@/lib/finance/types";
+
 /** Browse-only new construction showcase (SoCal's New Homes). Not Cervantes listings. */
 
 export interface NewHome {
@@ -24,6 +26,8 @@ export interface NewHome {
   image: string;
   gallery: string[];
   videoUrl?: string;
+  /** Community payment assumptions (Admin → New Homes → Payment assumptions). */
+  financials?: PropertyFinancials;
 }
 
 /** Old / alternate slugs → current showcase slugs (bookmarks / CMS leftovers). */

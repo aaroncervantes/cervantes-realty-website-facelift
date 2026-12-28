@@ -1,3 +1,5 @@
+import type { PropertyFinancials } from "@/lib/finance/types";
+
 export interface ListingAgent {
   name: string;
   role: string;
@@ -55,6 +57,8 @@ export interface Listing {
   agent: ListingAgent;
   /** Optional walkthrough embed URL — only render when present */
   videoUrl?: string;
+  /** Per-listing payment assumptions (Admin → Listing → Payment assumptions). */
+  financials?: PropertyFinancials;
 }
 
 /** Fallback listings when Supabase is not configured */
