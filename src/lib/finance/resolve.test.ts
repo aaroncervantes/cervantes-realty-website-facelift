@@ -9,7 +9,7 @@ import {
   type Scenario,
 } from "./resolve";
 import { dollarsInText, reviewSettings, reviewSubject } from "./review";
-import { decodeScenario, encodeScenario, mergeScenario } from "./scenarioUrl";
+import { decodeScenario, encodeScenario, mergeScenario, shouldPersistScenarioUrl } from "./scenarioUrl";
 import { DEFAULT_FINANCE_SETTINGS as settings } from "./settings";
 import { parseSubjectRef } from "./subjects";
 
@@ -172,6 +172,19 @@ describe("scenario URL", () => {
     const back = mergeScenario(defaultScenario(null), d.partial);
     expect(back).toEqual({ ...s, financingChosen: true });
     expect(parseSubjectRef(d.ref)).toEqual({ kind: "showcase", slug: "San Bernardino-ADU Homes" });
+  });
+
+  it("keeps a property calculator URL even when the scenario is still the default", () => {
+    expect(shouldPersistScenarioUrl("showcase", true)).toBe(true);
+    expect(shouldPersistScenarioUrl("listing", true)).toBe(true);
+    expect(shouldPersistScenarioUrl("example", true)).toBe(false);
+    expect(shouldPersistScenarioUrl("example", false)).toBe(true);
+    const southCorona = encodeScenario("showcase:south-corona-homes", {
+      ...defaultScenario(null),
+      program: "conventional",
+      downValue: 5,
+    });
+    expect(decodeScenario(southCorona).ref).toBe("showcase:south-corona-homes");
   });
 
   it("rejects out-of-range and unversioned values", () => {

@@ -4,7 +4,7 @@ import { usePublicListings, isClosedListing } from "@/lib/listings";
 import { usePublicShowcaseHomes } from "@/lib/showcaseHomes";
 import { useFinanceSettings } from "@/lib/finance/store";
 import { formatCurrency } from "@/lib/mortgage";
-import { fill } from "@/lib/i18n";
+import { fill, useLang } from "@/lib/i18n";
 import { reconcileDisplay } from "@/lib/finance/engine";
 import { formatIsoDate, useFinanceCopy } from "@/lib/finance/copy";
 import {
@@ -40,6 +40,7 @@ function readFinancing(p: URLSearchParams): Financing | null {
 
 /** Two homes, one set of financing assumptions, each with its own costs. */
 export function CompareHomes() {
+  const { t } = useLang();
   const { c, locale } = useFinanceCopy();
   const [params, setParams] = useSearchParams();
   const listings = usePublicListings();
@@ -144,24 +145,24 @@ export function CompareHomes() {
           {subject.location ? ` · ${subject.location}` : ""}
         </p>
         <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-400">
-          {r.result.isSubtotal ? c.subtotal : c.housingCost}
+          {t.monthlyPaymentLabel}
         </p>
-        <p className="font-serif text-3xl tabular-nums" data-total={d.total}>
-          {formatCurrency(d.total)}<span className="text-sm text-gray-400">/{c.mo}</span>
+        <p className="cr-payment-amount text-3xl leading-none text-[#1a1a1a]" data-total={d.total}>
+          {formatCurrency(d.total)}
         </p>
         <ul className="mt-3 space-y-1 text-sm">
           <li className="flex justify-between gap-3"><span className="text-gray-600">{c.pi}</span><span className="tabular-nums font-semibold">{formatCurrency(d.pi)}</span></li>
           {r.result.lines.filter((l) => !l.missing && !l.excluded).map((l) => (
             <li key={l.key} className="flex justify-between gap-3">
-              <span className="text-gray-600">{lineLabel(l, c, r.result.program)} <span className="text-[10px] text-gray-400">({c.status[r.meta[l.key]?.status ?? "estimated"]})</span></span>
+              <span className="text-gray-600">{lineLabel(l, c, r.result.program)}</span>
               <span className="tabular-nums font-semibold">{formatCurrency(d.lines[l.key] ?? l.monthly)}</span>
             </li>
           ))}
         </ul>
         {r.result.missing.length > 0 && (
-          <ul className="mt-3 space-y-0.5 text-[12px] text-amber-800">
-            {r.result.missing.map((l) => <li key={l.key}>{missingText(l, r.meta, c)}</li>)}
-          </ul>
+          <p className="mt-3 text-[12px] leading-snug text-gray-500">
+            {r.result.missing.map((l) => missingText(l, r.meta, c)).join(" · ")}
+          </p>
         )}
         <Link
           to={subject.kind === "listing" ? `/listing/${subject.ref.slice(8)}` : `/new-homes/${encodeURIComponent(subject.ref.slice(9))}`}

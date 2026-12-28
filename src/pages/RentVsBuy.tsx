@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { formatCurrency } from "@/lib/mortgage";
 import { exampleSubject } from "@/lib/finance/subjects";
-import { formatIsoDate, useFinanceCopy } from "@/lib/finance/copy";
+import { useFinanceCopy } from "@/lib/finance/copy";
 import { useHousingEstimate } from "@/components/site/payment/useHousingEstimate";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useLang, fill } from "@/lib/i18n";
@@ -15,7 +15,7 @@ const RentVsBuy = () => {
   usePageTitle(t.titleRentVsBuy);
   const [rent, setRent] = useState(2800);
   const [price, setPrice] = useState(650000);
-  const { c, locale } = useFinanceCopy();
+  const { c } = useFinanceCopy();
   const subject = useMemo(() => exampleSubject(price), [price]);
   const { resolved, total } = useHousingEstimate(subject);
   // Housing cost without the pending HOA/assessment lines — labeled as such below.
@@ -65,22 +65,23 @@ const RentVsBuy = () => {
               <p className="mt-2 font-serif text-3xl">{formatCurrency(price)}</p>
               {resolved && (
                 <>
-                  <p className="text-sm text-gray-700 mt-1">
-                    {resolved.result.isSubtotal ? c.subtotal : c.housingCost}: {formatCurrency(pay)}
-                    {t.perMonth}
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-400 mt-2">
+                    {t.monthlyPaymentLabel}
                   </p>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    {c.pi}: {formatCurrency(resolved.result.monthlyPI)} ·{" "}
-                    {Math.round(resolved.result.downPercent * 10) / 10}% {t.downWord} ·{" "}
-                    {formatRatePercent(resolved.rate.used)}% (
-                    {fill(resolved.rate.stale ? c.rateTagStale : c.rateTagPlanning, {
-                      date: formatIsoDate(resolved.rate.asOf, locale),
+                  <p className="cr-payment-amount text-2xl leading-none text-[#1a1a1a]">
+                    {formatCurrency(pay)}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {fill(t.atRateTerm, {
+                      rate: formatRatePercent(resolved.rate.used),
+                      term: 30,
                     })}
-                    )
                   </p>
-                  <p className="text-[11px] text-gray-400 mt-1 leading-snug">
-                    {c.rentHousingNote}
-                  </p>
+                  {resolved.result.missing.length > 0 && (
+                    <p className="text-[11px] text-gray-500 mt-1 leading-snug">
+                      {c.rentHousingNote}
+                    </p>
+                  )}
                 </>
               )}
             </label>

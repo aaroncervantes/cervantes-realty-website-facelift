@@ -128,6 +128,21 @@ export function decodeScenario(params: URLSearchParams): {
   return { ref, partial, hasScenario: true };
 }
 
+/**
+ * Property calculators keep `home` (and the rest of the scenario) in the URL
+ * even when the numbers still match that property's defaults. Otherwise a
+ * default South Corona handoff is treated as "nothing to save", the query is
+ * stripped, and refresh loads the generic $650,000 example.
+ * A generic /calculator example still uses a clean URL until the buyer edits.
+ */
+export function shouldPersistScenarioUrl(
+  kind: "listing" | "showcase" | "example" | null | undefined,
+  isDefault: boolean,
+): boolean {
+  if (kind === "listing" || kind === "showcase") return true;
+  return !isDefault;
+}
+
 /** Drop scenario params, keep anything else the page uses. */
 export function stripScenario(params: URLSearchParams): URLSearchParams {
   const next = new URLSearchParams(params);

@@ -169,12 +169,11 @@ const PropertyBrief = () => {
 
         {resolved && (
           <div className="border border-gray-200 p-6 mb-8 print:break-inside-avoid">
-            <p className="text-[10px] uppercase tracking-widest text-[#c9a84c] font-bold mb-2">
-              {resolved.result.isSubtotal ? c.subtotal : c.housingCost}
+            <p className="text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-2">
+              {t.monthlyPaymentLabel}
             </p>
-            <p className="font-serif text-2xl mb-1">
+            <p className="cr-payment-amount text-2xl mb-1 text-[#1a1a1a]">
               {formatCurrency(total)}
-              <span className="text-sm text-gray-400 font-sans">/{c.mo}</span>
             </p>
             <p className="text-xs text-gray-500">
               {fill(c.summary, {
@@ -192,7 +191,7 @@ const PropertyBrief = () => {
               {c.pi}: {formatCurrency(resolved.result.monthlyPI)}
             </p>
             {resolved.result.missing.length > 0 && (
-              <p className="text-xs text-amber-800 mt-1">
+              <p className="text-xs text-gray-500 mt-1">
                 {resolved.result.missing
                   .map((l) => missingText(l, resolved.meta, c))
                   .join(" · ")}
