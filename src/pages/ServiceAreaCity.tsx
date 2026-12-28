@@ -118,7 +118,7 @@ const ServiceAreaCity = () => {
               key={p.slug}
               price={price}
               location={p.name}
-              title={t.estimatePayment}
+              title={t.estPaymentFrom}
             />
           </div>
         </div>

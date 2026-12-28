@@ -250,7 +250,7 @@ const NewHomeDetail = () => {
                 id="payment-estimate"
                 state={payment}
                 variant="sidebar"
-                title={t.estimatePayment}
+                title={t.estPaymentFrom}
                 showLinkToFull
                 showCompare
                 verifyHref={askSnh}

@@ -5,7 +5,6 @@ import { agentEmailLink } from "@/lib/site";
 import { formatCurrency } from "@/lib/mortgage";
 import { fill, useLang } from "@/lib/i18n";
 import { reconcileDisplay } from "@/lib/finance/engine";
-import { useFinanceCopy } from "@/lib/finance/copy";
 import type { PaymentScenarioState } from "@/components/site/payment/usePaymentScenario";
 import { useScenarioLine } from "@/components/site/payment/MobileEstimateBar";
 
@@ -19,7 +18,6 @@ export function MobileListingBar({
   payment: PaymentScenarioState;
 }) {
   const { t } = useLang();
-  const { c } = useFinanceCopy();
   const [show, setShow] = useState(false);
   const resolved = payment.resolved;
   const total = resolved ? reconcileDisplay(resolved.result).total : 0;
@@ -51,8 +49,7 @@ export function MobileListingBar({
             data-testid="mobile-estimate-bar"
           >
             <span className="block text-[11px] text-[#8a6f28] font-semibold">
-              {resolved.result.isSubtotal ? c.subtotal : c.housingCost}:{" "}
-              {formatCurrency(total)}/{c.mo}
+              {t.monthlyPaymentLabel}: {formatCurrency(total)}
             </span>
             <span className="block truncate text-[10px] text-gray-500">{scenarioLine}</span>
           </a>

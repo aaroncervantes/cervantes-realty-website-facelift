@@ -1,5 +1,5 @@
 import { reconcileDisplay } from "@/lib/finance/engine";
-import { fill } from "@/lib/i18n";
+import { fill, useLang } from "@/lib/i18n";
 import { formatCurrency } from "@/lib/mortgage";
 import { useFinanceCopy } from "@/lib/finance/copy";
 import type { PaymentScenarioState } from "./usePaymentScenario";
@@ -29,7 +29,7 @@ export function MobileEstimateBar({
   targetId: string;
   cta?: { href: string; label: string; external?: boolean };
 }) {
-  const { c } = useFinanceCopy();
+  const { t } = useLang();
   const line = useScenarioLine(state);
   const r = state.resolved;
   if (!r) return null;
@@ -41,11 +41,10 @@ export function MobileEstimateBar({
     >
       <a href={`#${targetId}`} className="min-w-0">
         <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-gray-400">
-          {r.result.isSubtotal ? c.subtotal : c.housingCost}
+          {t.monthlyPaymentLabel}
         </span>
-        <span className="block font-serif text-lg font-bold leading-tight text-[#1a1a1a] tabular-nums">
+        <span className="block cr-payment-amount text-lg leading-tight text-[#1a1a1a]">
           {formatCurrency(total)}
-          <span className="text-xs font-semibold text-gray-400">/{c.mo}</span>
         </span>
         <span className="block truncate text-[10px] text-gray-500">{line}</span>
       </a>

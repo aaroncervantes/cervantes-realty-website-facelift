@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -26,20 +26,20 @@ const Calculator = () => {
   const { c } = useFinanceCopy();
   usePageTitle(t.titleCalculator);
   const [params] = useSearchParams();
-  const [initialRef] = useState(() => parseSubjectRef(decodeScenario(params).ref));
-  const listing = useListingDetail(initialRef?.kind === "listing" ? initialRef.id : undefined);
-  const showcase = useShowcaseDetail(initialRef?.kind === "showcase" ? initialRef.slug : undefined);
+  const subjectRef = useMemo(() => parseSubjectRef(decodeScenario(params).ref), [params]);
+  const listing = useListingDetail(subjectRef?.kind === "listing" ? subjectRef.id : undefined);
+  const showcase = useShowcaseDetail(subjectRef?.kind === "showcase" ? subjectRef.slug : undefined);
   const loading =
-    (initialRef?.kind === "listing" && listing.isLoading) ||
-    (initialRef?.kind === "showcase" && showcase.isLoading);
+    (subjectRef?.kind === "listing" && listing.isLoading) ||
+    (subjectRef?.kind === "showcase" && showcase.isLoading);
   const subject = useMemo(() => {
     if (loading) return null;
-    if (initialRef?.kind === "listing" && listing.data && !isClosedListing(listing.data))
+    if (subjectRef?.kind === "listing" && listing.data && !isClosedListing(listing.data))
       return listingSubject(listing.data);
-    if (initialRef?.kind === "showcase" && showcase.data) return showcaseSubject(showcase.data);
+    if (subjectRef?.kind === "showcase" && showcase.data) return showcaseSubject(showcase.data);
     return exampleSubject(GENERIC_EXAMPLE_PRICE);
-  }, [loading, initialRef, listing.data, showcase.data]);
-  const homeMissing = !!initialRef && !loading && subject?.kind === "example";
+  }, [loading, subjectRef, listing.data, showcase.data]);
+  const homeMissing = !!subjectRef && !loading && subject?.kind === "example";
   const payment = usePaymentScenario(subject, { syncUrl: true });
   const verifyHref =
     subject?.kind === "showcase"

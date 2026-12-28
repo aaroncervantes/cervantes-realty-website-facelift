@@ -30,7 +30,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
   const { resolved, total } = useHousingEstimate(subject);
   const showEst = !!resolved;
   const estLine = resolved
-    ? fill(resolved.result.isSubtotal ? c.cardSubtotal : c.cardHousing, {
+    ? fill(t.cardEstLine, {
         amount: formatCurrency(total),
         down: formatDownPercent(resolved.result.downPercent),
         rate: formatRatePercent(resolved.rate.used),
