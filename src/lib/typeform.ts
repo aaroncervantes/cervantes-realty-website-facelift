@@ -11,6 +11,7 @@ export type LeadSource =
   | "contact"
   | "buy"
   | "sell"
+  | "header"
   | "story"
   | "market";
 
