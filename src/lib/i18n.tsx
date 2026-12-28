@@ -323,7 +323,6 @@ export type Strings = {
   homeViewAll: string;
   homeShowcasePopular: string;
   homeBrowseShowcase: string;
-  homeShowcaseNote: string;
   homeConciergeBody: string;
   homeConciergeQuote: string;
   homeStartSelling: string;
@@ -1070,8 +1069,6 @@ const STRINGS: Record<Lang, Strings> = {
     homeViewAll: "View all homes →",
     homeShowcasePopular: "Popular new builds we’re seeing",
     homeBrowseShowcase: "Browse showcase →",
-    homeShowcaseNote:
-      "Featured for market awareness only. Not Cervantes listings — browse, then contact SoCal’s New Homes for details.",
     homeConciergeBody:
       "Concierge helps you sell your home faster and for more money — with no hassle for you.",
     homeConciergeQuote: "“Sold our home in 6 days above asking.” — Michael S.",
@@ -1853,8 +1850,6 @@ const STRINGS: Record<Lang, Strings> = {
     homeViewAll: "Ver todas las casas →",
     homeShowcasePopular: "Obra nueva popular que estamos viendo",
     homeBrowseShowcase: "Ver escaparate →",
-    homeShowcaseNote:
-      "Solo para contexto de mercado. No son listados de Cervantes — sin consultas en estos productos.",
     homeConciergeBody:
       "Concierge te ayuda a vender más rápido y por más dinero — sin complicaciones para ti.",
     homeConciergeQuote:
