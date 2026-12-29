@@ -14,6 +14,7 @@ const en = {
   snapUnverified: "not yet verified",
   snapVerified: "verified {date}",
   subtotal: "Estimated monthly subtotal",
+  pendingShort: "Pending and excluded · {list}",
   piOnly: "Principal & interest only",
   programs: {
     conventional: "Conventional",
@@ -190,6 +191,7 @@ const es: FinanceCopy = {
   snapUnverified: "aún sin verificar",
   snapVerified: "verificado {date}",
   subtotal: "Subtotal mensual estimado",
+  pendingShort: "Pendiente y sin incluir · {list}",
   piOnly: "Solo capital e intereses",
   programs: {
     conventional: "Convencional",

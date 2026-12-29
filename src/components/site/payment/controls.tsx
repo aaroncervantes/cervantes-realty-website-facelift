@@ -6,6 +6,7 @@ import {
 } from "react";
 import {
   formatCurrency,
+  formatCurrencyAmount,
   formatPercentDraft,
   formatWholeNumber,
   parseNumericDraft,
@@ -124,6 +125,8 @@ export function MoneyDraftInput({
   onFocus,
   onBlur,
   placeholder,
+  grouped = false,
+  max = Infinity,
 }: {
   /** null = amount unknown; shows the placeholder instead of $0. */
   value: number | null;
@@ -133,9 +136,12 @@ export function MoneyDraftInput({
   onFocus?: FocusEventHandler<HTMLInputElement>;
   onBlur?: FocusEventHandler<HTMLInputElement>;
   placeholder?: string;
+  grouped?: boolean;
+  max?: number;
 }) {
   const focused = useRef(false);
-  const show = (v: number | null) => (v === null ? "" : formatWholeNumber(v));
+  const format = grouped ? formatCurrencyAmount : formatWholeNumber;
+  const show = (v: number | null) => (v === null ? "" : format(v));
   const [draft, setDraft] = useState(() => show(value));
 
   useEffect(() => {
@@ -152,7 +158,7 @@ export function MoneyDraftInput({
       value={draft}
       onFocus={(e) => {
         focused.current = true;
-        setDraft(show(value));
+        setDraft(value === null ? "" : formatWholeNumber(value));
         onFocus?.(e);
       }}
       onChange={(e) => {
@@ -165,9 +171,9 @@ export function MoneyDraftInput({
           onBlur?.(e);
           return;
         }
-        const n = parseNumericDraft(draft);
+        const n = Math.min(max, parseNumericDraft(draft));
         onCommit(n);
-        setDraft(formatWholeNumber(n));
+        setDraft(format(n));
         onBlur?.(e);
       }}
       className={className}
