@@ -246,6 +246,20 @@ export type Strings = {
 
   // Mortgage calculator
   estimatePayment: string;
+  loanDetails: string;
+  siteRateLabel: string;
+  enterOwnRate: string;
+  editTaxInsHoa: string;
+  propertyTaxes: string;
+  payoffDate: string;
+  yearsWord: string;
+  promoRateLabel: string;
+  assumptionsLabel: string;
+  assumeHoaShort: string;
+  assumeRateShort: string;
+  assumeTaxShort: string;
+  yrSuffix: string;
+  atRateTerm: string;
   downPayment: string;
   perMonth: string;
   loanAmount: string;
@@ -879,6 +893,20 @@ const STRINGS: Record<Lang, Strings> = {
     tourBtn: "Tour",
 
     estimatePayment: "Estimate your payment",
+    loanDetails: "Loan details",
+    siteRateLabel: "Site estimate",
+    enterOwnRate: "Enter own",
+    editTaxInsHoa: "Edit taxes, insurance & HOA",
+    propertyTaxes: "Property taxes",
+    payoffDate: "Payoff date",
+    yearsWord: "years",
+    promoRateLabel: "New homes",
+    assumptionsLabel: "Assumptions",
+    assumeHoaShort: "HOA",
+    assumeRateShort: "rate",
+    assumeTaxShort: "tax",
+    yrSuffix: "yr",
+    atRateTerm: "at {rate}% · {term}-year fixed",
     downPayment: "Down payment ({pct}%)",
     perMonth: "/mo",
     loanAmount: "Loan amount",
@@ -1607,6 +1635,20 @@ const STRINGS: Record<Lang, Strings> = {
     tourBtn: "Tour",
 
     estimatePayment: "Estima tu pago",
+    loanDetails: "Detalles del préstamo",
+    siteRateLabel: "Estimado del sitio",
+    enterOwnRate: "Ingresar propia",
+    editTaxInsHoa: "Editar impuestos, seguro y HOA",
+    propertyTaxes: "Impuestos prediales",
+    payoffDate: "Liquidación",
+    yearsWord: "años",
+    promoRateLabel: "Obra nueva",
+    assumptionsLabel: "Supuestos",
+    assumeHoaShort: "HOA",
+    assumeRateShort: "tasa",
+    assumeTaxShort: "imp.",
+    yrSuffix: "años",
+    atRateTerm: "a {rate}% · fija a {term} años",
     downPayment: "Enganche ({pct}%)",
     perMonth: "/mes",
     loanAmount: "Préstamo",
