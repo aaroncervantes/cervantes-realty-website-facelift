@@ -74,7 +74,7 @@ function snapshotAssessments(
         const tag = i.status === "verified" && i.checkedAt
           ? fillTag(c.snapVerified, formatIsoDate(i.checkedAt, locale))
           : c.status[i.status];
-        return `${i.label} ${formatCurrency(i.annualAmount ?? 0)}/yr · ${tag}`;
+        return `${i.label} ${formatCurrency(i.annualAmount ?? 0)}/${locale.startsWith("es") ? "año" : "yr"} · ${tag}`;
       })
       .join("; ");
   if (cmsText.trim()) return `${c.snapPending}. ${fill(c.snapMarketing, { text: cmsText.trim() })}`;

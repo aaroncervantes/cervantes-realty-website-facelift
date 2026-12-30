@@ -255,8 +255,8 @@ describe("spec rates, incentives and amortization", () => {
 });
 
 describe("spec coverage", () => {
-  it("resolves all six new-construction communities and a resale listing through the same engine", () => {
-    expect(NEW_HOMES).toHaveLength(6);
+  it("resolves all seven new-construction communities and a resale listing through the same engine", () => {
+    expect(NEW_HOMES).toHaveLength(7);
     for (const h of NEW_HOMES) {
       const subject = showcaseSubject(h);
       const scenario = defaultScenario(subject, settings, today);

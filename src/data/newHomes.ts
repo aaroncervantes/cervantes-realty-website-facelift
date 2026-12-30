@@ -49,6 +49,59 @@ export const NEW_HOME_SLUG_ALIASES: Record<string, string> = {
  */
 export const NEW_HOMES: NewHome[] = [
   {
+    id: "nh-7",
+    slug: "aeris-at-fontana",
+    // Named at the owner's request; every other title stays area-level and no builder is named.
+    title: "Aeris at Fontana",
+    area: "Fontana",
+    fromPrice: 998990,
+    beds: "4",
+    baths: "3–4",
+    sqft: "2,615–2,761",
+    style: "Detached single-family · detached ADU · 2-car garage",
+    blurb:
+      "A small community of 18 new single-family homes in Fontana, each planned with a detached two-bedroom, two-bath ADU. Choose from three four-bedroom plans with open layouts, owned solar, and EV-ready garages, with no HOA. Presales are open, and the current estimated completion is 2027.",
+    compareToResale: [
+      "A detached ADU planned from day one vs. Fontana resale, where adding one usually means permits, construction, and a separate budget.",
+      "New systems and owned solar vs. older homes that may need credits or updates after inspection.",
+      "No HOA dues, but a city special tax applies — model the full monthly with SoCal’s New Homes before you compare it with resale.",
+    ],
+    whyBuyers:
+      "Ask SoCal’s New Homes for availability, incentives, and a private tour. Bed, bath, and square-footage figures describe the main home and do not include the ADU. Prices and availability are based on currently published information and can change without notice.",
+    hoa: "No HOA per builder — confirm current",
+    specialAssessments: "City CFD No. 110M: $987.36/yr for 2026–27 — confirm parcel",
+    incentives: "Varies — often changes monthly",
+    verifiedDate: "",
+    image: "",
+    gallery: [],
+    financials: {
+      version: 1,
+      county: "san_bernardino",
+      propertyType: "single_family",
+      hoa: {
+        coverage: "none",
+        items: [],
+        source: "Builder community page",
+        checkedAt: "2026-12-30",
+      },
+      assessments: {
+        coverage: "listed",
+        items: [
+          {
+            id: "cfd-110m",
+            label: "CFD No. 110M",
+            kind: "cfd",
+            annualAmount: 987.36,
+            status: "verified",
+            source: "City of Fontana Resolution 2026-057, Exhibit A (FY 2026-27 rate per parcel)",
+            checkedAt: "2026-12-30",
+            expiresAt: "2027-06-30",
+          },
+        ],
+      },
+    },
+  },
+  {
     id: "nh-1",
     slug: "gated-north-fontana-townhomes",
     title: "Gated New Townhomes",

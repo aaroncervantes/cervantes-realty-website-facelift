@@ -115,6 +115,33 @@ insert into public.showcase_homes (
   verified_date, image, gallery, video_url, sort_order, is_published
 ) values
 (
+  'aeris-at-fontana',
+  'Aeris at Fontana',
+  'Fontana',
+  998990,
+  null,
+  '4',
+  '3–4',
+  '2,615–2,761',
+  'Detached single-family · detached ADU · 2-car garage',
+  'A small community of 18 new single-family homes in Fontana, each planned with a detached two-bedroom, two-bath ADU. Choose from three four-bedroom plans with open layouts, owned solar, and EV-ready garages, with no HOA. Presales are open, and the current estimated completion is 2027.',
+  array[
+    'A detached ADU planned from day one vs. Fontana resale, where adding one usually means permits, construction, and a separate budget.',
+    'New systems and owned solar vs. older homes that may need credits or updates after inspection.',
+    'No HOA dues, but a city special tax applies — model the full monthly with SoCal’s New Homes before you compare it with resale.'
+  ],
+  'Ask SoCal’s New Homes for availability, incentives, and a private tour. Bed, bath, and square-footage figures describe the main home and do not include the ADU. Prices and availability are based on currently published information and can change without notice.',
+  'No HOA per builder — confirm current',
+  'City CFD No. 110M: $987.36/yr for 2026–27 — confirm parcel',
+  'Varies — often changes monthly',
+  '',
+  '',
+  '{}',
+  '',
+  0,
+  true
+),
+(
   'gated-north-fontana-townhomes',
   'Gated New Townhomes',
   'North Fontana Area',
