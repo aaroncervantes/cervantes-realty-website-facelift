@@ -124,6 +124,23 @@ export const NEW_HOMES_ES: Record<
     specialAssessments: "Pueden aplicar impuestos especiales — confirma el lote",
     incentives: "Varía — a menudo cambia cada mes",
   },
+  "nh-7": {
+    title: "Aeris at Fontana",
+    area: "Fontana",
+    style: "Unifamiliar independiente · ADU independiente · garage para 2 autos",
+    blurb:
+      "Una comunidad pequeña de 18 casas unifamiliares nuevas en Fontana, cada una planeada con un ADU independiente de dos recámaras y dos baños. Elige entre tres planos de cuatro recámaras con espacios abiertos, paneles solares propios y garages preparados para autos eléctricos, sin HOA. La preventa está abierta y la fecha estimada de terminación es 2027.",
+    compareToResale: [
+      "Un ADU independiente planeado desde el inicio frente a la reventa en Fontana, donde agregar uno suele implicar permisos, construcción y un presupuesto aparte.",
+      "Sistemas nuevos y paneles solares propios frente a casas más antiguas que pueden necesitar créditos o actualizaciones tras la inspección.",
+      "Sin cuotas de HOA, pero aplica un impuesto especial de la ciudad: modela el pago mensual completo con SoCal’s New Homes antes de compararla con reventa.",
+    ],
+    whyBuyers:
+      "Pregunta a SoCal’s New Homes por disponibilidad, incentivos y un recorrido privado. Las recámaras, los baños y los pies cuadrados corresponden a la casa principal y no incluyen el ADU. Los precios y la disponibilidad se basan en información publicada actualmente y pueden cambiar sin previo aviso.",
+    hoa: "Sin HOA según el constructor — confirma la información actual",
+    specialAssessments: "CFD No. 110M de la ciudad: $987.36/año para 2026–27 — confirma el lote",
+    incentives: "Varía — a menudo cambia cada mes",
+  },
 };
 
 export const MARKETS_ES: Record<
