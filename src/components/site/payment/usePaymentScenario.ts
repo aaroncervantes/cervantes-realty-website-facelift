@@ -13,6 +13,7 @@ import {
   decodeScenario,
   encodeScenario,
   mergeScenario,
+  shouldPersistScenarioUrl,
   stripScenario,
 } from "@/lib/finance/scenarioUrl";
 import type { FinanceSettings } from "@/lib/finance/settings";
@@ -98,15 +99,15 @@ export function usePaymentScenario(
   );
   const settingsArrived = useRef(ready);
   const ref = subject?.ref ?? null;
-  const lastRef = useRef(ref);
+  const [scenarioRef, setScenarioRef] = useState(ref);
 
-  useEffect(() => {
-    if (lastRef.current === ref) return;
-    lastRef.current = ref;
+  // Reset before paint when the property changes. An effect runs too late:
+  // the first paint still holds the previous scenario (often the empty-subject
+  // conventional default), and URL sync would write that onto this home.
+  if (ref !== scenarioRef) {
+    setScenarioRef(ref);
     setScenarioState(initialFor(subject, params, syncUrl, settings));
-    // Reset only when the property itself changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ref]);
+  }
 
   // Saved settings can arrive after first paint; recompute an untouched default once.
   useEffect(() => {
@@ -133,12 +134,15 @@ export function usePaymentScenario(
   );
 
   useEffect(() => {
-    if (!syncUrl || !subject) return;
+    // Wait until settings are loaded and this scenario belongs to the property
+    // now on screen. Writing earlier can freeze the wrong loan in the URL.
+    if (!syncUrl || !subject || !ready || scenarioRef !== ref) return;
     const current = params.toString();
     const next = stripScenario(params);
-    if (!isDefault) encodeScenario(subject.ref, scenario).forEach((v, k) => next.set(k, v));
+    if (shouldPersistScenarioUrl(subject.kind, isDefault))
+      encodeScenario(subject.ref, scenario).forEach((v, k) => next.set(k, v));
     if (next.toString() !== current) setParams(next, { replace: true, preventScrollReset: true });
-  }, [syncUrl, subject, scenario, isDefault, params, setParams]);
+  }, [syncUrl, subject, ready, scenarioRef, ref, scenario, isDefault, params, setParams]);
 
   const today = useMemo(() => new Date(), []);
   const resolved = useMemo(
