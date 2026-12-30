@@ -293,7 +293,7 @@ const Index = () => {
 
       <section className="py-16 md:py-24 bg-[#f7f5f2]">
         <div className="container mx-auto px-6 max-w-[1400px]">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-4">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
             <div>
               <CollaborationMark className="mb-4" />
               <h2 className="text-3xl md:text-4xl font-serif text-[#1a1a1a]">
@@ -307,9 +307,6 @@ const Index = () => {
               {t.homeBrowseShowcase}
             </Link>
           </div>
-          <p className="text-sm text-gray-500 mb-10 max-w-2xl">
-            {t.homeShowcaseNote}
-          </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {showcase.map((home, i) => (
               <StaggerItem key={home.id} index={i}>
