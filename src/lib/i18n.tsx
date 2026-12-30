@@ -636,7 +636,7 @@ const STRINGS: Record<Lang, Strings> = {
     footerTerms: "Terms of Use",
     footerSupport: "Support",
     footerMarketsKnown:
-      "Markets we know: Long Beach · Los Angeles County · Inland Empire · High Desert",
+      "Markets we know: Inland Empire · Los Angeles County · Orange County · San Diego County",
     footerCopyright: "Copyright 2026 All Rights Reserved.",
 
     homesEyebrow: "Enclosed inventory",
@@ -1377,7 +1377,7 @@ const STRINGS: Record<Lang, Strings> = {
     footerTerms: "Términos",
     footerSupport: "Soporte",
     footerMarketsKnown:
-      "Mercados que conocemos: Long Beach · Condado de Los Ángeles · Inland Empire · High Desert",
+      "Mercados que conocemos: Inland Empire · Condado de Los Ángeles · Condado de Orange · Condado de San Diego",
     footerCopyright: "Copyright 2026. Todos los derechos reservados.",
 
     homesEyebrow: "Inventario cerrado",
